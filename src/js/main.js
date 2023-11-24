@@ -6,13 +6,13 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRMap } from "./hdr";
-import Pipe from "./modules/Pipe";
+import Tube from "./modules/Tube";
 
 let camera, scene, renderer, controls, surf_imp;
 
 const splinedebug = true;
 
-const pipe = new Pipe();
+const pipe = new Tube();
 console.log(pipe);
 
 init();

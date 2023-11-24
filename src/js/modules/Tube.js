@@ -2,11 +2,11 @@ import * as THREE from "three";
 import SplineNode from "./SplineNode";
 
 /**
- * Abstract Object for generating a pipe spline and the resulting pipe
+ * Abstract Object for generating a tube spline and the resulting tube
  * @param {Number} tubeRadius
  * @param {Boolean} debug flag that determines if spline and node helpers are added to the output
  */
-class Pipe {
+class Tube {
   constructor(tubeRadius = 31.9, debug = false) {
     this.tubeRadius = tubeRadius;
     this.arcRadius = tubeRadius * 4;
@@ -28,7 +28,7 @@ class Pipe {
    * Set path origin that will be used as the first point of the first segment. Sets the first `SplineNode` in the nodes array
    * @param {THREE.Vector3} origin
    * @param {THREE.Vector3} lookAt
-   * @returns {Pipe} itself for chaining
+   * @returns {Tube} itself for chaining
    */
   setOrigin(origin, lookAt) {
     const node = new SplineNode(origin, undefined, lookAt);
@@ -37,10 +37,10 @@ class Pipe {
   }
 
   /**
-   * create a linear pipe segment `distance` milimeters long
+   * create a linear tube segment `distance` milimeters long
    * from previous node position and lookAt
    * @param {Number} distance
-   * @returns {Pipe} itself for chaining
+   * @returns {Tube} itself for chaining
    */
   extend(distance) {
     return this;
@@ -51,19 +51,19 @@ class Pipe {
    *
    * @param {Number} angle `Number` arc angle "θ" in radians
    * @param {Number} orientation `Number` arc orientation around the `lookAt` axis of the previous node
-   * @returns {Pipe} `Pipe` itself for chaining
+   * @returns {Tube} `Tube` itself for chaining
    * @example
-   * // create new Pipe
-   * const pipe = new Pipe();
+   * // create new Tube
+   * const tube = new Tube();
    *
    * // start at world origin and point along z axis
-   * pipe.setOrigin(new Three.Vector3(0,0,0), new Three.Vector(0,0,1));
+   * tube.setOrigin(new Three.Vector3(0,0,0), new Three.Vector(0,0,1));
    *
    * // create a 90° bend down
-   * pipe.arc(Math.PI/2, 0);
+   * tube.arc(Math.PI/2, 0);
    *
    * // generate and attach to stage
-   * stage.add(pipe.generate(new THREE.MeshPhongMaterial()));
+   * stage.add(tube.generate(new THREE.MeshPhongMaterial()));
    */
   arc(angle, orientation) {
     return this;
@@ -75,7 +75,7 @@ class Pipe {
    * @param {Number} angle `Number` angle from `lookAt` direction of the last node in radians.
    * @param {Number} orientation `Number` angle around the `lookAt` direction of the last node in radians.
    * @param {THREE.Vector3} offset `THREE.Vector3` position vector in milimeters, where the `lookAt` direction is used as the z axis.
-   * @returns {Pipe} `Pipe` itself for chaining.
+   * @returns {Tube} `Tube` itself for chaining.
    */
   attach(decoration, angle = 0, orientation = 0, offset = new THREE.Vector3(0, 0, 0)) {
     return this;
@@ -84,7 +84,7 @@ class Pipe {
   /**
    * Generate the 3D object that can be added to the `THREE.Scene`.
    * @param {THREE.Material} material `THREE.Material` used on the generated meshes (decorations and helpers should have their own materials already).
-   * @returns {THREE.Group} `THREE.Group` a constructed group of pipes, decorations and helpers.
+   * @returns {THREE.Group} `THREE.Group` a constructed group of tubes, decorations and helpers.
    */
   generate(material) {
     const group = new THREE.Group();
@@ -92,4 +92,4 @@ class Pipe {
   }
 }
 
-export default Pipe;
+export default Tube;

@@ -55,3 +55,37 @@ If this turns out to be too slow at some point, remove the following lines from 
       },
     }),
 ```
+
+# Parts documentation
+
+Tubes
+7 parts (+ 3 mirrors)
+23 tube segments (+ 10 mirrors)
+
+- Left/right mainframe tube (6 segments, 4 attachments)
+- Seat sling (3 segments)
+- Backrest sling (3 segments)
+- Left/right backrest riser (2 segments, 2 attachments)
+- Axle (1 segment, 2 attachments)
+- Left/right axle riser (2 segments, 2 attachments)
+- Footrest tube (6 segments, 1 attachment)
+
+Decorations
+16+ parts
+
+- Backrest plate (4 variants)
+- Left/right backrest hinge (missing model)
+- Left/right backrest riser cap (missing model)
+- Backrest pillow (missing model)
+- Left/right backrest hinge (missing model)
+- Hard seat
+- Soft seat (missing model)
+- Left/right axle riser clamp
+- Left/right clothes guard (missing lining)
+- Left/right camber tube
+- Left/right camber (missing model)
+- Left/right wheel (multiple variants, missing models)
+- Left/right hoop (missing model)
+- Left/right caster and caster-wing (missing cap)
+- Left right footrest adjustment clamp (missing model)
+- Footrest
