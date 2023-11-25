@@ -1,12 +1,12 @@
 import "../scss/styles.scss";
-import * as bootstrap from "bootstrap";
-require("jquery");
-import * as THREE from "three";
+// require("jquery");
 
+import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRMap } from "./hdr";
 import Tube from "./modules/Tube";
+import { mirror } from "./util";
 
 let camera, scene, renderer, controls, surf_imp;
 
@@ -18,7 +18,7 @@ console.log(pipe);
 init();
 animate();
 
-const pipeOD = 31.9;
+const pipeOD = 31.8;
 const metalness = 0.85;
 const roughness = 0.35;
 const pipeCol = 0x99a4a6;
@@ -33,11 +33,6 @@ const end = {
   direction: new THREE.Vector3(),
 };
 
-/**
- * Page initialization
- *
- * Creates the scene, renderer, camera and lights. Loads assets (models and textures). Triggers `ready()` when assets are loaded.
- */
 function init() {
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(window.devicePixelRatio);
@@ -86,11 +81,6 @@ function init() {
   scene.add(light);
   */
 }
-/**
- * Triggered when assets are loaded
- *
- * Populates the scene
- */
 function ready() {
   // TUBEGEOMETRY TEST
   const path = new THREE.CurvePath();
@@ -116,11 +106,7 @@ function ready() {
         randomPoints.push(new THREE.Vector3().copy(lastpoint));
       } else if (i > 0 && j === 1) {
         // if there is a previous curve, mirror the last control point
-        let mirroredpoint = new THREE.Vector3()
-          .copy(lastcontrolpoint)
-          .add(lastpoint.negate())
-          .negate()
-          .add(lastpoint.negate());
+        let mirroredpoint = mirror(lastcontrolpoint, lastpoint);
         randomPoints.push(new THREE.Vector3().copy(mirroredpoint));
       } else {
         randomPoints.push(
@@ -294,11 +280,7 @@ function ready() {
   endcap.receiveShadow = true;
   endcap.position.set(end.coordinates.x, end.coordinates.y, end.coordinates.z);
 
-  const capdirection = new THREE.Vector3()
-    .copy(end.direction)
-    .add(end.coordinates.negate())
-    .negate()
-    .add(end.coordinates.negate());
+  const capdirection = mirror(end.direction, end.coordinates);
 
   endcap.lookAt(capdirection);
 
@@ -330,7 +312,8 @@ function ready() {
       let roughness = surf_imp.clone();
       roughness.repeat.set(4, 4);
       const meshMaterial = new THREE.MeshPhysicalMaterial({
-        color: pipeCol,
+        // color: pipeCol,
+        color: 0x993333,
         side: 0,
         metalness,
         roughnessMap: roughness,
@@ -362,9 +345,6 @@ function ready() {
     }
   );
 }
-/**
- * Renders the scene on each frame
- */
 function animate() {
   requestAnimationFrame(animate);
   controls.update();
