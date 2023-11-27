@@ -2,7 +2,7 @@ import * as THREE from "three";
 import SplineNode from "./SplineNode";
 
 /**
- * Abstract Object for generating a tube spline and the resulting tube model.
+ * @description Abstract Object for generating a tube spline and the resulting tube model.
  *
  * @param {Number} tubeDiameter `Number` diameter of the genrated tube in milimeters (defaults to 31.9).
  * @param {Boolean} debug `Boolean` flag that determines if spline and node helpers are added to the output.
@@ -28,7 +28,6 @@ class Tube {
     /**
      * Radius of the generated tube
      * @type {Number}
-     * @public
      */
     this.tubeRadius = tubeDiameter / 2;
 
@@ -36,7 +35,6 @@ class Tube {
      * Arc radius of the bends on the tube.
      *
      * @type {Number}
-     * @public
      */
     this.arcRadius = tubeDiameter * 4;
 
@@ -44,16 +42,14 @@ class Tube {
      * Array of `SplineNode`s that compose the spline.
      *
      * @type {Array<SplineNode>}
-     * @public
      */
     this.nodes = [];
 
     /**
      * Array of objects that define how decorations attach to the spline.
+     * @todo Define object type and structure for storing attachments.
      *
      * @type {Array}
-     * @public
-     * @todo Define object type and structure for storing attachments.
      */
     this.attachments = [];
 
@@ -61,13 +57,13 @@ class Tube {
      * Flag that determines if spline and node helpers are added to the output.
      *
      * @type {Boolean}
-     * @public
      */
     this.debug = debug;
   }
 
   /**
    * Create a single cubic bezier segment from two nodes.
+   * @todo missing logic
    *
    * @param {SplineNode} nodeIN `SplineNode` node to curve from.
    * @param {SplineNode} nodeOUT `SplineNode` node to curve to.
@@ -92,6 +88,7 @@ class Tube {
   /**
    * Create a linear tube segment `distance` milimeters long
    * from previous node position and lookAt.
+   * @todo missing logic
    *
    * @param {Number} distance `Number` tube segment length.
    * @returns {Tube} `Tube` itself for chaining.
@@ -102,6 +99,7 @@ class Tube {
 
   /**
    * Create and orient an arc from previous node's `knot` and `lookAt`.
+   * @todo missing logic
    *
    * @param {Number} angle `Number` arc angle "θ" in radians.
    * @param {Number} orientation `Number` arc orientation around the `lookAt` axis of the previous node.
@@ -113,6 +111,7 @@ class Tube {
 
   /**
    * Attach and position a decoration at last node's knot.
+   * @todo missing logic
    *
    * @param {THREE.Group} decoration `THREE.Group` to be attached.
    * @param {Number} angle `Number` angle from `lookAt` direction of the last node in radians.
@@ -126,6 +125,7 @@ class Tube {
 
   /**
    * Generate the 3D object that can be added to the `THREE.Scene`.
+   * @todo missing logic
    *
    * @param {THREE.Material} material `THREE.Material` used on the generated meshes (decorations and helpers should have their own materials already).
    * @returns {THREE.Group} `THREE.Group` a constructed group of tubes, decorations and helpers.

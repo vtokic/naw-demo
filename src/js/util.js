@@ -6,7 +6,7 @@ import * as THREE from "three";
  * @param {Number} milimeters `Number` length in milimeters.
  * @returns {Number} `Number` length converted to inches.
  */
-export function in2mm(milimeters) {
+export function mm2in(milimeters) {
   return milimeters * 25.4;
 }
 
@@ -16,7 +16,7 @@ export function in2mm(milimeters) {
  * @param {Number} inches `Number` length in inches.
  * @returns {Number} `Number` length in milimeters.
  */
-export function mm2in(inches) {
+export function in2mm(inches) {
   return inches * 25.4;
 }
 
@@ -34,3 +34,26 @@ export function mirror(targetPoint, axisPoint) {
     .negate()
     .add(axisPoint.negate());
 }
+
+/**
+ * @typedef {Object} InputOptions
+ * @description Unsanitized inputs in inches and degrees.
+ *
+ * @property {Number} rearSeatWidth `Number` rear seat width in inches.
+ * @property {boolean} seatTaper `Boolean` flag indicating whether the seat has back to front taper
+ * @property {Number} frontSeatWidth `Number` front seat width in inches.
+ * @property {Number} frameDepth `Number` length of the seat plate in inches.
+ * @property {Number} rearSeatHeight `Number` distance from ground to rear edge of the seat in inches.
+ * @property {Number} frontSeatHeight `Number` distance from ground to front edge of the seat in inches.
+ * @property {Number} frontAngle `Number` angle between frame legs and ground in degrees.
+ * @property {Number} seatToFootrest `Number` distance from te seat plane to the footrest tube in inches.
+ * @property {Number} footrestAngle `Number` angle of the footrest plate around the footrest tube in degrees.
+ * @property {Number} footrestWidth `Number` width of the footrest in inches.
+ * @property {Number} seatBackPostHeight `Number` height of the posts that carry the backrest in inches.
+ * @property {Number} seatBackHeight `Number` height at which the backrest is attached in inches.
+ * @property {Number} seatBackAngle `Number` tilt of the backrest in degrees.
+ * @property {Number} centerOfGravity `Number` horizontal distance from back edge of the seat to the wheel axle in inches.
+ * @property {Number} rearWheelSpacing `Number`distance between rear wheels in inches.
+ * @property {Number} rearWheelCamber `Number` tilt of the wheels in degrees.
+ * @property {Number} rearWheelDiameter `Number` wheel diameter in inches.
+ */

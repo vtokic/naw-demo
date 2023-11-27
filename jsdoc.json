@@ -7,13 +7,15 @@
   "plugins": ["plugins/markdown"],
   "opts": {
     "encoding": "utf8",
-    "readme": "./README.md",
     "destination": "dist/jsdoc",
     "recurse": true,
     "verbose": true,
-    "template": "./node_modules/clean-jsdoc-theme",
+    "template": "./node_modules/clean-jsdoc-theme-burndown",
     "theme_opts": {
-      "default_theme": "dark"
+      "default_theme": "dark",
+      "title": "Burndown list",
+      "includeFilesListInHomepage": true,
+      "sort": false
     }
   },
   "markdown": {
