@@ -1,29 +1,29 @@
 import * as THREE from "three";
 import SplineNode from "./SplineNode";
 
-/**
- * @description Abstract Object for generating a tube spline and the resulting tube model.
- *
- * @param {Number} tubeDiameter `Number` diameter of the genrated tube in milimeters (defaults to 31.9).
- * @param {Boolean} debug `Boolean` flag that determines if spline and node helpers are added to the output.
- * @example
- * import { in2mm } from "../util";
- *
- * // create new Tube
- * const tube = new Tube();
- *
- * // start at world origin and point along z axis
- * tube.setOrigin(new Three.Vector3(0,0,0), new Three.Vector(0,0,1));
- *
- * // create a straight section 10cm long, a 90° bend down and another 5' straight section
- * tube.extend(100);
- * tube.arc(Math.PI/2, 0);
- * tube.extend(in2mm(5));
- *
- * // generate and attach to stage
- * stage.add(tube.generate(new THREE.MeshPhongMaterial()));
- */
 class Tube {
+  /**
+   * Abstract Object for generating a tube spline and the resulting tube model.
+   *
+   * @param {Number} tubeDiameter `Number` diameter of the genrated tube in milimeters (defaults to 31.9).
+   * @param {Boolean} debug `Boolean` flag that determines if spline and node helpers are added to the output.
+   * @example
+   * import { in2mm } from "../util";
+   *
+   * // create new Tube
+   * const tube = new Tube();
+   *
+   * // start at world origin and point along z axis
+   * tube.setOrigin(new Three.Vector3(0,0,0), new Three.Vector(0,0,1));
+   *
+   * // create a straight section 10cm long, a 90° bend down and another 5' straight section
+   * tube.extend(100);
+   * tube.arc(Math.PI/2, 0);
+   * tube.extend(in2mm(5));
+   *
+   * // generate and attach to stage
+   * stage.add(tube.generate(new THREE.MeshPhongMaterial()));
+   */
   constructor(tubeDiameter = 31.8, debug = false) {
     /**
      * Radius of the generated tube

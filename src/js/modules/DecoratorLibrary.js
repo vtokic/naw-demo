@@ -1,9 +1,9 @@
-/**
- * Containes all the loaded 3Dmodels
- *
- * @todo skeletonize class
- */
 class DecoratorLibrary {
+  /**
+   * Contains all the loaded 3Dmodels
+   *
+   * @todo skeletonize class
+   */
   constructor() {}
 }
 

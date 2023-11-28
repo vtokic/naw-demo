@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 
-/**
- * Create a loader for an HDRI environment.
- *
- * @param {String} path `String` URL of the HDRI file.
- * @param {THREE.WebGLRenderer} renderer `THREE.WebGLRenderer` that needs to use the HDRI map.
- */
 class HDRMap {
+  /**
+   * Create a loader for an HDRI environment.
+   *
+   * @param {String} path `String` URL of the HDRI file.
+   * @param {THREE.WebGLRenderer} renderer `THREE.WebGLRenderer` that needs to use the HDRI map.
+   */
   constructor(path, renderer) {
     this.path = path;
     this.envMapLoader = new RGBELoader();

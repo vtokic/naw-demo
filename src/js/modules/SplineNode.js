@@ -1,16 +1,16 @@
 import * as THREE from "three";
 
-/**
- * Abstract Object for cubic bezier curve nodes.
- * Nodes must be aligned, mirrored or stub, meaning that either `controlBefore` or
- * `controlAfter` must be defined.
- * @todo throw error if both controlBefore and controlAfter are undefined
- *
- * @param {THREE.Vector3} knot `THREE.Vector3` position point of the node.
- * @param {THREE.Vector3} controlBefore `THREE.Vector3` curvature point before the knot (part of the previous curve).
- * @param {THREE.Vector3} controlAfter `THREE.Vector3`curvature point after the knot (part of the following curve).
- */
 class SplineNode {
+  /**
+   * Abstract Object for cubic bezier curve nodes.
+   * Nodes must be aligned, mirrored or stub, meaning that either `controlBefore` or
+   * `controlAfter` must be defined.
+   * @todo throw error if both controlBefore and controlAfter are undefined
+   *
+   * @param {THREE.Vector3} knot `THREE.Vector3` position point of the node.
+   * @param {THREE.Vector3} controlBefore `THREE.Vector3` curvature point before the knot (part of the previous curve).
+   * @param {THREE.Vector3} controlAfter `THREE.Vector3`curvature point after the knot (part of the following curve).
+   */
   constructor(knot, controlBefore = undefined, controlAfter = undefined) {
     /**
      * Position point of the node.
