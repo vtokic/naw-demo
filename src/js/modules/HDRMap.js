@@ -1,3 +1,4 @@
+import("../typedef");
 import * as THREE from "three";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 

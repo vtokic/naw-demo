@@ -1,3 +1,4 @@
+import("../typedef");
 import { deg2rad, in2mm, backrestType } from "../util";
 
 class InputParameters {
@@ -9,8 +10,6 @@ class InputParameters {
    * - @to Tanner
    *
    * @todo Constrain all parameters.
-   *
-   * @todo @done Account for all 18 parameters.
    *
    * @param {ImperialInputOptions} inputs `ImperialInputOptions` object with inputs in inches and degrees.
    */
@@ -53,8 +52,6 @@ class InputParameters {
      * @todo @question Is the upper bound of `seatDepth` 19" or 20", the documentation is ambiguous?
      * - @to Tanner
      *
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.seatDepth = this.sanitizeSeatDepth(inputs.seatDepth);
@@ -65,8 +62,6 @@ class InputParameters {
      * @todo @question Can the value of `frameDepthExtension` be 0 since the documentation is ambiguous?
      * - @to Tanner
      *
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.frameDepthExtension = this.sanitizeFrameDepthExtension(
@@ -76,16 +71,12 @@ class InputParameters {
 
     /**
      * `Number` distance from ground to rear edge of the seat in milimeters.
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.rearSeatHeight = this.sanitizeRearSeatHeight(inputs.rearSeatHeight);
 
     /**
      * `Number` distance from ground to front edge of the seat in milimeters.
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.frontSeatHeight = this.sanitizeFrontSeatHeight(
@@ -95,16 +86,12 @@ class InputParameters {
 
     /**
      * `Number` angle between frame legs and ground in radians.
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.frontAngle = this.sanitizeFrontAngle(inputs.frontAngle);
 
     /**
      * `Number` distance from the seat plane to the footrest tube in milimeters.
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.seatToFootrest = this.sanitizeSeatToFootrest(inputs.seatToFootrest, this.frontSeatHeight);
@@ -115,8 +102,6 @@ class InputParameters {
      * whether footrest angle is adjustable or not.
      * Do we need to add another `Boolean` input?
      * - @to Tanner
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.footrestAngle = this.sanitizeFootrestAngle(inputs.footrestAngle);
@@ -131,48 +116,36 @@ class InputParameters {
      * for the "no taper" frame. Does this even need an input at this point?
      * - @to Tanner
      *
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.footrestWidth = this.sanitizeFootrestWidth(inputs.footrestWidth, this.frontSeatWidth);
 
     /**
      * Type of the backrest post by size: Small, Medium, or Large.
-     *
-     * @todo @done Implement enum value.
      * @type {backrestType}
      */
     this.backrestType = inputs.backrestType;
 
     /**
      * `Number` height at which the backrest is attached in milimeters.
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.backrestHeight = this.sanitizeBackrestHeight(inputs.backrestHeight, this.backrestType);
 
     /**
      * `Number` tilt of the backrest in radians.
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.backrestAngle = this.sanitizeBackrestAngle(inputs.backrestAngle);
 
     /**
      * `Number` horizontal distance from back edge of the seat to the wheel axle in milimeters.
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.centerOfGravity = this.sanitizeCenterOfGravity(inputs.centerOfGravity);
 
     /**
      * `Number` distance between rear wheels (bearings?) in milimeters.
-     * @todo @done Missing logic.
-     * @todo @done Missing sanitization.
      * @type {Number}
      */
     this.rearWheelSpacing = this.sanitizeRearWheelSpacing(inputs.rearWheelSpacing);

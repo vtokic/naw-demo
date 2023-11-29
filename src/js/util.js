@@ -1,3 +1,4 @@
+import("./typedef.js");
 import * as THREE from "three";
 
 /**
@@ -56,6 +57,46 @@ export function mirror(targetPoint, axisPoint) {
 }
 
 /**
+ * Recursively dispose of a traversible three.js object
+ * @param {THREE.Object3D} obj3D `THREE.Object3D` to be destroyed
+ * @param {Number} depth `Number` recursion depth;
+ */
+export function doDispose(obj3D, depth = 0) {
+  if (obj3D?.isObject3D) {
+    // recursion over children
+    for (var i = 0; i < obj3D.children.length; i++) {
+      doDispose(obj3D.children[i], depth + 1);
+    }
+
+    // dispose of material
+    obj3D?.geometry?.dispose();
+    if (obj3D?.material?.isMaterial) {
+      obj3D.material?.map?.dispose();
+      obj3D.material?.lightMap?.dispose();
+      obj3D.material?.bumpMap?.dispose();
+      obj3D.material?.normalMap?.dispose();
+      obj3D.material?.specularMap?.dispose();
+      obj3D.material?.envMap?.dispose();
+      obj3D.material?.dispose();
+    } else if (Array.isArray(obj3D.material)) {
+      for (let i in obj3D.material) {
+        obj3D.material[i]?.map?.dispose();
+        obj3D.material[i]?.lightMap?.dispose();
+        obj3D.material[i]?.bumpMap?.dispose();
+        obj3D.material[i]?.normalMap?.dispose();
+        obj3D.material[i]?.specularMap?.dispose();
+        obj3D.material[i]?.envMap?.dispose();
+        obj3D.material[i]?.dispose();
+      }
+    }
+
+    // destroy references to and from parent
+    obj3D?.parent?.remove(obj3D);
+    delete obj3D.parent;
+  }
+}
+
+/**
  * types of `ImperialInputOptions.seatBackPostHeight`.
  * @readonly
  * @enum {Number}
@@ -66,27 +107,3 @@ export const backrestType = {
   TALL: 2,
 };
 Object.freeze(backrestType);
-
-/**
- * Unsanitized inputs in inches and degrees.
- * @typedef {Object} ImperialInputOptions
- *
- * @property {Number} rearSeatWidth `Number` rear seat width in inches.
- * @property {Boolean} seatTaper `Boolean` flag indicating whether the seat has back to front taper
- * @property {Number} frontSeatWidth `Number` front seat width in inches.
- * @property {Number} seatDepth `Number` length of the seat plate in inches.
- * @property {Number} frameDepthExtension `Number` length of the seat plate in inches.
- * @property {Number} rearSeatHeight `Number` distance from ground to rear edge of the seat in inches.
- * @property {Number} frontSeatHeight `Number` distance from ground to front edge of the seat in inches.
- * @property {Number} frontAngle `Number` angle between frame legs and ground in degrees.
- * @property {Number} seatToFootrest `Number` distance from te seat plane to the footrest tube in inches.
- * @property {Number} footrestAngle `Number` angle of the footrest plate around the footrest tube in degrees.
- * @property {Number} footrestWidth `Number` width of the footrest in inches.
- * @property {backrestType} backrestType `Number` height of the posts that carry the backrest in inches.
- * @property {Number} backrestHeight `Number` height at which the backrest is attached in inches.
- * @property {Number} backrestAngle `Number` tilt of the backrest in degrees.
- * @property {Number} centerOfGravity `Number` horizontal distance from back edge of the seat to the wheel axle in inches.
- * @property {Number} rearWheelSpacing `Number`distance between rear wheels in inches.
- * @property {Number} rearWheelCamber `Number` tilt of the wheels in degrees.
- * @property {Number} rearWheelDiameter `Number` wheel diameter in inches.
- */

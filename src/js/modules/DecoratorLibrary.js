@@ -1,3 +1,5 @@
+import("../typedef");
+
 class DecoratorLibrary {
   /**
    * Contains all the loaded 3Dmodels
