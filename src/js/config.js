@@ -1,5 +1,5 @@
 import("./typedef.js");
-import { backrestType } from "./util.js";
+import { backrestType, assetType } from "./util.js";
 
 export const config = {
   /**
@@ -26,4 +26,28 @@ export const config = {
     rearWheelCamber: 2,
     rearWheelDiameter: 25,
   },
+  /**
+   * Assets that need to be loaded before setting up the scene
+   * @type {Array<assetConfig>}
+   */
+  assets: [
+    {
+      name: "mainframe",
+      url: "gltf/mainframe-attachment_holes-decorator.glb",
+      type: assetType.GLTF,
+      options: {},
+    },
+    {
+      name: "env",
+      url: "hdr/wrestling_gym_1k.hdr",
+      type: assetType.HDRI,
+      options: {},
+    },
+    {
+      name: "surface_imperfections",
+      url: "textures/surf_imp_02.jpg",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+  ],
 };

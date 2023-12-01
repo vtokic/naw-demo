@@ -6,6 +6,10 @@ class HDRMap {
   /**
    * Create a loader for an HDRI environment.
    *
+   * @todo This needs to handle just loading the asset,
+   * creating the envMap and connecing to the renderer should
+   * be handled by the `SceneController`.
+   *
    * @param {String} path `String` URL of the HDRI file.
    * @param {THREE.WebGLRenderer} renderer `THREE.WebGLRenderer` that needs to use the HDRI map.
    */

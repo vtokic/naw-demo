@@ -103,6 +103,9 @@ class GarbageCollector {
     }
   }
 
+  /**
+   * dispose of everything this `GarbageCollector` is keeping track of
+   */
   dispose() {
     this.disposeEvents();
     this.disposeObject3D();

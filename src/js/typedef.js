@@ -13,7 +13,7 @@
  * @property {Number} seatToFootrest `Number` distance from te seat plane to the footrest tube in inches.
  * @property {Number} footrestAngle `Number` angle of the footrest plate around the footrest tube in degrees.
  * @property {Number} footrestWidth `Number` width of the footrest in inches.
- * @property {backrestType} backrestType `Number` height of the posts that carry the backrest in inches.
+ * @property {backrestType} backrestType `backrestType` height of the posts that carry the backrest in inches.
  * @property {Number} backrestHeight `Number` height at which the backrest is attached in inches.
  * @property {Number} backrestAngle `Number` tilt of the backrest in degrees.
  * @property {Number} centerOfGravity `Number` horizontal distance from back edge of the seat to the wheel axle in inches.
@@ -29,4 +29,14 @@
  * @property {Object} target `Object` that the listener is bound to.
  * @property {String} event `String` event type
  * @property {Function} listener `Function`
+ */
+
+/**
+ * Config object for loadable assets.
+ * @typedef {Object} assetConfig
+ *
+ * @property {String} name `String` name under which the asset will be available
+ * @property {String} url `String` url of the asset
+ * @property {assetType} type `asset` type of the asset, defines what loader to use
+ * @property {Object} [options] `Object` options that the library will apply to the asset once it loads
  */

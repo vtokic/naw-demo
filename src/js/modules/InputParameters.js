@@ -9,8 +9,6 @@ class InputParameters {
    * @todo @question Documentation for design logic and constraints mentions "Ergonomic Seat" as an input. This needs to be elaborated.
    * - @to Tanner
    *
-   * @todo Constrain all parameters.
-   *
    * @param {ImperialInputOptions} inputs `ImperialInputOptions` object with inputs in inches and degrees.
    */
   constructor(inputs) {

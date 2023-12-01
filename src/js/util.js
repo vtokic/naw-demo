@@ -107,3 +107,16 @@ export const backrestType = {
   TALL: 2,
 };
 Object.freeze(backrestType);
+
+/**
+ * types of loadable asset types
+ * @readonly
+ * @enum {Number}
+ */
+export const assetType = {
+  GLTF: 0,
+  HDRI: 1,
+  TEXTURE: 2,
+  MATERIAL: 3,
+};
+Object.freeze(assetType);

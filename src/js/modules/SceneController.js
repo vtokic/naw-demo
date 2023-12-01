@@ -3,16 +3,28 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import HDRMap from "./HDRMap";
 import GarbageCollector from "./GarbageCollector";
+import AssetLibrary from "./AssetLibrary";
 
 class SceneController {
   /**
    * Sets up and manages 3D environment
    *
    * @todo document the class
-   * @param {HTMLElement} canvasContainer The DOM element that will receive the `canvas` for rendering
-   * @param {GarbageCollector} garbageCollector The DOM element that will receive the `canvas` for rendering
+   * @param {HTMLElement} canvasContainer The DOM element that will receive the `canvas` for rendering.
+   * @param {AssetLibrary} assetLibrary A library of preloaded and/or reusable assets.
+   * @param {GarbageCollector} garbageCollector Use this to track all the things that need to be disposed of if we destroy the `SceneController`.
    */
-  constructor(canvasContainer, garbageCollector) {
+  constructor(canvasContainer, assetLibrary, garbageCollector) {
+    /**
+     * A library of preloaded and reusable assets
+     * @type {AssetLibrary}
+     */
+    this.assetLibrary = assetLibrary;
+
+    /**
+     * Garbage collector for this `SceneController`s resources.
+     * @type {GarbageCollector}
+     */
     this.garbageCollector = garbageCollector;
 
     /**
@@ -40,7 +52,7 @@ class SceneController {
     this.controls = this.setupCameraControls();
 
     /**
-     * Array of lights ()
+     * Array of objects that inherit from the `THREE.Light` class.
      * @type {Array<THREE.Light>}
      */
     this.lights = this.setupLights();
@@ -148,10 +160,10 @@ class SceneController {
     this.ready();
   }
 
+  /**
+   * when the stage is ready, bind events and start rendering
+   */
   ready() {
-    this.isReady = true;
-    this.render();
-
     // bind event listeners
     this.garbageCollector.addListener({
       target: window,
@@ -163,6 +175,9 @@ class SceneController {
         this.render();
       },
     });
+
+    this.isReady = true;
+    this.render();
   }
 
   /**
@@ -173,6 +188,14 @@ class SceneController {
     if (this.isReady) {
       this.renderer.render(this.scene, this.camera);
     }
+  }
+
+  /**
+   * Add the object to the scene
+   * @param {THREE.Object3D} object3D `THREE.Object3D` object
+   */
+  add(object3D) {
+    this.scene.add(object3D);
   }
 }
 
