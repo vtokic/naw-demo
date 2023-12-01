@@ -150,8 +150,6 @@ class InputParameters {
 
     /**
      * `Number` tilt of the wheels in radians.
-     * @todo Missing logic.
-     * @todo Missing sanitization.
      * @type {Number}
      */
     this.rearWheelCamber = this.sanitizeRearWheelCamber(
@@ -161,8 +159,6 @@ class InputParameters {
 
     /**
      * `Number` wheel diameter in milimeters.
-     * @todo Missing logic.
-     * @todo Missing sanitization.
      * @type {Number}
      */
     this.rearWheelDiameter;
@@ -199,7 +195,7 @@ class InputParameters {
    *
    * @param {Number} frontSeatWidth `Number` front seat width in inches.
    * @param {Number} rearSeatWidth `Number` sanitized rear seat width.
-   * @param {Number} seatTaper `Number` seat taper flag.
+   * @param {Boolean} seatTaper `Number` seat taper flag.
    * @returns {Number} Constrained width in milimeters.
    */
   sanitizeFrontSeatWidth(frontSeatWidth, rearSeatWidth, seatTaper) {

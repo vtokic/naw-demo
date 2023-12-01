@@ -1,5 +1,6 @@
 import("../typedef");
 import * as THREE from "three";
+import AssetLibrary from "./AssetLibrary";
 
 class SplineNode {
   /**
@@ -95,7 +96,9 @@ class SplineNode {
   }
 
   /**
-   * Returns a unit vector between `knot` and `curveAfter`. If `curveAfter` is a stub, returns a negated unit vector between `knot` and `curveBefore`.
+   * Returns a unit vector between `knot` and `curveAfter`.
+   * If `curveAfter` is a stub, returns a negated unit vector between
+   * `knot` and `curveBefore`.
    * @todo missing logic
    *
    * @returns {THREE.Vector3} `THREE.Vector3` orientation of the node.
@@ -106,7 +109,8 @@ class SplineNode {
   }
 
   /**
-   * Returns `curveAfter`. If `curveAfter` is a stub, returns a mirror of `curveBefore` around `knot`.
+   * Returns `curveAfter`. If `curveAfter` is a stub, returns a mirror of
+   * `curveBefore` around `knot`.
    * @todo missing logic
    *
    * @returns {THREE.Vector3} `THREE.Vector3` lookAt vector of the node.
@@ -114,6 +118,100 @@ class SplineNode {
   getLookAt() {
     const lookAt = new THREE.Vector3();
     return lookAt;
+  }
+
+  /**
+   *
+   * @param {AssetLibrary} assetLibrary
+   */
+  getDebug(assetLibrary) {
+    const group = new THREE.Group();
+
+    const sphereMaterial = assetLibrary.getMaterial("splineNode");
+
+    const sphereGhostMaterial = assetLibrary.getMaterial("splineNode");
+    sphereGhostMaterial.transparent = true;
+    sphereGhostMaterial.opacity = 0.1;
+
+    const lineMaterial = assetLibrary.getMaterial("splineNodeLine");
+
+    const lineGhostMaterial = assetLibrary.getMaterial("splineNodeLine");
+    lineGhostMaterial.transparent = true;
+    lineGhostMaterial.opacity = 0.2;
+
+    const knotGeometry = new THREE.SphereGeometry(3, 128, 64);
+
+    const controlGeometry = new THREE.SphereGeometry(2, 32, 16);
+
+    const knotSphere = new THREE.Mesh(knotGeometry, sphereMaterial);
+    knotSphere.position.copy(this.knot);
+    group.add(knotSphere);
+
+    const knotGhostSphere = new THREE.Mesh(knotGeometry, sphereGhostMaterial);
+    knotGhostSphere.position.copy(this.knot);
+    knotGhostSphere.renderOrder = 999;
+    knotGhostSphere.onBeforeRender = function (renderer) {
+      renderer.clearDepth();
+    };
+    group.add(knotGhostSphere);
+
+    const beforeSphere = new THREE.Mesh(controlGeometry, sphereMaterial);
+    beforeSphere.position.copy(this.controlBefore);
+    group.add(beforeSphere);
+
+    const beforeGhostSphere = new THREE.Mesh(controlGeometry, sphereGhostMaterial);
+    beforeGhostSphere.position.copy(this.controlBefore);
+    beforeGhostSphere.renderOrder = 999;
+    beforeGhostSphere.onBeforeRender = function (renderer) {
+      renderer.clearDepth();
+    };
+    group.add(beforeGhostSphere);
+
+    const afterSphere = new THREE.Mesh(controlGeometry, sphereMaterial);
+    afterSphere.position.copy(this.controlAfter);
+    group.add(afterSphere);
+
+    const afterGhostSphere = new THREE.Mesh(controlGeometry, sphereGhostMaterial);
+    afterGhostSphere.position.copy(this.controlAfter);
+    afterGhostSphere.renderOrder = 999;
+    afterGhostSphere.onBeforeRender = function (renderer) {
+      renderer.clearDepth();
+    };
+    group.add(afterGhostSphere);
+
+    const lineBeforeGeometry = new THREE.BufferGeometry().setFromPoints([
+      this.controlBefore,
+      this.knot,
+    ]);
+    const lineBefore = new THREE.Line(lineBeforeGeometry, lineMaterial);
+    lineBefore.computeLineDistances();
+    group.add(lineBefore);
+
+    const lineGhostBefore = new THREE.Line(lineBeforeGeometry, lineGhostMaterial);
+    lineGhostBefore.renderOrder = 999;
+    lineGhostBefore.onBeforeRender = function (renderer) {
+      renderer.clearDepth();
+    };
+    lineGhostBefore.computeLineDistances();
+    group.add(lineGhostBefore);
+
+    const lineAfterGeometry = new THREE.BufferGeometry().setFromPoints([
+      this.controlAfter,
+      this.knot,
+    ]);
+    const lineAfter = new THREE.Line(lineAfterGeometry, lineMaterial);
+    lineAfter.computeLineDistances();
+    group.add(lineAfter);
+
+    const lineGhostAfter = new THREE.Line(lineAfterGeometry, lineGhostMaterial);
+    lineGhostAfter.renderOrder = 999;
+    lineGhostAfter.onBeforeRender = function (renderer) {
+      renderer.clearDepth();
+    };
+    lineGhostAfter.computeLineDistances();
+    group.add(lineGhostAfter);
+
+    return group;
   }
 }
 

@@ -1,15 +1,14 @@
 import("../typedef");
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import HDRMap from "./HDRMap";
 import GarbageCollector from "./GarbageCollector";
 import AssetLibrary from "./AssetLibrary";
+import { config } from "../config";
 
 class SceneController {
   /**
    * Sets up and manages 3D environment
    *
-   * @todo document the class
    * @param {HTMLElement} canvasContainer The DOM element that will receive the `canvas` for rendering.
    * @param {AssetLibrary} assetLibrary A library of preloaded and/or reusable assets.
    * @param {GarbageCollector} garbageCollector Use this to track all the things that need to be disposed of if we destroy the `SceneController`.
@@ -26,6 +25,11 @@ class SceneController {
      * @type {GarbageCollector}
      */
     this.garbageCollector = garbageCollector;
+
+    /**
+     * flag indicating that the scene is ready for rendering.
+     */
+    this.isReady = false;
 
     /**
      * WebGL renderer
@@ -66,13 +70,10 @@ class SceneController {
      */
     this.animationFrame;
 
-    /**
-     * flag indicating that the scene is ready for rendering.
-     */
-    this.isReady = false;
-
     // this.animate();
     this.setupHDRIEnvironment();
+
+    this.ready();
   }
 
   /**
@@ -101,13 +102,14 @@ class SceneController {
 
   /**
    * Creates and sets up the camera.
-   * @todo Set up onresize listener to adjust camera.
    * @param {HTMLElement} canvasContainer
    * @returns {THREE.WebGLRenderer}
    */
   setupCamera() {
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 1500);
-    camera.position.set(0, 0, 500);
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 3000);
+    // camera.position.set(0, 0, 500);
+    camera.position.set(config.cameraPosition.x, config.cameraPosition.y, config.cameraPosition.z);
+
     return camera;
   }
 
@@ -118,7 +120,7 @@ class SceneController {
   setupCameraControls() {
     const controls = new OrbitControls(this.camera, this.renderer.domElement);
     controls.minDistance = 50;
-    controls.maxDistance = 800;
+    controls.maxDistance = 3000;
 
     this.garbageCollector.addListener({
       target: controls,
@@ -153,11 +155,12 @@ class SceneController {
    * @async
    */
   async setupHDRIEnvironment() {
-    const hdrMap = new HDRMap("hdr/wrestling_gym_1k.hdr", this.renderer);
-    const env = await hdrMap.load();
-    this.scene.background = env;
-    this.scene.environment = env;
-    this.ready();
+    let HDRItexture = this.assetLibrary.getHDRI("environment");
+    let pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+    let envMap = pmremGenerator.fromEquirectangular(HDRItexture).texture;
+
+    this.scene.background = envMap;
+    this.scene.environment = envMap;
   }
 
   /**

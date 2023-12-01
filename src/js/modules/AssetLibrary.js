@@ -1,10 +1,13 @@
-import { assetType } from "../util";
-
 import("../typedef");
+import { assetType } from "../util";
+import * as THREE from "three";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 class AssetLibrary extends EventTarget {
   /**
    * Contains all the loaded 3D assets
+   *
    * @extends EventTarget
    */
   constructor() {
@@ -35,37 +38,95 @@ class AssetLibrary extends EventTarget {
      */
     this.materials = {};
 
+    this.events = [];
+
     this.remaining = 0;
-    this.assetAddedEvt = new Event("assetAdded");
-    this.assetLoadedEvt = new Event("assetLoaded");
-    this.readyEvt = new Event("ready");
+    this.size = 0;
+  }
+
+  addEventListener(ev, fn) {
+    this.events.push([ev, fn]);
+    super.addEventListener(ev, fn);
+  }
+
+  freeze() {
+    for (let i in this.events) {
+      const [ev, fn] = this.events[i];
+      this.removeEventListener(ev, fn);
+      delete this.events[i];
+    }
+    Object.freeze(this);
   }
 
   /**
    * Load all assets from config.
    * @todo Implement a loading screen.
+   * @fires AssetLibrary#loadingStarted
+   * @fires AssetLibrary#assetAdded
+   * @fires AssetLibrary#ready
    * @param {Array<assetConfig>} config config.assets
    */
   load(config) {
     this.remaining = config.length;
-    this.addEventListener("assetAdded", () => {});
+    this.size = config.length;
 
-    this.addEventListener("assetLoaded", () => {
-      this.remaining--;
+    /**
+     * Fired when the library starts loading assets.
+     *
+     * @event AssetLibrary#loadingStarted
+     * @type {CustomEvent}
+     * @property {Number} detail.remaining - `Number` of items being loaded.
+     * @property {Number} detail.size - `Number` of all items in the library.
+     */
+    const loadingStarted = new CustomEvent("loadingStarted", {
+      detail: {
+        remaining: this.remaining,
+        size: this.size,
+      },
+    });
+    this.dispatchEvent(loadingStarted);
+
+    this.addEventListener("assetAdded", (e) => {});
+
+    /**
+     * Fired when the library is done loading assets.
+     *
+     * @event AssetLibrary#ready
+     * @type {Event}
+     */
+    const ready = new Event("ready");
+
+    this.addEventListener("assetLoaded", (e) => {
+      // console.log("loaded", e.detail.name, e.detail.remaining);
       if (this.remaining == 0) {
-        this.dispatchEvent(this.readyEvt);
+        this.dispatchEvent(ready);
       }
     });
 
     config.forEach((asset) => {
+      /**
+       * Fired when an asset is added to the loading queue.
+       *
+       * @event AssetLibrary#assetAdded
+       * @type {CustomEvent}
+       * @property {Number} detail.name - asset name.
+       * @property {assetType} detail.type - value from the `assetType` enum.
+       */
+      const assetAdded = new CustomEvent("assetAdded", {
+        detail: {
+          name: asset.name,
+          type: asset.type,
+        },
+      });
+
       if (asset.type === assetType.GLTF) {
-        this.dispatchEvent(this.assetAddedEvt);
+        this.dispatchEvent(assetAdded);
         this.loadGLTF(asset);
       } else if (asset.type === assetType.HDRI) {
-        this.dispatchEvent(this.assetAddedEvt);
+        this.dispatchEvent(assetAdded);
         this.loadHDRI(asset);
       } else if (asset.type === assetType.TEXTURE) {
-        this.dispatchEvent(this.assetAddedEvt);
+        this.dispatchEvent(assetAdded);
         this.loadTexture(asset);
       } else {
         throw new Error(
@@ -75,31 +136,194 @@ class AssetLibrary extends EventTarget {
     });
   }
 
-  loadGLTF(asset) {
-    this.dispatchEvent(this.assetLoadedEvt);
-  }
+  /**
+   * Load a GLTF file and store it in the library.
+   *
+   * @todo loader
+   * @fires AssetLibrary#assetLoaded
+   * @param {assetConfig} asset `assetConfig` entry.
+   */
+  async loadGLTF(asset) {
+    try {
+      const loader = new GLTFLoader();
+      this.gltfs[asset.name] = await new Promise((resolve, reject) => {
+        loader.load(asset.url, resolve, undefined, () => {
+          throw `Failed to load GLTF file "${asset.url}" to the library.`;
+        });
+      });
+      this.remaining--;
 
-  loadHDRI(asset) {
-    this.dispatchEvent(this.assetLoadedEvt);
-  }
+      /**
+       * Fired when an asset is loaded.
+       *
+       * @event AssetLibrary#assetLoaded
+       * @type {CustomEvent}
+       * @property {Number} detail.name - asset name.
+       * @property {Number} detail.remaining - `Number` of items left to be loaded.
+       * @property {Number} detail.size - `Number` of all items in the library.
+       */
+      const assetLoaded = new CustomEvent("assetLoaded", {
+        detail: {
+          name: asset.name,
+          remaining: this.remaining,
+          size: this.size,
+        },
+      });
 
-  loadTexture(asset) {
-    this.dispatchEvent(this.assetLoadedEvt);
+      this.dispatchEvent(assetLoaded);
+    } catch (error) {
+      console.error(`Failed to load GLTF file to the library - ${error}`);
+    }
   }
 
   /**
-   * Permanently store a material for reuse. The material in the library
-   * should never be applied directly but only copied.
-   * @param {THREE.Material} material Object that inherits the `THREE.Material` class.
-   * @param {String} name
+   * Retrieves a copy of the GLTF asset from the library.
+   * - WARNING: THIS DOES NOT RETURN A CLONE OF THE OBJECT, CLONE THE PARTS YOU NEED WHEN YOU RETREIVE THIS!
+   * Since the parsed gltf is a collection of various assets,
+   * it would be wrong to clone everything whenever retrieved from the library.
+   *
+   * @param {String} name `String` name of the GLTF asset in the library.
+   * @returns {GLTFParserObject} the loaded GLTF.
    */
-  storeMaterial(material, name) {
+  getGLTF(name) {
+    if (this.remaining > 0) {
+      throw new Error(
+        "Could not retreive GLTF. - Assets are still loading. Library should not be invoked before it's ready."
+      );
+    } else if (!this.gltfs.hasOwnProperty(name)) {
+      throw new Error(
+        `Could not retreive GLTF. - No entry with the name "${name}" in the GLTF library.`
+      );
+    }
+
+    return this.gltfs[name];
+  }
+
+  /**
+   * Load an HDRI map and store it in the library.
+   *
+   * @fires AssetLibrary#assetLoaded
+   * @param {assetConfig} asset `assetConfig` entry.
+   */
+  async loadHDRI(asset) {
+    try {
+      const loader = new RGBELoader();
+      this.hdris[asset.name] = await new Promise((resolve, reject) => {
+        loader.load(asset.url, resolve, undefined, () => {
+          throw `Failed to load HDRI file "${asset.url}" to the library.`;
+        });
+      });
+      this.remaining--;
+
+      const assetLoaded = new CustomEvent("assetLoaded", {
+        detail: {
+          name: asset.name,
+          remaining: this.remaining,
+          size: this.size,
+        },
+      });
+
+      this.dispatchEvent(assetLoaded);
+    } catch (error) {
+      console.error(`Failed to load HDRI map to the library - ${error}`);
+    }
+  }
+
+  /**
+   * Retrieves a copy of the HDRI asset from the library.
+   * @param {String} name `String` name of the HDRI asset in the library.
+   * @returns {THREE.DataTexture} the loaded HDRI.
+   */
+  getHDRI(name) {
+    if (this.remaining > 0) {
+      throw new Error(
+        "Could not retreive HDRI. - Assets are still loading. Library should not be invoked before it's ready."
+      );
+    } else if (!this.hdris.hasOwnProperty(name)) {
+      throw new Error(
+        `Could not retreive HDRI. - No entry with the name "${name}" in the HDRI library.`
+      );
+    }
+
+    return this.hdris[name].clone();
+  }
+
+  /**
+   * Runs the texture loader and fires `assetLoaded` when the texture is added to the library.
+   *
+   * @fires AssetLibrary#assetLoaded
+   * @param {assetConfig} asset `assetConfig` with type `assetType.TEXTURE`
+   */
+  async loadTexture(asset) {
+    try {
+      const loader = new THREE.TextureLoader();
+      this.textures[asset.name] = await new Promise((resolve, reject) => {
+        loader.load(asset.url, resolve, undefined, () => {
+          throw `Failed to load Texture file "${asset.url}" to the library.`;
+        });
+      });
+      this.remaining--;
+
+      const assetLoaded = new CustomEvent("assetLoaded", {
+        detail: {
+          name: asset.name,
+          remaining: this.remaining,
+          size: this.size,
+        },
+      });
+      this.dispatchEvent(assetLoaded);
+    } catch (error) {
+      console.error(`Failed to load Texture to the library - ${error}`);
+    }
+  }
+
+  /**
+   * Retrieves a copy of the Texture asset from the library.
+   * @param {String} name `String` name of the Texture asset in the library.
+   * @returns {THREE.DataTexture} the loaded Texture.
+   */
+  getTexture(name) {
+    if (this.remaining > 0) {
+      throw new Error(
+        "Could not retreive texture. - Assets are still loading. Library should not be invoked before it's ready."
+      );
+    } else if (!this.textures.hasOwnProperty(name)) {
+      throw new Error(
+        `Could not retreive texture. - No entry with the name "${name}" in the texture library.`
+      );
+    }
+
+    return this.textures[name].clone();
+  }
+
+  /**
+   * Permanently store a material for reuse.
+   * @param {String} name
+   * @param {THREE.Material} material Object that inherits the `THREE.Material` class.
+   */
+  storeMaterial(name, material) {
     if (this.materials[name]) {
       // library items should not mutate or be replaceable, this is a permanent storage
       throw new Error(`Cannot add material to library, the name "${name}" is already taken`);
     } else {
       this.materials[name] = material;
+      this.size++;
     }
+  }
+
+  /**
+   * Retrieves a copy of the Material asset from the library.
+   * @param {String} name `String` name of the Material asset in the library.
+   * @returns {THREE.Material} a clone of the stored Material.
+   */
+  getMaterial(name) {
+    if (!this.materials.hasOwnProperty(name)) {
+      throw new Error(
+        `Could not retreive material. - No entry with the name "${name}" in the material library.`
+      );
+    }
+
+    return this.materials[name].clone();
   }
 }
 

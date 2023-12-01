@@ -2,6 +2,12 @@ import("./typedef.js");
 import { backrestType, assetType } from "./util.js";
 
 export const config = {
+  debug: true,
+  cameraPosition: {
+    x: 500,
+    y: 200,
+    z: -500,
+  },
   /**
    * settings for the initial build
    * @type {ImperialInputOptions}
@@ -14,7 +20,7 @@ export const config = {
     frameDepthExtension: 2,
     rearSeatHeight: 15,
     frontSeatHeight: 17,
-    frontAngle: 80,
+    frontAngle: 90,
     seatToFootrest: 14,
     footrestAngle: 5,
     footrestWidth: 12.5,
@@ -38,7 +44,7 @@ export const config = {
       options: {},
     },
     {
-      name: "env",
+      name: "environment",
       url: "hdr/wrestling_gym_1k.hdr",
       type: assetType.HDRI,
       options: {},
