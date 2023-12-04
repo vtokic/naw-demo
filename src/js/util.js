@@ -96,6 +96,10 @@ export function doDispose(obj3D, depth = 0) {
   }
 }
 
+export const xAxis = (s = 1) => new THREE.Vector3(s, 0, 0);
+export const yAxis = (s = 1) => new THREE.Vector3(0, s, 0);
+export const zAxis = (s = 1) => new THREE.Vector3(0, 0, s);
+
 /**
  * types of `ImperialInputOptions.seatBackPostHeight`.
  * @readonly

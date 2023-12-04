@@ -55,6 +55,8 @@ class SceneController {
      */
     this.controls = this.setupCameraControls();
 
+    this.shadowHelper;
+    this.lightHelper;
     /**
      * Array of objects that inherit from the `THREE.Light` class.
      * @type {Array<THREE.Light>}
@@ -85,6 +87,7 @@ class SceneController {
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
     canvasContainer.replaceChildren(renderer.domElement);
     this.garbageCollector.rememberDisposable(renderer);
     return renderer;
@@ -106,7 +109,14 @@ class SceneController {
    * @returns {THREE.WebGLRenderer}
    */
   setupCamera() {
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 3000);
+    // const camera = new THREE.OrthographicCamera();
+    const camera = new THREE.PerspectiveCamera(
+      60,
+      window.innerWidth / window.innerHeight,
+      1,
+      10000
+    );
+
     // camera.position.set(0, 0, 500);
     camera.position.set(config.cameraPosition.x, config.cameraPosition.y, config.cameraPosition.z);
 
@@ -137,15 +147,30 @@ class SceneController {
    */
   setupLights() {
     const lights = [];
-    lights.push(new THREE.AmbientLight(0xffffff, 0.4));
+    // lights.push(new THREE.AmbientLight(0xffffff, 0.4));
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.4);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 10);
+    dirLight.position.set(1000, 500, 1000);
     dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.far = 3000;
+    dirLight.shadow.camera.top = 1024;
+    dirLight.shadow.camera.right = 1024;
+    dirLight.shadow.camera.bottom = -1024;
+    dirLight.shadow.camera.left = -1024;
+
     lights.push(dirLight);
 
     lights.forEach((light) => {
       this.scene.add(light);
     });
+    if (config.debug) {
+      this.shadowHelper = new THREE.CameraHelper(dirLight.shadow.camera);
+      this.scene.add(this.shadowHelper);
+      this.lightHelper = new THREE.DirectionalLightHelper(dirLight);
+      this.scene.add(this.lightHelper);
+    }
 
     return lights;
   }
@@ -159,6 +184,7 @@ class SceneController {
     let pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     let envMap = pmremGenerator.fromEquirectangular(HDRItexture).texture;
 
+    this.scene.background = new THREE.Color(0x222222);
     this.scene.background = envMap;
     this.scene.environment = envMap;
   }
@@ -181,6 +207,7 @@ class SceneController {
 
     this.isReady = true;
     this.render();
+    // this.animate();
   }
 
   /**
@@ -191,6 +218,21 @@ class SceneController {
     if (this.isReady) {
       this.renderer.render(this.scene, this.camera);
     }
+  }
+
+  animate() {
+    /*
+    this.lights[0].position.set(
+      Math.sin(this.animationFrame / 100) * 1000,
+      1000,
+      Math.cos(this.animationFrame / 100) * 1000
+    );
+    this.shadowHelper.update();
+    this.lightHelper.update();
+    this.render();
+
+    this.animationFrame = requestAnimationFrame(() => this.animate());
+    */
   }
 
   /**

@@ -172,18 +172,20 @@ class InputParameters {
    */
   sanitizeRearSeatWidth(rearSeatWidth) {
     let sanitizedRearSeatWidth = in2mm(rearSeatWidth);
+    console.log("sanitizeRearSeatWidth IN", rearSeatWidth, sanitizedRearSeatWidth);
     const lowerBound = in2mm(10);
     const upperBound = in2mm(20);
     const increment = in2mm(0.5);
 
     if (sanitizedRearSeatWidth < lowerBound) {
       sanitizedRearSeatWidth = lowerBound;
-    } else if (sanitizedRearSeatWidth < upperBound) {
+    } else if (sanitizedRearSeatWidth > upperBound) {
       sanitizedRearSeatWidth = upperBound;
     }
 
     // floor to nearest increment
     sanitizedRearSeatWidth = sanitizedRearSeatWidth - (sanitizedRearSeatWidth % increment);
+    console.log("sanitizeRearSeatWidth OUT", sanitizedRearSeatWidth);
     return sanitizedRearSeatWidth;
   }
 
@@ -200,22 +202,31 @@ class InputParameters {
    */
   sanitizeFrontSeatWidth(frontSeatWidth, rearSeatWidth, seatTaper) {
     let sanitizedFrontSeatWidth = in2mm(frontSeatWidth);
+    console.log(
+      "sanitizeFrontSeatWidth IN",
+      frontSeatWidth,
+      sanitizedFrontSeatWidth,
+      rearSeatWidth,
+      seatTaper
+    );
     const lowerBound = rearSeatWidth - in2mm(1.5);
     const upperBound = rearSeatWidth - in2mm(0.25);
     const increment = in2mm(0.25);
 
     if (!seatTaper) {
+      console.log("sanitizeFrontSeatWidth OUT (intercept)", rearSeatWidth);
       return rearSeatWidth;
     }
 
     if (sanitizedFrontSeatWidth < lowerBound) {
       sanitizedFrontSeatWidth = lowerBound;
-    } else if (sanitizedFrontSeatWidth < upperBound) {
+    } else if (sanitizedFrontSeatWidth > upperBound) {
       sanitizedFrontSeatWidth = upperBound;
     }
 
     // floor to nearest increment
     sanitizedFrontSeatWidth = sanitizedFrontSeatWidth - (sanitizedFrontSeatWidth % increment);
+    console.log("sanitizeFrontSeatWidth OUT", sanitizedFrontSeatWidth);
     return sanitizedFrontSeatWidth;
   }
 
@@ -233,7 +244,7 @@ class InputParameters {
 
     if (sanitizedSeatDepth < lowerBound) {
       sanitizedSeatDepth = lowerBound;
-    } else if (sanitizedSeatDepth < upperBound) {
+    } else if (sanitizedSeatDepth > upperBound) {
       sanitizedSeatDepth = upperBound;
     }
 
@@ -263,7 +274,7 @@ class InputParameters {
 
       if (sanitizedFrameDepthExtension < lowerBound) {
         sanitizedFrameDepthExtension = lowerBound;
-      } else if (sanitizedFrameDepthExtension < upperBound) {
+      } else if (sanitizedFrameDepthExtension > upperBound) {
         sanitizedFrameDepthExtension = upperBound;
       }
 
@@ -289,7 +300,7 @@ class InputParameters {
 
     if (sanitizedRearSeatHeight < lowerBound) {
       sanitizedRearSeatHeight = lowerBound;
-    } else if (sanitizedRearSeatHeight < upperBound) {
+    } else if (sanitizedRearSeatHeight > upperBound) {
       sanitizedRearSeatHeight = upperBound;
     }
 
@@ -315,7 +326,7 @@ class InputParameters {
 
     if (sanitizedFrontSeatHeight < lowerBound) {
       sanitizedFrontSeatHeight = lowerBound;
-    } else if (sanitizedFrontSeatHeight < upperBound) {
+    } else if (sanitizedFrontSeatHeight > upperBound) {
       sanitizedFrontSeatHeight = upperBound;
     }
 
@@ -343,7 +354,7 @@ class InputParameters {
 
     if (sanitizedFrontAngle < lowerBound) {
       sanitizedFrontAngle = lowerBound;
-    } else if (sanitizedFrontAngle < upperBound) {
+    } else if (sanitizedFrontAngle > upperBound) {
       sanitizedFrontAngle = upperBound;
     }
 
@@ -370,7 +381,7 @@ class InputParameters {
 
     if (sanitizedSeatToFootrest < lowerBound) {
       sanitizedSeatToFootrest = lowerBound;
-    } else if (sanitizedSeatToFootrest < upperBound) {
+    } else if (sanitizedSeatToFootrest > upperBound) {
       sanitizedSeatToFootrest = upperBound;
     }
 
@@ -398,7 +409,7 @@ class InputParameters {
 
     if (sanitizedFootrestAngle < lowerBound) {
       sanitizedFootrestAngle = lowerBound;
-    } else if (sanitizedFootrestAngle < upperBound) {
+    } else if (sanitizedFootrestAngle > upperBound) {
       sanitizedFootrestAngle = upperBound;
     }
 
@@ -457,7 +468,7 @@ class InputParameters {
 
     if (sanitizedBackrestHeight < lowerBound) {
       sanitizedBackrestHeight = lowerBound;
-    } else if (sanitizedBackrestHeight < upperBound) {
+    } else if (sanitizedBackrestHeight > upperBound) {
       sanitizedBackrestHeight = upperBound;
     }
 
@@ -481,7 +492,7 @@ class InputParameters {
 
     if (sanitizedBackrestAngle < lowerBound) {
       sanitizedBackrestAngle = lowerBound;
-    } else if (sanitizedBackrestAngle < upperBound) {
+    } else if (sanitizedBackrestAngle > upperBound) {
       sanitizedBackrestAngle = upperBound;
     }
 
@@ -505,7 +516,7 @@ class InputParameters {
 
     if (sanitizedCenterOfGravity < lowerBound) {
       sanitizedCenterOfGravity = lowerBound;
-    } else if (sanitizedCenterOfGravity < upperBound) {
+    } else if (sanitizedCenterOfGravity > upperBound) {
       sanitizedCenterOfGravity = upperBound;
     }
 
@@ -537,7 +548,7 @@ class InputParameters {
 
     if (sanitizedRearWheelSpacing < lowerBound) {
       sanitizedRearWheelSpacing = lowerBound;
-    } else if (sanitizedRearWheelSpacing < upperBound) {
+    } else if (sanitizedRearWheelSpacing > upperBound) {
       sanitizedRearWheelSpacing = upperBound;
     }
 
@@ -567,7 +578,7 @@ class InputParameters {
 
     if (sanitizedRearWheelCamber < lowerBound) {
       sanitizedRearWheelCamber = lowerBound;
-    } else if (sanitizedRearWheelCamber < upperBound) {
+    } else if (sanitizedRearWheelCamber > upperBound) {
       sanitizedRearWheelCamber = upperBound;
     }
 

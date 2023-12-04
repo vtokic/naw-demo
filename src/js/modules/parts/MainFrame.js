@@ -1,4 +1,4 @@
-import { deg2rad, in2mm } from "../../util";
+import { deg2rad, in2mm, yAxis, zAxis } from "../../util";
 import Tube from "../Tube";
 import * as THREE from "three";
 import InputParameters from "../InputParameters";
@@ -11,25 +11,26 @@ class MainFrame extends Tube {
    * @param {*} garbageCollector
    */
   constructor(parameters, assetLibrary, garbageCollector) {
-    super();
+    super(assetLibrary);
 
     this.assetLibrary = assetLibrary;
     this.material = assetLibrary.getMaterial("tube");
 
-    const tubeSegmentLength = 350;
+    const tubeSegmentLength = 238.5;
     const tubeSegmentOffset = in2mm(-1.33);
 
     this.setOrigin(
       new THREE.Vector3(0, 0, tubeSegmentLength + tubeSegmentOffset),
-      new THREE.Vector3(0, 0, tubeSegmentLength + tubeSegmentOffset + 100)
+      new THREE.Vector3(0, 0, tubeSegmentLength + tubeSegmentOffset + 1)
     );
     this.extend(parameters.seatDepth + parameters.frameDepthExtension - tubeSegmentLength);
-    this.arc(parameters.frontAngle, deg2rad(180));
-    this.extend(parameters.seatToFootrest - 200);
+    this.arc(deg2rad(80), yAxis(-1).applyAxisAngle(zAxis(1), deg2rad(0)));
+    this.extend(parameters.frontSeatHeight - 186.7 - 100 - in2mm(2.5));
+    this.extend(in2mm(2.5));
   }
 
   generate() {
-    return super.generate(this.material, this.assetLibrary);
+    return super.generate(this.material);
   }
 }
 

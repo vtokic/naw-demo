@@ -2,10 +2,11 @@ import "../scss/styles.scss";
 // require("jquery");
 
 import("./typedef.js");
+import * as THREE from "three";
+import Stats from "three/addons/libs/stats.module.js";
 import GarbageCollector from "./modules/GarbageCollector.js";
 import AssetLibrary from "./modules/AssetLibrary.js";
 import SceneController from "./modules/SceneController.js";
-import * as THREE from "three";
 import Tube from "./modules/Tube";
 import MainFrame from "./modules/parts/MainFrame.js";
 import InputParameters from "./modules/InputParameters";
@@ -40,18 +41,24 @@ const assetLibrary = new AssetLibrary();
 const libraryReady = () => {
   assetLibrary.removeEventListener("ready", libraryReady);
 
-  const surfaceImperfections = assetLibrary.getTexture("surface_imperfections");
-  surfaceImperfections.wrapT = THREE.MirroredRepeatWrapping;
-  surfaceImperfections.wrapS = THREE.MirroredRepeatWrapping;
-  surfaceImperfections.repeat.set(1, 1);
+  const surfaceImperfectionsRoughness = assetLibrary.getTexture("surface_imperfections_roughness");
+  surfaceImperfectionsRoughness.wrapT = THREE.RepeatWrapping;
+  surfaceImperfectionsRoughness.wrapS = THREE.RepeatWrapping;
+  surfaceImperfectionsRoughness.repeat.set(10, 10);
+
+  const surfaceImperfectionsNormals = assetLibrary.getTexture("surface_imperfections_normals");
+  surfaceImperfectionsNormals.wrapT = THREE.RepeatWrapping;
+  surfaceImperfectionsNormals.wrapS = THREE.RepeatWrapping;
+  surfaceImperfectionsNormals.repeat.set(10, 10);
 
   const tubeMaterial = new THREE.MeshPhysicalMaterial({
     color: 0x99a4a6,
     side: 0,
     metalness: 0.85,
-    roughnessMap: surfaceImperfections,
+    roughnessMap: surfaceImperfectionsRoughness,
+    normalMap: surfaceImperfectionsNormals,
   });
-  tubeMaterial.envMapIntensity = 1;
+  tubeMaterial.envMapIntensity = 0.5;
   tubeMaterial.needsUpdate = true;
 
   const splineLineMaterial = new THREE.LineBasicMaterial({
@@ -65,7 +72,7 @@ const libraryReady = () => {
     color: 0x111111,
     side: 0,
     metalness: 0.85 / 2,
-    roughnessMap: surfaceImperfections,
+    roughnessMap: surfaceImperfectionsRoughness,
   });
   splineNodeMaterial.envMapIntensity = 1;
   splineNodeMaterial.needsUpdate = true;
@@ -85,12 +92,25 @@ const libraryReady = () => {
   assetLibrary.freeze();
 
   init();
+  /**
+   * stress test
+   */
+  //setInterval(() => requestAnimationFrame(reinit), 50);
 };
 assetLibrary.addEventListener("ready", libraryReady);
 assetLibrary.load(config.assets);
 
+const stats = new Stats();
+document.body.appendChild(stats.dom);
+function statsUpdate() {
+  stats.update();
+  requestAnimationFrame(statsUpdate);
+}
+statsUpdate();
+
 /**
  * @todo Main logic.
+ * @todo REMOVE GLOBAL SCOPE STAGE!
  */
 function init(input = config.defaultInput) {
   // apply initial parameters
@@ -101,6 +121,7 @@ function init(input = config.defaultInput) {
   const canvasContainer = document.getElementById("screen");
   const stage = new SceneController(canvasContainer, assetLibrary, garbageCollectorAll);
   garbageCollectorAll.rememberDisposable(stage);
+  window.stage = stage;
 
   if (config.debug) {
     const axesHelper = new THREE.AxesHelper(100);
@@ -112,6 +133,7 @@ function init(input = config.defaultInput) {
     let mainframe = new MainFrame(parameters, assetLibrary, garbageCollectorBuild);
     const mainframeGroup = mainframe.generate();
     mainframeGroup.position.x = x;
+    mainframeGroup.scale.set(sx, 1, 1);
     stage.add(mainframeGroup);
 
     const tubeSectionGeometry = assetLibrary
@@ -122,6 +144,7 @@ function init(input = config.defaultInput) {
     tubeSectionMesh.castShadow = true;
     tubeSectionMesh.receiveShadow = true;
     const node0 = mainframe.nodes[0].knot.clone();
+    tubeSectionMesh.geometry.computeBoundingBox();
     tubeSectionMesh.position.set(node0.x + x, node0.y, node0.z);
     tubeSectionMesh.scale.set(sx, 1, 1);
     stage.add(tubeSectionMesh);
@@ -130,6 +153,17 @@ function init(input = config.defaultInput) {
   addMainframe(parameters.frontSeatWidth / 2, -1);
   addMainframe(-parameters.frontSeatWidth / 2, 1);
 
+  console.log("using ", parameters.rearSeatWidth, parameters.frontSeatWidth);
+
+  const crossBar = new Tube(assetLibrary);
+  crossBar.setOrigin(
+    new THREE.Vector3(parameters.frontSeatWidth / 2, 0, 254),
+    new THREE.Vector3(parameters.frontSeatWidth / 2 - 50, 0, 254)
+  );
+  crossBar.extend(parameters.frontSeatWidth);
+  const crossBarMesh = crossBar.generate(assetLibrary.getMaterial("tube"));
+  stage.add(crossBarMesh);
+
   stage.render();
 }
 
@@ -137,12 +171,13 @@ function init(input = config.defaultInput) {
  * This is a test to see whether we can destroy everything and
  * rebuild it again.
  */
+let n = 0;
 function reinit() {
+  n += 0.02;
   garbageCollectorAll.dispose();
+  config.cameraPosition.x = Math.cos(n + 2) * 1000;
+  config.cameraPosition.z = Math.sin(n + 2) * 1000;
   init();
-}
 
-/**
- * stress test
- */
-// setInterval(() => reinit(), 2000);
+  // requestAnimationFrame(reinit);
+}

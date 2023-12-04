@@ -4,9 +4,9 @@ import { backrestType, assetType } from "./util.js";
 export const config = {
   debug: true,
   cameraPosition: {
-    x: 500,
-    y: 200,
-    z: -500,
+    x: 1000,
+    y: 500,
+    z: 1000,
   },
   /**
    * settings for the initial build
@@ -15,7 +15,7 @@ export const config = {
   defaultInput: {
     rearSeatWidth: 15,
     seatTaper: false,
-    frontSeatWidth: 15,
+    frontSeatWidth: 20,
     seatDepth: 15,
     frameDepthExtension: 2,
     rearSeatHeight: 15,
@@ -39,6 +39,12 @@ export const config = {
   assets: [
     {
       name: "mainframe",
+      url: "gltf/mainframe-segment-trimmed.glb",
+      type: assetType.GLTF,
+      options: {},
+    },
+    {
+      name: "mainframe_old",
       url: "gltf/mainframe-attachment_holes-decorator.glb",
       type: assetType.GLTF,
       options: {},
@@ -50,8 +56,26 @@ export const config = {
       options: {},
     },
     {
-      name: "surface_imperfections",
+      name: "surface_imperfections_roughness",
+      url: "textures/surface_imperfections_roughness.jpg",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "surface_imperfections_normals",
+      url: "textures/surface_imperfections_normals.png",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "surf_imp_R",
       url: "textures/surf_imp_02.jpg",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "surf_imp_N",
+      url: "textures/surf_imp_02.png",
       type: assetType.TEXTURE,
       options: {},
     },

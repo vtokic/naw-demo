@@ -2,7 +2,7 @@ const path = require("path");
 const WebpackShellPluginNext = require("webpack-shell-plugin-next");
 
 module.exports = {
-  entry: ["./src/js/main.js", "./README.md"],
+  entry: ["./src/js/main.js"],
   output: {
     filename: "main.js",
     path: path.resolve(__dirname, "dist"),
@@ -11,6 +11,9 @@ module.exports = {
     static: path.resolve(__dirname, "dist"),
     port: 8080,
     hot: true,
+  },
+  watchOptions: {
+    ignored: path.resolve(__dirname, "dist/jsdoc"),
   },
   module: {
     rules: [

@@ -1,6 +1,7 @@
 import("../typedef");
 import * as THREE from "three";
 import AssetLibrary from "./AssetLibrary";
+import { mirror } from "../util";
 
 class SplineNode {
   /**
@@ -40,6 +41,7 @@ class SplineNode {
    * @returns {SplineNode} `SplineNode` itself for chaining.
    */
   mirrorBefore() {
+    this.controlBefore = mirror(this.controlAfter, this.knot);
     return this;
   }
 
@@ -50,6 +52,7 @@ class SplineNode {
    * @returns {SplineNode} `SplineNode` itself for chaining.
    */
   mirrorAfter() {
+    this.controlAfter = mirror(this.controlBefore, this.knot);
     return this;
   }
 
@@ -131,13 +134,13 @@ class SplineNode {
 
     const sphereGhostMaterial = assetLibrary.getMaterial("splineNode");
     sphereGhostMaterial.transparent = true;
-    sphereGhostMaterial.opacity = 0.1;
+    sphereGhostMaterial.opacity = 0.2;
 
     const lineMaterial = assetLibrary.getMaterial("splineNodeLine");
 
     const lineGhostMaterial = assetLibrary.getMaterial("splineNodeLine");
     lineGhostMaterial.transparent = true;
-    lineGhostMaterial.opacity = 0.2;
+    lineGhostMaterial.opacity = 0.4;
 
     const knotGeometry = new THREE.SphereGeometry(3, 128, 64);
 
