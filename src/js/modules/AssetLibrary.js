@@ -60,7 +60,6 @@ class AssetLibrary extends EventTarget {
 
   /**
    * Load all assets from config.
-   * @todo Implement a loading screen.
    * @fires AssetLibrary#loadingStarted
    * @fires AssetLibrary#assetAdded
    * @fires AssetLibrary#ready
@@ -139,7 +138,6 @@ class AssetLibrary extends EventTarget {
   /**
    * Load a GLTF file and store it in the library.
    *
-   * @todo loader
    * @fires AssetLibrary#assetLoaded
    * @param {assetConfig} asset `assetConfig` entry.
    */
@@ -324,6 +322,59 @@ class AssetLibrary extends EventTarget {
     }
 
     return this.materials[name].clone();
+  }
+
+  /**
+   * Once all the textures have been loaded, call this to generate material presets
+   */
+  generatePresetMaterials() {
+    const surfaceImperfectionsRoughness = this.getTexture("surface_imperfections_roughness");
+    surfaceImperfectionsRoughness.wrapT = THREE.RepeatWrapping;
+    surfaceImperfectionsRoughness.wrapS = THREE.RepeatWrapping;
+    surfaceImperfectionsRoughness.repeat.set(10, 10);
+
+    const surfaceImperfectionsNormals = this.getTexture("surface_imperfections_normals");
+    surfaceImperfectionsNormals.wrapT = THREE.RepeatWrapping;
+    surfaceImperfectionsNormals.wrapS = THREE.RepeatWrapping;
+    surfaceImperfectionsNormals.repeat.set(10, 10);
+
+    const tubeMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x99a4a6,
+      side: 0,
+      metalness: 0.85,
+      roughnessMap: surfaceImperfectionsRoughness,
+      normalMap: surfaceImperfectionsNormals,
+    });
+    tubeMaterial.envMapIntensity = 0.5;
+    tubeMaterial.needsUpdate = true;
+
+    const splineLineMaterial = new THREE.LineBasicMaterial({
+      color: 0x003388,
+      linewidth: 2,
+      transparent: true,
+      opacity: 0.7,
+    });
+
+    const splineNodeMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      side: 0,
+      metalness: 0.85 / 2,
+      roughnessMap: surfaceImperfectionsRoughness,
+    });
+    splineNodeMaterial.envMapIntensity = 1;
+    splineNodeMaterial.needsUpdate = true;
+
+    const splineNodeLineMaterial = new THREE.LineDashedMaterial({
+      color: 0x111111,
+      linewidth: 1,
+      dashSize: 2,
+      gapSize: 2,
+    });
+
+    this.storeMaterial("tube", tubeMaterial);
+    this.storeMaterial("splineLine", splineLineMaterial);
+    this.storeMaterial("splineNode", splineNodeMaterial);
+    this.storeMaterial("splineNodeLine", splineNodeLineMaterial);
   }
 }
 

@@ -184,8 +184,8 @@ class SceneController {
     let pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     let envMap = pmremGenerator.fromEquirectangular(HDRItexture).texture;
 
+    // this.scene.background = envMap;
     this.scene.background = new THREE.Color(0x222222);
-    this.scene.background = envMap;
     this.scene.environment = envMap;
   }
 

@@ -12,9 +12,6 @@ module.exports = {
     port: 8080,
     hot: true,
   },
-  watchOptions: {
-    ignored: path.resolve(__dirname, "dist/jsdoc"),
-  },
   module: {
     rules: [
       {

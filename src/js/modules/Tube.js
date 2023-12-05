@@ -67,9 +67,9 @@ class Tube {
      * Array of objects that define how decorations attach to the spline.
      * @todo Define object type and structure for storing attachments.
      *
-     * @type {Array}
+     * @type {Array<Decoration>}
      */
-    this.attachments = [];
+    this.decorations = [];
 
     /**
      * Material used on tubes;
@@ -147,7 +147,6 @@ class Tube {
    */
   setOrigin(origin, lookAt) {
     const node = new SplineNode(origin, undefined, lookAt);
-    node.mirrorBefore();
     this.nodes.push(node);
     return this;
   }
@@ -162,20 +161,16 @@ class Tube {
    */
   extend(distance) {
     const previousNode = this.nodes[this.nodes.length - 1];
-    const unitDirection = new THREE.Vector3()
-      .copy(previousNode.knot)
-      .negate()
-      .add(previousNode.controlAfter)
-      .normalize();
+    const unitDirection = previousNode.getOrientation();
     const knot = new THREE.Vector3()
       .copy(previousNode.knot)
       .add(unitDirection.clone().multiplyScalar(distance));
     const controlBefore = new THREE.Vector3()
       .copy(previousNode.knot)
-      .add(unitDirection.clone().multiplyScalar(distance - 20));
+      .add(unitDirection.clone().multiplyScalar(distance - 1));
     const controlAfter = new THREE.Vector3()
       .copy(previousNode.knot)
-      .add(unitDirection.clone().multiplyScalar(distance + 50));
+      .add(unitDirection.clone().multiplyScalar(distance + 1));
 
     const node = new SplineNode(knot, controlBefore, controlAfter);
     this.nodes.push(node);
@@ -184,8 +179,6 @@ class Tube {
 
   /**
    * Create and orient an arc from previous node's `knot` and `lookAt`.
-   * @todo missing logic
-   * @todo logic is just quick mockup - discard without trying to save
    *
    * @param {Number} angle `Number` arc angle "θ" in radians.
    * @param {THREE.Vector3} orientation `THREE.Vector3` direction to bend towards.
@@ -196,11 +189,7 @@ class Tube {
     orientation.normalize();
 
     const previousNode = this.nodes[this.nodes.length - 1];
-    const unitDirection = new THREE.Vector3()
-      .copy(previousNode.knot)
-      .negate()
-      .add(previousNode.controlAfter)
-      .normalize();
+    const unitDirection = previousNode.getOrientation();
 
     // axis that is the normal of rotations
     const rotationAxis = unitDirection.clone().cross(orientation).normalize();
@@ -212,10 +201,8 @@ class Tube {
       .multiplyScalar(this.arcRadius)
       .add(previousNode.knot);
 
-    // solve in 2D
-    // work in coordinate system where arcCenter is origin,
-    // previousNode.knot is on the x axis and
-    // unitDirection is parallel to the y axis
+    // Solve in 2D.
+
     const f = (4 / 3) * Math.tan(angle / 4);
 
     const A = new THREE.Vector2(1, 0);
@@ -227,22 +214,29 @@ class Tube {
     const D = new THREE.Vector2(Math.cos(angle), Math.sin(angle));
 
     // convert 2D to radial coordinates
-    const Ar = { angle: 0, distance: 1 };
+    //// No need to solve for `Ar` cause it ends up being an identity transformaton
+    //// to previousNode.knot - (rotate by 0°, multiply length by 1).
+    //// I'll leave the code in comments for completeness (or for archaeologists I guess).
+    //// -- Barney
+
+    // const Ar = { angle: 0, distance: 1 }; // identity
     const Br = { angle: A.angleTo(B), distance: B.length() };
     const Cr = { angle: A.angleTo(C), distance: C.length() };
     const Dr = { angle: A.angleTo(D), distance: D.length() };
 
     // apply radial coordinates as transformations of
     // the previousNode.knot around the rotationAxis through the arcCenter
+
     const toOrigin = arcCenter.clone().negate();
 
-    // pointless calculation that applies an identity transformaton to previousNode.knot (rotate 0°, multiply length by 1)
+    /* // pointless calculation
     const firstKnot = previousNode.knot
       .clone()
       .add(toOrigin)
       .applyAxisAngle(rotationAxis, Ar.angle)
       .multiplyScalar(Ar.distance)
       .add(arcCenter);
+    */
 
     // this will apply to the previousNode.controlAfter point
     const firstControl = previousNode.knot
@@ -253,7 +247,7 @@ class Tube {
       .add(arcCenter);
     previousNode.controlAfter = firstControl;
 
-    // this will apply to the previousNode.controlAfter point
+    // this will become the controlBefore of the new node
     const secondControl = previousNode.knot
       .clone()
       .add(toOrigin)
@@ -261,7 +255,7 @@ class Tube {
       .multiplyScalar(Cr.distance)
       .add(arcCenter);
 
-    // this will apply to the previousNode.controlAfter point
+    // this will become the knot of the new node
     const secondKnot = previousNode.knot
       .clone()
       .add(toOrigin)
@@ -269,7 +263,7 @@ class Tube {
       .multiplyScalar(Dr.distance)
       .add(arcCenter);
 
-    const node = new SplineNode(secondKnot, secondControl, mirror(secondControl, secondKnot));
+    const node = new SplineNode(secondKnot, secondControl);
     this.nodes.push(node);
     return this;
   }
@@ -278,13 +272,11 @@ class Tube {
    * Attach and position a decoration at last node's knot.
    * @todo missing logic
    *
-   * @param {THREE.Group} decoration `THREE.Group` to be attached.
-   * @param {Number} angle `Number` angle from `lookAt` direction of the last node in radians.
-   * @param {Number} orientation `Number` angle around the `lookAt` direction of the last node in radians.
-   * @param {THREE.Vector3} offset `THREE.Vector3` position vector in milimeters, where the `lookAt` direction is used as the z axis.
+   * @param {Decoration} decoration `Decoration` to be attached.
    * @returns {Tube} `Tube` itself for chaining.
    */
-  attach(decoration, angle = 0, orientation = 0, offset = new THREE.Vector3(0, 0, 0)) {
+  attach(decoration) {
+    this.decorations.add(decoration);
     return this;
   }
 
@@ -302,7 +294,6 @@ class Tube {
 
   /**
    * Generate the 3D object that can be added to the `THREE.Scene`.
-   * @todo missing logic
    *
    * @param {THREE.Material} [material] `THREE.Material` used on the generated meshes (decorations and helpers should have their own materials already).
    * @returns {THREE.Group} `THREE.Group` a constructed group of tubes, decorations and helpers.
@@ -376,6 +367,11 @@ class Tube {
     endcapEnd.position.set(lastNode.knot.x, lastNode.knot.y, lastNode.knot.z);
     endcapEnd.lookAt(lastNode.controlAfter);
     group.add(endcapEnd);
+
+    // attach decorations
+    for (let i in this.decorations) {
+      group.add(this.decorations[i].model.clone());
+    }
 
     if (this.debug) {
       // debug spline

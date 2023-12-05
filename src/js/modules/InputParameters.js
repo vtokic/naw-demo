@@ -172,7 +172,6 @@ class InputParameters {
    */
   sanitizeRearSeatWidth(rearSeatWidth) {
     let sanitizedRearSeatWidth = in2mm(rearSeatWidth);
-    console.log("sanitizeRearSeatWidth IN", rearSeatWidth, sanitizedRearSeatWidth);
     const lowerBound = in2mm(10);
     const upperBound = in2mm(20);
     const increment = in2mm(0.5);
@@ -185,7 +184,6 @@ class InputParameters {
 
     // floor to nearest increment
     sanitizedRearSeatWidth = sanitizedRearSeatWidth - (sanitizedRearSeatWidth % increment);
-    console.log("sanitizeRearSeatWidth OUT", sanitizedRearSeatWidth);
     return sanitizedRearSeatWidth;
   }
 
@@ -202,19 +200,11 @@ class InputParameters {
    */
   sanitizeFrontSeatWidth(frontSeatWidth, rearSeatWidth, seatTaper) {
     let sanitizedFrontSeatWidth = in2mm(frontSeatWidth);
-    console.log(
-      "sanitizeFrontSeatWidth IN",
-      frontSeatWidth,
-      sanitizedFrontSeatWidth,
-      rearSeatWidth,
-      seatTaper
-    );
     const lowerBound = rearSeatWidth - in2mm(1.5);
     const upperBound = rearSeatWidth - in2mm(0.25);
     const increment = in2mm(0.25);
 
     if (!seatTaper) {
-      console.log("sanitizeFrontSeatWidth OUT (intercept)", rearSeatWidth);
       return rearSeatWidth;
     }
 
@@ -226,7 +216,6 @@ class InputParameters {
 
     // floor to nearest increment
     sanitizedFrontSeatWidth = sanitizedFrontSeatWidth - (sanitizedFrontSeatWidth % increment);
-    console.log("sanitizeFrontSeatWidth OUT", sanitizedFrontSeatWidth);
     return sanitizedFrontSeatWidth;
   }
 
@@ -529,7 +518,6 @@ class InputParameters {
   /**
    * Constrain `rearWheelSpacing` to between 0.5" and 1.75" in 0.25" increments and convert to milimeters.
    *
-   * @todo Implement compatibility matrix.
    * @todo @question There is a compatibility matrix between wheel spacing and
    * camber in the documentation. Which way should I create the dependency?
    * Should the spacing constrain the camber or the other way around?
@@ -561,6 +549,7 @@ class InputParameters {
   /**
    * Constrain `rearWheelCamber` to between 0° and 4° in 2° increments and convert to radians.
    *
+   * @todo Implement compatibility matrix.
    * @todo @question The documentation is ambiguous whether upper bound on rear wheel camber
    * is 4° or 6°. Please confirm the correct value.
    * (Initially implementing as 4°)
