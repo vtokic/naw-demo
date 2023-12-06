@@ -52,3 +52,13 @@
  * @property {GLTFParser} parser
  * @property {Object} userData
  */
+
+/**
+ * Object for passing references to the app infrastructure across various classes
+ * @typedef {Object} App
+ * @property {Object} config
+ * @property {AssetLibrary} assetLibrary
+ * @property {GarbageCollector} garbageCollector
+ * @property {InputParameters} parameters
+ * @property {SceneController} [stage]
+ */

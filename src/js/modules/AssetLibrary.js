@@ -347,6 +347,62 @@ class AssetLibrary extends EventTarget {
     });
     tubeMaterial.envMapIntensity = 0.5;
     tubeMaterial.needsUpdate = true;
+    this.storeMaterial("tube", tubeMaterial);
+
+    const blackMetalMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      side: 0,
+      metalness: 1,
+      roughness: 0.2,
+      //roughnessMap: surfaceImperfectionsRoughness,
+    });
+    blackMetalMaterial.envMapIntensity = 1;
+    blackMetalMaterial.needsUpdate = true;
+    this.storeMaterial("blackmetal", blackMetalMaterial);
+
+    const plateMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x7e7b74,
+      side: 0,
+      metalness: 0.6,
+      roughness: 1,
+      roughnessMap: surfaceImperfectionsRoughness,
+      normalMap: surfaceImperfectionsNormals,
+    });
+    plateMaterial.envMapIntensity = 0.5;
+    plateMaterial.needsUpdate = true;
+    this.storeMaterial("plate", plateMaterial);
+
+    const siliconeMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      side: 0,
+      metalness: 0.2,
+      roughness: 1,
+      roughnessMap: surfaceImperfectionsRoughness,
+      normalMap: surfaceImperfectionsNormals,
+    });
+    siliconeMaterial.envMapIntensity = 0.5;
+    siliconeMaterial.needsUpdate = true;
+    this.storeMaterial("silicone", siliconeMaterial);
+
+    const plasticMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x000000,
+      side: 0,
+      metalness: 0.85,
+      roughnessMap: surfaceImperfectionsRoughness,
+    });
+    plasticMaterial.envMapIntensity = 1;
+    plasticMaterial.needsUpdate = true;
+    this.storeMaterial("plastic", plasticMaterial);
+
+    const boltMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x99a4a6,
+      side: 0,
+      metalness: 1,
+      roughness: 0.2,
+    });
+    boltMaterial.envMapIntensity = 0.5;
+    boltMaterial.needsUpdate = true;
+    this.storeMaterial("bolts", boltMaterial);
 
     const splineLineMaterial = new THREE.LineBasicMaterial({
       color: 0x003388,
@@ -354,6 +410,7 @@ class AssetLibrary extends EventTarget {
       transparent: true,
       opacity: 0.7,
     });
+    this.storeMaterial("splineLine", splineLineMaterial);
 
     const splineNodeMaterial = new THREE.MeshPhysicalMaterial({
       color: 0x111111,
@@ -363,6 +420,7 @@ class AssetLibrary extends EventTarget {
     });
     splineNodeMaterial.envMapIntensity = 1;
     splineNodeMaterial.needsUpdate = true;
+    this.storeMaterial("splineNode", splineNodeMaterial);
 
     const splineNodeLineMaterial = new THREE.LineDashedMaterial({
       color: 0x111111,
@@ -370,10 +428,6 @@ class AssetLibrary extends EventTarget {
       dashSize: 2,
       gapSize: 2,
     });
-
-    this.storeMaterial("tube", tubeMaterial);
-    this.storeMaterial("splineLine", splineLineMaterial);
-    this.storeMaterial("splineNode", splineNodeMaterial);
     this.storeMaterial("splineNodeLine", splineNodeLineMaterial);
   }
 }

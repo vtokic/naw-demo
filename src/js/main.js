@@ -3,14 +3,10 @@ import "../scss/styles.scss";
 
 import("./typedef.js");
 import * as THREE from "three";
-import Stats from "three/addons/libs/stats.module.js";
 import GarbageCollector from "./modules/GarbageCollector.js";
 import AssetLibrary from "./modules/AssetLibrary.js";
 import SceneController from "./modules/SceneController.js";
-import Tube from "./modules/Tube";
-import MainFrame from "./modules/parts/MainFrame.js";
 import InputParameters from "./modules/InputParameters";
-import { backrestType, in2mm } from "./util.js";
 import { config } from "./config.js";
 import WheelChair from "./modules/WheelChair.js";
 
@@ -60,16 +56,28 @@ statsUpdate();
 */
 
 /**
- * @todo Implement construction logic in WheelChair and remove test construction.
+ * Build the stage and the wheelchair
  */
 function init(input = config.defaultInput) {
   // apply initial parameters
   const parameters = new InputParameters(input);
   garbageCollectorAll.rememberDisposable(parameters);
 
+  /**
+   * @type App
+   */
+  const app = {
+    config: config,
+    assetLibrary: assetLibrary,
+    garbageCollector: garbageCollectorBuild,
+    parameters: parameters,
+    stage: undefined,
+  };
+
   // set up the 3D environment
   const canvasContainer = document.getElementById("screen");
-  const stage = new SceneController(canvasContainer, assetLibrary, garbageCollectorAll);
+  const stage = new SceneController(canvasContainer, app);
+  app.stage = stage;
   garbageCollectorAll.rememberDisposable(stage);
 
   if (config.debug) {
@@ -78,7 +86,7 @@ function init(input = config.defaultInput) {
   }
 
   // build the chair
-  const wheelChair = new WheelChair(parameters, assetLibrary, garbageCollectorBuild);
+  const wheelChair = new WheelChair(app);
   const wheelChairModel = wheelChair.getModel();
   stage.add(wheelChairModel);
 

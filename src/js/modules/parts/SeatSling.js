@@ -1,27 +1,23 @@
-import { deg2rad, in2mm, yAxis, zAxis } from "../../util";
+import("../../typedef.js");
 import Tube from "../Tube";
 import * as THREE from "three";
-import InputParameters from "../InputParameters";
-import AssetLibrary from "../AssetLibrary";
-import GarbageCollector from "../GarbageCollector";
 
 class SeatSling extends Tube {
   /**
-   *
-   * @param {InputParameters} parameters
-   * @param {AssetLibrary} assetLibrary
-   * @param {GarbageCollector} garbageCollector
+   * @todo collect garbage
+   * @todo document the `SeatSling` class
+   * @param {App} app Application infrastructure.
    */
-  constructor(parameters, assetLibrary, garbageCollector) {
-    super(assetLibrary);
-    this.assetLibrary = assetLibrary;
-    this.material = assetLibrary.getMaterial("tube");
+  constructor(app) {
+    super(app);
+
+    this.material = app.assetLibrary.getMaterial("tube");
 
     this.setOrigin(
-      new THREE.Vector3(parameters.frontSeatWidth / 2, 0, 254),
-      new THREE.Vector3(parameters.frontSeatWidth / 2 - 1, 0, 254)
+      new THREE.Vector3(app.parameters.frontSeatWidth / 2, 0, 254),
+      new THREE.Vector3(app.parameters.frontSeatWidth / 2 - 1, 0, 254)
     );
-    this.extend(parameters.frontSeatWidth);
+    this.extend(app.parameters.frontSeatWidth);
   }
 
   generate() {

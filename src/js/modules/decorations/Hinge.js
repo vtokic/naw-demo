@@ -1,0 +1,45 @@
+import("../../typedef");
+import * as THREE from "three";
+import Decoration from "../Decoration";
+import { deg2rad } from "../../util";
+
+class Hinge extends Decoration {
+  /**
+   * @todo collect garbage
+   * @todo document the `Hinge` class
+   * @param {App} app Application infrastructure.
+   */
+  constructor(app) {
+    super("hinge", app);
+
+    this.material = app.assetLibrary.getMaterial("tube");
+    // this.useGeometry(this.material);
+
+    console.log(this.gltf);
+
+    this.useModel();
+
+    this.model.traverse((object3D) => {
+      if (object3D.isMesh) {
+        object3D.castShadow = true;
+        object3D.receiveShadow = true;
+      }
+
+      if (object3D.name && object3D.name === "bolts") {
+        object3D.material = app.assetLibrary.getMaterial("bolts");
+      } else if (object3D.name && object3D.name === "spacers") {
+        object3D.material = app.assetLibrary.getMaterial("splineNode");
+      } else if (object3D.name && object3D.name === "frame") {
+        object3D.material = app.assetLibrary.getMaterial("plate");
+      } else if (object3D.name && object3D.name === "post") {
+        object3D.material = app.assetLibrary.getMaterial("tube");
+        // rotates around postOrigin
+        // const postOrigin = new THREE.Vector3(0, 76.252, 12.539);
+        object3D.rotateX(-1 * app.parameters.backrestAngle + deg2rad(90));
+      }
+    });
+
+    this.attachAt(new THREE.Vector3(app.parameters.frontSeatWidth / 2, 0, 0));
+  }
+}
+export default Hinge;

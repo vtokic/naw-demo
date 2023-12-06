@@ -10,21 +10,20 @@ class SceneController {
    * Sets up and manages 3D environment
    *
    * @param {HTMLElement} canvasContainer The DOM element that will receive the `canvas` for rendering.
-   * @param {AssetLibrary} assetLibrary A library of preloaded and/or reusable assets.
-   * @param {GarbageCollector} garbageCollector Use this to track all the things that need to be disposed of if we destroy the `SceneController`.
+   * @param {App} app Application infrastructure.
    */
-  constructor(canvasContainer, assetLibrary, garbageCollector) {
+  constructor(canvasContainer, app) {
     /**
      * A library of preloaded and reusable assets
      * @type {AssetLibrary}
      */
-    this.assetLibrary = assetLibrary;
+    this.assetLibrary = app.assetLibrary;
 
     /**
      * Garbage collector for this `SceneController`s resources.
      * @type {GarbageCollector}
      */
-    this.garbageCollector = garbageCollector;
+    this.garbageCollector = app.garbageCollector;
 
     /**
      * flag indicating that the scene is ready for rendering.
@@ -152,8 +151,8 @@ class SceneController {
     const dirLight = new THREE.DirectionalLight(0xffffff, 10);
     dirLight.position.set(1000, 500, 1000);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.width = 2048;
-    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.mapSize.width = 4096;
+    dirLight.shadow.mapSize.height = 4096;
     dirLight.shadow.camera.far = 3000;
     dirLight.shadow.camera.top = 1024;
     dirLight.shadow.camera.right = 1024;
@@ -184,8 +183,8 @@ class SceneController {
     let pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     let envMap = pmremGenerator.fromEquirectangular(HDRItexture).texture;
 
-    // this.scene.background = envMap;
     this.scene.background = new THREE.Color(0x222222);
+    this.scene.background = envMap;
     this.scene.environment = envMap;
   }
 

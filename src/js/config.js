@@ -2,11 +2,11 @@ import("./typedef.js");
 import { backrestType, assetType } from "./util.js";
 
 export const config = {
-  debug: true,
+  debug: false,
   cameraPosition: {
-    x: 1000,
-    y: 500,
-    z: 1000,
+    x: 1100,
+    y: 400,
+    z: 500,
   },
   /**
    * settings for the initial build
@@ -16,17 +16,17 @@ export const config = {
     rearSeatWidth: 15,
     seatTaper: false,
     frontSeatWidth: 15,
-    seatDepth: 15,
+    seatDepth: 20,
     frameDepthExtension: 2,
     rearSeatHeight: 14.5,
     frontSeatHeight: 18.5,
-    frontAngle: 80,
+    frontAngle: 90,
     seatToFootrest: 16,
     footrestAngle: 5,
     footrestWidth: 12.5,
     backrestType: backrestType.MEDIUM,
     backrestHeight: 14.5,
-    backrestAngle: 95,
+    backrestAngle: 90,
     centerOfGravity: 2.5,
     rearWheelSpacing: 1,
     rearWheelCamber: 2,
@@ -44,14 +44,14 @@ export const config = {
       options: {},
     },
     {
-      name: "coaster",
-      url: "gltf/coaster.glb",
+      name: "caster",
+      url: "gltf/caster-x.glb",
       type: assetType.GLTF,
       options: {},
     },
     {
       name: "hinge",
-      url: "gltf/back-hinge.glb",
+      url: "gltf/back-hinge-x.glb",
       type: assetType.GLTF,
       options: {},
     },

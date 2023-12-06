@@ -1,14 +1,14 @@
+import("../typedef.js");
 import * as THREE from "three";
-import AssetLibrary from "./AssetLibrary";
 
 class Decoration {
   /**
-   *
-   * @param {String} name
-   * @param {AssetLibrary} assetLibrary
+   * @todo collect garbage
+   * @todo document the `Decoration` class
+   * @param {App} app Application infrastructure.
    */
-  constructor(name, assetLibrary) {
-    this.gltf = assetLibrary.getGLTF(name);
+  constructor(name, app) {
+    this.gltf = app.assetLibrary.getGLTF(name);
     this.model = new THREE.Group();
   }
 

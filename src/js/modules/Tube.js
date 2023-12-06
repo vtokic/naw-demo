@@ -1,38 +1,21 @@
 import("../typedef");
 import * as THREE from "three";
 import SplineNode from "./SplineNode";
-import { config } from "../config";
-import AssetLibrary from "./AssetLibrary";
 import { in2mm, mirror } from "../util";
 
 class Tube {
   /**
    * Abstract Object for generating a tube spline and the resulting tube model.
    *
+   * @param {App} app Application infrastructure.
    * @param {Number} tubeDiameter `Number` diameter of the genrated tube in milimeters (defaults to in2mm(1.25)).
-   * @example
-   * import { in2mm } from "../util";
-   *
-   * // create new Tube
-   * const tube = new Tube();
-   *
-   * // start at world origin and point along z axis
-   * tube.setOrigin(new Three.Vector3(0,0,0), new Three.Vector(0,0,1));
-   *
-   * // create a straight section 10cm long, a 90° bend down and another 5' straight section
-   * tube.extend(100);
-   * tube.arc(Math.PI/2, 0);
-   * tube.extend(in2mm(5));
-   *
-   * // generate and attach to stage
-   * stage.add(tube.generate(new THREE.MeshPhongMaterial()));
    */
-  constructor(assetLibrary, tubeDiameter = in2mm(1.25)) {
+  constructor(app, tubeDiameter = in2mm(1.25)) {
     /**
      * A library of preloaded and reusable assets
      * @type {AssetLibrary}
      */
-    this.assetLibrary = assetLibrary;
+    this.assetLibrary = app.assetLibrary;
 
     /**
      * Radius of the generated tube
@@ -64,8 +47,7 @@ class Tube {
     this.nodes = [];
 
     /**
-     * Array of objects that define how decorations attach to the spline.
-     * @todo Define object type and structure for storing attachments.
+     * Array of objects that inherit from the `Decoration` class.
      *
      * @type {Array<Decoration>}
      */
@@ -82,12 +64,11 @@ class Tube {
      *
      * @type {Boolean}
      */
-    this.debug = config.debug;
+    this.debug = app.config.debug;
   }
 
   /**
    * Create a single cubic bezier segment from two nodes.
-   * @todo missing logic
    *
    * @param {SplineNode} nodeIN `SplineNode` node to curve from.
    * @param {SplineNode} nodeOUT `SplineNode` node to curve to.
@@ -111,7 +92,6 @@ class Tube {
 
   /**
    * Create a single cubic bezier segment from two nodes.
-   * @todo missing logic
    *
    * @param {SplineNode} nodeIN `SplineNode` node to curve from.
    * @param {SplineNode} nodeOUT `SplineNode` node to curve to.
@@ -125,17 +105,6 @@ class Tube {
       curve.add(curveSegment);
     }
     return curve;
-  }
-
-  /**
-   * Create a single cubic bezier segment from two nodes.
-   * @todo missing logic
-   *
-   * @param {SplineNode} nodeIN `SplineNode` node to curve from.
-   * @param {SplineNode} nodeOUT `SplineNode` node to curve to.
-   */
-  createPathSegment(nodeIN, nodeOUT) {
-    const curvePoints = [nodeIN.knot, nodeIN.controlAfter, nodeOUT.controlBefore, nodeOUT.knot];
   }
 
   /**
@@ -153,9 +122,8 @@ class Tube {
 
   /**
    * Create a linear tube segment `distance` milimeters long
-   * from previous node position and lookAt.
+   * from previous node position and orientation.
    *
-   * @todo document the logic
    * @param {Number} distance `Number` tube segment length.
    * @returns {Tube} `Tube` itself for chaining.
    */
@@ -270,13 +238,12 @@ class Tube {
 
   /**
    * Attach and position a decoration at last node's knot.
-   * @todo missing logic
    *
    * @param {Decoration} decoration `Decoration` to be attached.
    * @returns {Tube} `Tube` itself for chaining.
    */
   attach(decoration) {
-    this.decorations.add(decoration);
+    this.decorations.push(decoration);
     return this;
   }
 
