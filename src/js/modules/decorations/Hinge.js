@@ -8,14 +8,13 @@ class Hinge extends Decoration {
    * @todo collect garbage
    * @todo document the `Hinge` class
    * @param {App} app Application infrastructure.
+   * @param {Number} frameAngle Seat to ground angle in radians.
    */
-  constructor(app) {
+  constructor(app, frameAngle) {
     super("hinge", app);
 
     this.material = app.assetLibrary.getMaterial("tube");
     // this.useGeometry(this.material);
-
-    console.log(this.gltf);
 
     this.useModel();
 
@@ -39,6 +38,7 @@ class Hinge extends Decoration {
       }
     });
 
+    this.model.rotateX(-frameAngle);
     this.attachAt(new THREE.Vector3(app.parameters.frontSeatWidth / 2, 0, 0));
   }
 }

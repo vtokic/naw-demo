@@ -345,7 +345,7 @@ class Tube {
       const curveMaterial = this.assetLibrary.getMaterial("splineLine");
       const curveGeometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(50));
       const curveMesh = new THREE.LineSegments(curveGeometry, curveMaterial);
-      curveMesh.renderOrder = 999;
+      curveMesh.renderOrder = 99999;
       curveMesh.onBeforeRender = function (renderer) {
         renderer.clearDepth();
       };

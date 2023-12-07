@@ -189,7 +189,7 @@ class SplineNode {
 
     const knotGhostSphere = new THREE.Mesh(knotGeometry, sphereGhostMaterial);
     knotGhostSphere.position.copy(this.knot);
-    knotGhostSphere.renderOrder = 999;
+    knotGhostSphere.renderOrder = 99999;
     knotGhostSphere.onBeforeRender = function (renderer) {
       renderer.clearDepth();
     };
@@ -201,7 +201,7 @@ class SplineNode {
 
     const beforeGhostSphere = new THREE.Mesh(controlGeometry, sphereGhostMaterial);
     beforeGhostSphere.position.copy(this.controlBefore);
-    beforeGhostSphere.renderOrder = 999;
+    beforeGhostSphere.renderOrder = 99999;
     beforeGhostSphere.onBeforeRender = function (renderer) {
       renderer.clearDepth();
     };
@@ -213,7 +213,7 @@ class SplineNode {
 
     const afterGhostSphere = new THREE.Mesh(controlGeometry, sphereGhostMaterial);
     afterGhostSphere.position.copy(this.controlAfter);
-    afterGhostSphere.renderOrder = 999;
+    afterGhostSphere.renderOrder = 99999;
     afterGhostSphere.onBeforeRender = function (renderer) {
       renderer.clearDepth();
     };
@@ -228,7 +228,7 @@ class SplineNode {
     group.add(lineBefore);
 
     const lineGhostBefore = new THREE.Line(lineBeforeGeometry, lineGhostMaterial);
-    lineGhostBefore.renderOrder = 999;
+    lineGhostBefore.renderOrder = 99999;
     lineGhostBefore.onBeforeRender = function (renderer) {
       renderer.clearDepth();
     };
@@ -244,7 +244,7 @@ class SplineNode {
     group.add(lineAfter);
 
     const lineGhostAfter = new THREE.Line(lineAfterGeometry, lineGhostMaterial);
-    lineGhostAfter.renderOrder = 999;
+    lineGhostAfter.renderOrder = 99999;
     lineGhostAfter.onBeforeRender = function (renderer) {
       renderer.clearDepth();
     };

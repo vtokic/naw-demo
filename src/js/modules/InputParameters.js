@@ -1,5 +1,5 @@
 import("../typedef");
-import { deg2rad, in2mm, backrestType } from "../util";
+import { deg2rad, in2mm, backrestType, roundToIncrement } from "../util";
 
 class InputParameters {
   /**
@@ -182,8 +182,7 @@ class InputParameters {
       sanitizedRearSeatWidth = upperBound;
     }
 
-    // floor to nearest increment
-    sanitizedRearSeatWidth = sanitizedRearSeatWidth - (sanitizedRearSeatWidth % increment);
+    sanitizedRearSeatWidth = roundToIncrement(sanitizedRearSeatWidth, increment);
     return sanitizedRearSeatWidth;
   }
 
@@ -214,8 +213,7 @@ class InputParameters {
       sanitizedFrontSeatWidth = upperBound;
     }
 
-    // floor to nearest increment
-    sanitizedFrontSeatWidth = sanitizedFrontSeatWidth - (sanitizedFrontSeatWidth % increment);
+    sanitizedFrontSeatWidth = roundToIncrement(sanitizedFrontSeatWidth, increment);
     return sanitizedFrontSeatWidth;
   }
 
@@ -237,14 +235,18 @@ class InputParameters {
       sanitizedSeatDepth = upperBound;
     }
 
-    // floor to nearest increment
-    sanitizedSeatDepth = sanitizedSeatDepth - (sanitizedSeatDepth % increment);
+    sanitizedSeatDepth = roundToIncrement(sanitizedSeatDepth, increment);
     return sanitizedSeatDepth;
   }
 
   /**
    * Constrain `frameDepthExtension` to 0" or in a range between 0.5" and 3"
    * in 0.25" increments and convert to milimeters.
+   *
+   * @todo @question `frameDepthExtension` must have more constraints.
+   * At minimum `seatDepth` plus minimum `frameDepthExtension`,
+   * the seat sling would fall outside of the frame.
+   * - @to Tanner
    *
    * `seatDepth` plus `frameDepthExtension` cannot be greater than `seatDepth` upper bound.
    *
@@ -267,9 +269,7 @@ class InputParameters {
         sanitizedFrameDepthExtension = upperBound;
       }
 
-      // floor to nearest increment
-      sanitizedFrameDepthExtension =
-        sanitizedFrameDepthExtension - (sanitizedFrameDepthExtension % increment);
+      sanitizedFrameDepthExtension = roundToIncrement(sanitizedFrameDepthExtension, increment);
 
       return sanitizedFrameDepthExtension;
     }
@@ -293,8 +293,7 @@ class InputParameters {
       sanitizedRearSeatHeight = upperBound;
     }
 
-    // floor to nearest increment
-    sanitizedRearSeatHeight = sanitizedRearSeatHeight - (sanitizedRearSeatHeight % increment);
+    sanitizedRearSeatHeight = roundToIncrement(sanitizedRearSeatHeight, increment);
 
     return sanitizedRearSeatHeight;
   }
@@ -319,12 +318,11 @@ class InputParameters {
       sanitizedFrontSeatHeight = upperBound;
     }
 
-    if (sanitizedFrontSeatHeight > rearSeatHeight) {
+    if (sanitizedFrontSeatHeight < rearSeatHeight) {
       sanitizedFrontSeatHeight = rearSeatHeight;
     }
 
-    // floor to nearest increment
-    sanitizedFrontSeatHeight = sanitizedFrontSeatHeight - (sanitizedFrontSeatHeight % increment);
+    sanitizedFrontSeatHeight = roundToIncrement(sanitizedFrontSeatHeight, increment);
 
     return sanitizedFrontSeatHeight;
   }
@@ -332,6 +330,7 @@ class InputParameters {
   /**
    * Constrain `frontAngle` to between 70° and 90° in 5° increments and convert to radians.
    *
+   * @todo remove test
    * @param {Number} frontAngle `Number` angle in degrees
    * @returns {Number} `Number` sanitized angle in radians
    */
@@ -347,8 +346,7 @@ class InputParameters {
       sanitizedFrontAngle = upperBound;
     }
 
-    // floor to nearest increment
-    sanitizedFrontAngle = sanitizedFrontAngle - (sanitizedFrontAngle % increment);
+    sanitizedFrontAngle = roundToIncrement(sanitizedFrontAngle, increment);
 
     return sanitizedFrontAngle;
   }
@@ -378,8 +376,7 @@ class InputParameters {
       sanitizedSeatToFootrest = frontSeatHeight - frontSeatHeightConstraint;
     }
 
-    // floor to nearest increment
-    sanitizedSeatToFootrest = sanitizedSeatToFootrest - (sanitizedSeatToFootrest % increment);
+    sanitizedSeatToFootrest = roundToIncrement(sanitizedSeatToFootrest, increment);
 
     return sanitizedSeatToFootrest;
   }
@@ -402,8 +399,7 @@ class InputParameters {
       sanitizedFootrestAngle = upperBound;
     }
 
-    // floor to nearest increment
-    sanitizedFootrestAngle = sanitizedFootrestAngle - (sanitizedFootrestAngle % increment);
+    sanitizedFootrestAngle = roundToIncrement(sanitizedFootrestAngle, increment);
 
     return sanitizedFootrestAngle;
   }
@@ -461,8 +457,7 @@ class InputParameters {
       sanitizedBackrestHeight = upperBound;
     }
 
-    // floor to nearest increment
-    sanitizedBackrestHeight = sanitizedBackrestHeight - (sanitizedBackrestHeight % increment);
+    sanitizedBackrestHeight = roundToIncrement(sanitizedBackrestHeight, increment);
 
     return sanitizedBackrestHeight;
   }
@@ -485,8 +480,7 @@ class InputParameters {
       sanitizedBackrestAngle = upperBound;
     }
 
-    // floor to nearest increment
-    sanitizedBackrestAngle = sanitizedBackrestAngle - (sanitizedBackrestAngle % increment);
+    sanitizedBackrestAngle = roundToIncrement(sanitizedBackrestAngle, increment);
 
     return sanitizedBackrestAngle;
   }
@@ -509,8 +503,7 @@ class InputParameters {
       sanitizedCenterOfGravity = upperBound;
     }
 
-    // floor to nearest increment
-    sanitizedCenterOfGravity = sanitizedCenterOfGravity - (sanitizedCenterOfGravity % increment);
+    sanitizedCenterOfGravity = roundToIncrement(sanitizedCenterOfGravity, increment);
 
     return sanitizedCenterOfGravity;
   }
@@ -540,8 +533,7 @@ class InputParameters {
       sanitizedRearWheelSpacing = upperBound;
     }
 
-    // floor to nearest increment
-    sanitizedRearWheelSpacing = sanitizedRearWheelSpacing - (sanitizedRearWheelSpacing % increment);
+    sanitizedRearWheelSpacing = roundToIncrement(sanitizedRearWheelSpacing, increment);
 
     return sanitizedRearWheelSpacing;
   }
@@ -571,8 +563,7 @@ class InputParameters {
       sanitizedRearWheelCamber = upperBound;
     }
 
-    // floor to nearest increment
-    sanitizedRearWheelCamber = sanitizedRearWheelCamber - (sanitizedRearWheelCamber % increment);
+    sanitizedRearWheelCamber = roundToIncrement(sanitizedRearWheelCamber, increment);
 
     return sanitizedRearWheelCamber;
   }

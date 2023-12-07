@@ -110,7 +110,7 @@ class SceneController {
   setupCamera() {
     // const camera = new THREE.OrthographicCamera();
     const camera = new THREE.PerspectiveCamera(
-      60,
+      45,
       window.innerWidth / window.innerHeight,
       1,
       10000
@@ -148,12 +148,12 @@ class SceneController {
     const lights = [];
     // lights.push(new THREE.AmbientLight(0xffffff, 0.4));
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 10);
-    dirLight.position.set(1000, 500, 1000);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 5);
+    dirLight.position.set(1000, 700, 1000);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 4096;
     dirLight.shadow.mapSize.height = 4096;
-    dirLight.shadow.camera.far = 3000;
+    dirLight.shadow.camera.far = 5000;
     dirLight.shadow.camera.top = 1024;
     dirLight.shadow.camera.right = 1024;
     dirLight.shadow.camera.bottom = -1024;
@@ -183,8 +183,8 @@ class SceneController {
     let pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     let envMap = pmremGenerator.fromEquirectangular(HDRItexture).texture;
 
-    this.scene.background = new THREE.Color(0x222222);
-    this.scene.background = envMap;
+    this.scene.background = new THREE.Color(0x006699);
+    //this.scene.background = envMap;
     this.scene.environment = envMap;
   }
 

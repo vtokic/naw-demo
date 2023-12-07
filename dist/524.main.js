@@ -1,0 +1,1 @@
+(self.webpackChunkwheelchair=self.webpackChunkwheelchair||[]).push([[524],{524:()=>{}}]);

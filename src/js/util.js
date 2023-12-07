@@ -8,7 +8,7 @@ import * as THREE from "three";
  * @returns {Number} `Number` length converted to inches.
  */
 export function mm2in(milimeters) {
-  return milimeters * 25.4;
+  return milimeters / 25.4;
 }
 
 /**
@@ -93,6 +93,41 @@ export function doDispose(obj3D, depth = 0) {
     // destroy references to and from parent
     obj3D?.parent?.remove(obj3D);
     delete obj3D.parent;
+  }
+}
+
+/**
+ * @todo document this
+ * @param {*} vector
+ * @param {*} offset
+ * @param {*} color
+ * @param {*} app
+ */
+export function vectorHelper(vector, offset, color, app) {
+  if (app.config.debug) {
+    let arrow = new THREE.ArrowHelper(vector, offset, 100, color);
+    arrow.traverse((o) => {
+      o.renderOrder = 99999;
+      o.onBeforeRender = function (renderer) {
+        renderer.clearDepth();
+      };
+    });
+    app.stage.add(arrow);
+  }
+}
+
+/**
+ * @todo document this
+ * @param {*} value
+ * @param {*} increment
+ * @returns {*}
+ */
+export function roundToIncrement(value, increment) {
+  const dist = value % increment;
+  if (dist < increment / 2) {
+    return value - dist;
+  } else {
+    return value + (increment - dist);
   }
 }
 

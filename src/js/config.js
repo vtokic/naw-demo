@@ -2,25 +2,25 @@ import("./typedef.js");
 import { backrestType, assetType } from "./util.js";
 
 export const config = {
-  debug: false,
+  debug: true,
   cameraPosition: {
-    x: 1100,
-    y: 400,
-    z: 500,
+    x: 1300,
+    y: 520,
+    z: -130,
   },
   /**
    * settings for the initial build
    * @type {ImperialInputOptions}
    */
   defaultInput: {
-    rearSeatWidth: 15,
-    seatTaper: false,
-    frontSeatWidth: 15,
+    rearSeatWidth: 16,
+    seatTaper: true,
+    frontSeatWidth: 14.5,
     seatDepth: 20,
-    frameDepthExtension: 2,
-    rearSeatHeight: 14.5,
-    frontSeatHeight: 18.5,
-    frontAngle: 90,
+    frameDepthExtension: 3,
+    rearSeatHeight: 16,
+    frontSeatHeight: 18,
+    frontAngle: 85,
     seatToFootrest: 16,
     footrestAngle: 5,
     footrestWidth: 12.5,

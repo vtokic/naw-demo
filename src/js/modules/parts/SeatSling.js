@@ -8,14 +8,23 @@ class SeatSling extends Tube {
    * @todo document the `SeatSling` class
    * @param {App} app Application infrastructure.
    */
-  constructor(app) {
+  constructor(app, frameAngle) {
     super(app);
 
     this.material = app.assetLibrary.getMaterial("tube");
+    const position = 254;
 
     this.setOrigin(
-      new THREE.Vector3(app.parameters.frontSeatWidth / 2, 0, 254),
-      new THREE.Vector3(app.parameters.frontSeatWidth / 2 - 1, 0, 254)
+      new THREE.Vector3(
+        app.parameters.frontSeatWidth / 2,
+        Math.sin(frameAngle) * position,
+        Math.cos(frameAngle) * position
+      ),
+      new THREE.Vector3(
+        app.parameters.frontSeatWidth / 2 - 1,
+        Math.sin(frameAngle) * position,
+        Math.cos(frameAngle) * position
+      )
     );
     this.extend(app.parameters.frontSeatWidth);
   }
