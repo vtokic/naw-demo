@@ -158,7 +158,7 @@ class SceneController {
       listener: () => this.render(),
     });
 
-    return this.controls;
+    return controls;
   }
 
   /**
@@ -257,6 +257,21 @@ class SceneController {
     if (this.isReady) {
       this.renderer.render(this.scene, this.camera);
     }
+  }
+
+  animate() {
+    /*
+    this.lights[0].position.set(
+      Math.sin(this.animationFrame / 100) * 1000,
+      1000,
+      Math.cos(this.animationFrame / 100) * 1000
+    );
+    this.shadowHelper.update();
+    this.lightHelper.update();
+    this.render();
+
+    this.animationFrame = requestAnimationFrame(() => this.animate());
+    */
   }
 
   /**

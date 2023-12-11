@@ -1,6 +1,7 @@
 import("../typedef");
 import * as THREE from "three";
 import SplineNode from "./SplineNode";
+import VectorHelper from "../helpers/VectorHelper.js";
 import { in2mm, mirror } from "../util";
 import { tubeType } from "../enum";
 
@@ -12,6 +13,7 @@ class Tube {
    * @param {Number} tubeDiameter `Number` diameter of the genrated tube in milimeters (defaults to in2mm(1.25)).
    */
   constructor(app, tubeDiameter = in2mm(1.25)) {
+    this.app = app;
     /**
      * A library of preloaded and reusable assets
      * @type {AssetLibrary}
@@ -73,8 +75,11 @@ class Tube {
   }
 
   getNode(n = 0) {
-    if (n > 0) return this.nodes[n - 1];
-    else return this.nodes[this.nodes.length - n - 1];
+    if (n > 0) {
+      return this.nodes[n - 1];
+    } else {
+      return this.nodes[this.nodes.length + n - 1];
+    }
   }
 
   /**
@@ -166,7 +171,7 @@ class Tube {
     // make sure that the entered orientation is a unit vector
     orientation.normalize();
 
-    const previousNode = this.nodes[this.nodes.length - 1];
+    const previousNode = this.getNode();
     const unitDirection = previousNode.getOrientation();
 
     // axis that is the normal of rotations
@@ -240,6 +245,19 @@ class Tube {
       .applyAxisAngle(rotationAxis, Dr.angle)
       .multiplyScalar(Dr.distance)
       .add(arcCenter);
+
+    new VectorHelper(
+      arcCenter.clone().negate().add(previousNode.knot.clone()),
+      arcCenter,
+      0xffffff,
+      this.app
+    );
+    new VectorHelper(
+      arcCenter.clone().negate().add(secondKnot.clone()),
+      arcCenter,
+      0xffffff,
+      this.app
+    );
 
     const node = new SplineNode(label, secondKnot, secondControl);
     this.nodes.push(node);

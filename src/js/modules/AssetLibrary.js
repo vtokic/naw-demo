@@ -361,7 +361,7 @@ class AssetLibrary extends EventTarget {
     this.storeMaterial("blackmetal", blackMetalMaterial);
 
     const plateMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x7e7b74,
+      color: 0x817c72,
       side: 0,
       metalness: 0.6,
       roughness: 1,

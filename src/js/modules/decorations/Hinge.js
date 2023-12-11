@@ -3,6 +3,8 @@ import * as THREE from "three";
 import Decoration from "../Decoration";
 import { deg2rad } from "../../util";
 
+export const pinOrigin = new THREE.Vector3(0, 76.252, -12.539);
+
 class Hinge extends Decoration {
   /**
    * @todo collect garbage
@@ -32,8 +34,9 @@ class Hinge extends Decoration {
         object3D.material = app.assetLibrary.getMaterial("plate");
       } else if (object3D.name && object3D.name === "post") {
         object3D.material = app.assetLibrary.getMaterial("tube");
-        // rotates around postOrigin
-        // const postOrigin = new THREE.Vector3(0, 76.252, 12.539);
+        object3D.rotateX(-1 * app.parameters.backrestAngle + deg2rad(90));
+      } else if (object3D.name && object3D.name === "pin") {
+        object3D.material = app.assetLibrary.getMaterial("bolts");
         object3D.rotateX(-1 * app.parameters.backrestAngle + deg2rad(90));
       }
     });

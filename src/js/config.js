@@ -1,9 +1,9 @@
 import("./typedef.js");
-import { backrestType, assetType, seatType } from "./enum.js";
+import { backrestType, assetType, seatType, camberRiserType } from "./enum.js";
 
 export const config = {
   debug: true,
-  startWithHelpers: true,
+  startWithHelpers: false,
   splineNodeHelpers: true,
   splineHelper: true,
   loudAsserts: true,
@@ -17,21 +17,22 @@ export const config = {
    * @type {ImperialInputOptions}
    */
   defaultInput: {
+    camberRiserType: camberRiserType.GUARD,
     seatType: seatType.SOFT,
     rearSeatWidth: 17,
     seatTaper: true,
     frontSeatWidth: 15.5,
-    seatDepth: 18,
-    frameDepthExtension: 3,
+    seatDepth: 14,
+    frameDepthExtension: 2,
     rearSeatHeight: 16,
     frontSeatHeight: 18,
     frontAngle: 85,
     seatToFootrest: 16,
     footrestAngle: 5,
     footrestWidth: 12.5,
-    backrestType: backrestType.MEDIUM,
+    backrestType: backrestType.SHORT,
     backrestHeight: 14.5,
-    backrestAngle: 90,
+    backrestAngle: 110,
     centerOfGravity: 2.5,
     rearWheelSpacing: 1,
     rearWheelCamber: 2,
@@ -57,6 +58,24 @@ export const config = {
     {
       name: "hinge",
       url: "gltf/back-hinge-x.glb",
+      type: assetType.GLTF,
+      options: {},
+    },
+    {
+      name: "riser",
+      url: "gltf/riser.glb",
+      type: assetType.GLTF,
+      options: {},
+    },
+    {
+      name: "riser_guard",
+      url: "gltf/riser_guard.glb",
+      type: assetType.GLTF,
+      options: {},
+    },
+    {
+      name: "endcap",
+      url: "gltf/endcap.glb",
       type: assetType.GLTF,
       options: {},
     },

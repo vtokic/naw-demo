@@ -3,6 +3,8 @@ import * as THREE from "three";
 import MainFrame from "./parts/MainFrame";
 import SeatSling from "./parts/SeatSling";
 import { deg2rad } from "../util.js";
+import BackrestRiser from "./parts/BackrestRiser.js";
+import BackrestSling from "./parts/BackrestSling.js";
 
 class WheelChair {
   /**
@@ -46,6 +48,38 @@ class WheelChair {
     const [slingModel, slingDebug] = this.seatSling.generate();
     this.model.add(slingModel);
     this.debugModel.add(slingDebug);
+
+    /**
+     * Backrest riser
+     * @type {BackrestRiser}
+     */
+    const backrestRiser = new BackrestRiser(app, mainFrame.seatAngle);
+
+    // generate left model
+    const [leftBackrestRiser, leftRiserDebug] = backrestRiser.generate();
+    this.model.add(leftBackrestRiser);
+    this.debugModel.add(leftRiserDebug);
+
+    // then clone and mirror
+    const rightBackrestRiser = leftBackrestRiser.clone();
+    rightBackrestRiser.scale.set(-1, 1, 1);
+    this.model.add(rightBackrestRiser);
+    const rightRiserDebug = leftRiserDebug.clone();
+    rightRiserDebug.scale.set(-1, 1, 1);
+    this.debugModel.add(rightRiserDebug);
+
+    /**
+     * Backrest part
+     * @type {BackrestSling}
+     */
+    this.backrestSling = new BackrestSling(
+      app,
+      backrestRiser.crossBarAngle,
+      backrestRiser.crossBarNode
+    );
+    const [backrestSlingModel, backrestSlingDebug] = this.backrestSling.generate();
+    this.model.add(backrestSlingModel);
+    this.debugModel.add(backrestSlingDebug);
 
     app.garbageCollector.addListener({
       target: document.getElementById("toggleModel"),

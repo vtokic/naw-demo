@@ -1,12 +1,14 @@
 import("../../typedef.js");
-import { in2mm, origin, xAxis, yAxis, zAxis } from "../../util";
+import { assert, in2mm, origin, rad2deg, xAxis, yAxis, zAxis } from "../../util";
 import DistanceHelper from "../../helpers/DistanceHelper.js";
+import VectorHelper from "../../helpers/VectorHelper.js";
 import Tube from "../Tube";
 import * as THREE from "three";
 import Hinge from "../decorations/Hinge.js";
 import MainFrameExtension from "../decorations/MainFrameExtension.js";
 import Caster from "../decorations/Caster.js";
 import SplineNode from "../SplineNode.js";
+import CamberRiser from "../decorations/CamberRiser.js";
 
 class MainFrame extends Tube {
   /**
@@ -50,8 +52,13 @@ class MainFrame extends Tube {
     // attach the backrest hinge at origin and tilt along the seat rise
     this.attach(new Hinge(app, seatAngle));
 
+    // attach the riser
+    this.attach(new CamberRiser(app, seatAngle));
+
     // calculate the taper angle so that seatDepth and frontSeatWidth come out right
     const [taperAngle, tangentLength] = this.buildTaperArc(app);
+
+    this.taperAngle = taperAngle;
 
     // adjust frame extension to be a projection on the Y,Z plane
     const frameDepthExtension = app.parameters.frameDepthExtension / Math.cos(taperAngle);
@@ -74,30 +81,20 @@ class MainFrame extends Tube {
 
     // FIX LEG ANGLE
 
-    const frameCompoundAngle = Math.atan(
-      Math.tan(app.parameters.frontAngle) * Math.cos(taperAngle)
-    );
-    const arcAngle = this.seatAngle + frameCompoundAngle;
+    this.buildFrontArc(app);
 
-    const arcOrientation = this.nodes[this.nodes.length - 1]
-      .getOrientation()
-      .applyAxisAngle(xAxis(1), arcAngle)
-      .applyAxisAngle(zAxis(1), taperAngle);
-    this.arc("front arc", arcAngle, arcOrientation);
-
-    let ay = this.nodes[this.nodes.length - 1].knot.y;
+    let ay = this.getNode().knot.y;
     let cy = app.parameters.rearSeatHeight - 236.9;
     let a = Math.abs(ay + cy);
-    /**
-     * @todo check that the extension distance works after reworking the ark angle
-     */
     let c = a / Math.sin(app.parameters.frontAngle);
 
     this.extend("leg", c);
 
-    this.attach(new Caster(app, this.nodes[this.nodes.length - 1]));
+    this.attach(new Caster(app, this.getNode()));
 
     this.extend("end", in2mm(2.5));
+
+    this.runTests(app);
   }
 
   /**
@@ -139,6 +136,11 @@ class MainFrame extends Tube {
     return [tubeOriginOffset, seatAngle];
   }
 
+  /**
+   *
+   * @param {App} app
+   * @returns {Number[]}
+   */
   buildTaperArc(app) {
     // calculate half the difference between front and back widths
     // (the full difference is divided equaly between left and right frame)
@@ -187,6 +189,31 @@ class MainFrame extends Tube {
     }
 
     return [arcAngle, tangentLength];
+  }
+
+  /**
+   * We heard you like compound angles so we put compound angles in your compound angles.
+   * @param {App} app
+   */
+  buildFrontArc(app) {
+    // project the taper angle on the X,Z plane
+    const taperProjection = Math.atan(Math.tan(this.seatAngle) / Math.cos(this.taperAngle));
+
+    const frameCompoundAngle = Math.atan(
+      Math.tan(app.parameters.frontAngle) * Math.cos(taperProjection)
+    );
+    const arcAngle = this.seatAngle + frameCompoundAngle;
+
+    const arcOrientation = this.nodes[this.nodes.length - 1]
+      .getOrientation()
+      .applyAxisAngle(xAxis(1), arcAngle)
+      .applyAxisAngle(zAxis(1), this.taperAngle);
+
+    this.arc("front arc", arcAngle, arcOrientation);
+
+    // bah, close enough, nudge it into position
+    const node = this.getNode();
+    node.setOrientation(zAxis().applyAxisAngle(xAxis(), app.parameters.frontAngle));
   }
 
   /**
@@ -307,6 +334,36 @@ class MainFrame extends Tube {
       app.parameters.seatDepth,
       zAxis(-1).applyAxisAngle(xAxis(-1), this.seatAngle),
       app
+    );
+  }
+
+  /**
+   *
+   */
+  runTests(app) {
+    // check if legs are parallel
+    assert(
+      "Parallelism of Legs",
+      () => {
+        return (this.getNode(-2).knot.x - this.getNode(-1).knot.x) * 2;
+      },
+      0,
+      0,
+      "mm"
+    );
+
+    // check if front angle came out ok on the Y,Z projection
+    assert(
+      "Projected Front Angle",
+      () => {
+        const b = Math.abs(this.getNode(-1).knot.z - this.getNode(-2).knot.z);
+        const a = Math.abs(this.getNode(-1).knot.y - this.getNode(-2).knot.y);
+        return Math.atan(a / b);
+      },
+      app.parameters.frontAngle,
+      0.0001,
+      "°",
+      rad2deg
     );
   }
 }

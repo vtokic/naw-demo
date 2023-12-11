@@ -28,13 +28,24 @@ Object.freeze(tubeType);
 /**
  * types of `ImperialInputOptions.seatType`.
  * @readonly
- * @enum {Number}
+ * @enum {Boolean}
  */
 export const seatType = {
   HARD: false,
   SOFT: true,
 };
 Object.freeze(seatType);
+
+/**
+ * types of `ImperialInputOptions.camberRiserType`.
+ * @readonly
+ * @enum {Boolean}
+ */
+export const camberRiserType = {
+  NOGUARD: false,
+  GUARD: true,
+};
+Object.freeze(camberRiserType);
 
 /**
  * types of loadable asset types

@@ -146,15 +146,13 @@ class SplineNode {
   }
 
   /**
-   * Returns a unit vector between `knot` and `controlAfter`.
-   * If `controlAfter` is a stub, returns a negated unit vector between
-   * `knot` and `controlBefore`.
+   * Reorients the node to the new orientation without affecting control distances
    *
    * @returns {THREE.Vector3} `THREE.Vector3` orientation of the node.
    */
   setOrientation(newOrientation) {
     const adjustment = new THREE.Vector3();
-    adjustment.copy(this.getOrientation().negate()).add(newOrientation);
+    adjustment.copy(this.getOrientation().negate()).add(newOrientation.clone().normalize());
     this.controlAfter.add(adjustment);
     this.alignBefore();
   }

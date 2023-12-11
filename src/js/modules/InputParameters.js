@@ -1,5 +1,5 @@
 import("../typedef");
-import { backrestType, seatType } from "../enum";
+import { backrestType, camberRiserType, seatType } from "../enum";
 import { deg2rad, in2mm, roundToIncrement } from "../util";
 
 class InputParameters {
@@ -13,6 +13,12 @@ class InputParameters {
    * @param {ImperialInputOptions} inputs `ImperialInputOptions` object with inputs in inches and degrees.
    */
   constructor(inputs) {
+    /**
+     * Type of the camberRiser, either `NOGUARD` or `GUARD`.
+     * @type {camberRiserType}
+     */
+    this.camberRiserType = inputs.camberRiserType;
+
     /**
      * Type of the seat, either `HARD` or `SOFT`.
      * @type {seatType}
