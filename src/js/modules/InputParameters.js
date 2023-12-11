@@ -1,5 +1,6 @@
 import("../typedef");
-import { deg2rad, in2mm, backrestType, roundToIncrement } from "../util";
+import { backrestType, seatType } from "../enum";
+import { deg2rad, in2mm, roundToIncrement } from "../util";
 
 class InputParameters {
   /**
@@ -12,6 +13,12 @@ class InputParameters {
    * @param {ImperialInputOptions} inputs `ImperialInputOptions` object with inputs in inches and degrees.
    */
   constructor(inputs) {
+    /**
+     * Type of the seat, either `HARD` or `SOFT`.
+     * @type {seatType}
+     */
+    this.seatType = inputs.seatType;
+
     /**
      * `Number` Rear seat width in milimeters
      *

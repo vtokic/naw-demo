@@ -27,7 +27,7 @@ class Hinge extends Decoration {
       if (object3D.name && object3D.name === "bolts") {
         object3D.material = app.assetLibrary.getMaterial("bolts");
       } else if (object3D.name && object3D.name === "spacers") {
-        object3D.material = app.assetLibrary.getMaterial("splineNode");
+        object3D.material = app.assetLibrary.getMaterial("plastic");
       } else if (object3D.name && object3D.name === "frame") {
         object3D.material = app.assetLibrary.getMaterial("plate");
       } else if (object3D.name && object3D.name === "post") {
@@ -39,7 +39,7 @@ class Hinge extends Decoration {
     });
 
     this.model.rotateX(-frameAngle);
-    this.attachAt(new THREE.Vector3(app.parameters.frontSeatWidth / 2, 0, 0));
+    this.attachAt(new THREE.Vector3(app.parameters.rearSeatWidth / 2, 0, 0));
   }
 }
 export default Hinge;

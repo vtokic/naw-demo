@@ -1,5 +1,6 @@
 import("./typedef.js");
 import * as THREE from "three";
+import { config } from "./config.js";
 
 /**
  * Utility - Converts milimeters to inches.
@@ -97,22 +98,31 @@ export function doDispose(obj3D, depth = 0) {
 }
 
 /**
- * @todo document this
- * @param {*} vector
- * @param {*} offset
- * @param {*} color
- * @param {*} app
+ *
+ * @param {String} name
+ * @param {Function} test
+ * @param {Number} expectedResult
+ * @param {Number} tolerance
+ * @param {String} unit
+ * @param {Function} format
  */
-export function vectorHelper(vector, offset, color, app) {
-  if (app.config.debug) {
-    let arrow = new THREE.ArrowHelper(vector, offset, 100, color);
-    arrow.traverse((o) => {
-      o.renderOrder = 99999;
-      o.onBeforeRender = function (renderer) {
-        renderer.clearDepth();
-      };
-    });
-    app.stage.add(arrow);
+export function assert(name, test, expectedResult, tolerance = 0, unit = "", format = (n) => n) {
+  function f(n) {
+    return Math.round(format(n) * 100) / 100 + unit;
+  }
+  if (config.debug) {
+    const result = test();
+    const diff = Math.abs(expectedResult - result);
+    if (diff > tolerance) {
+      console.error(`Test "${name}" failed!
+      expected:   ${f(expectedResult)}
+      got:        ${f(result)}
+      difference: ${f(diff)}
+      tolerance:  ${f(tolerance)}
+    `);
+    } else if (config.loudAsserts) {
+      console.log(`Test "${name}" passed!`);
+    }
   }
 }
 
@@ -131,31 +141,7 @@ export function roundToIncrement(value, increment) {
   }
 }
 
+export const origin = () => new THREE.Vector3(0, 0, 0);
 export const xAxis = (s = 1) => new THREE.Vector3(s, 0, 0);
 export const yAxis = (s = 1) => new THREE.Vector3(0, s, 0);
 export const zAxis = (s = 1) => new THREE.Vector3(0, 0, s);
-
-/**
- * types of `ImperialInputOptions.seatBackPostHeight`.
- * @readonly
- * @enum {Number}
- */
-export const backrestType = {
-  SHORT: 0,
-  MEDIUM: 1,
-  TALL: 2,
-};
-Object.freeze(backrestType);
-
-/**
- * types of loadable asset types
- * @readonly
- * @enum {Number}
- */
-export const assetType = {
-  GLTF: 0,
-  HDRI: 1,
-  TEXTURE: 2,
-  MATERIAL: 3,
-};
-Object.freeze(assetType);

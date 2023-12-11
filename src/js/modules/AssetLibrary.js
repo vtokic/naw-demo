@@ -1,5 +1,5 @@
 import("../typedef");
-import { assetType } from "../util";
+import { assetType } from "../enum.js";
 import * as THREE from "three";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -63,7 +63,7 @@ class AssetLibrary extends EventTarget {
    * @fires AssetLibrary#loadingStarted
    * @fires AssetLibrary#assetAdded
    * @fires AssetLibrary#ready
-   * @param {Array<assetConfig>} config config.assets
+   * @param {assetConfig[]} config config.assets
    */
   load(config) {
     this.remaining = config.length;
@@ -405,10 +405,9 @@ class AssetLibrary extends EventTarget {
     this.storeMaterial("bolts", boltMaterial);
 
     const splineLineMaterial = new THREE.LineBasicMaterial({
-      color: 0x003388,
-      linewidth: 2,
-      transparent: true,
-      opacity: 0.7,
+      color: 0x330088,
+      linewidth: 1,
+      depthTest: false,
     });
     this.storeMaterial("splineLine", splineLineMaterial);
 
@@ -417,6 +416,7 @@ class AssetLibrary extends EventTarget {
       side: 0,
       metalness: 0.85 / 2,
       roughnessMap: surfaceImperfectionsRoughness,
+      depthTest: false,
     });
     splineNodeMaterial.envMapIntensity = 1;
     splineNodeMaterial.needsUpdate = true;
@@ -427,6 +427,7 @@ class AssetLibrary extends EventTarget {
       linewidth: 1,
       dashSize: 2,
       gapSize: 2,
+      depthTest: false,
     });
     this.storeMaterial("splineNodeLine", splineNodeLineMaterial);
   }

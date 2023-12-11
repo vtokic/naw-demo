@@ -2,6 +2,7 @@ import("../typedef");
 import * as THREE from "three";
 import SplineNode from "./SplineNode";
 import { in2mm, mirror } from "../util";
+import { tubeType } from "../enum";
 
 class Tube {
   /**
@@ -29,12 +30,14 @@ class Tube {
      * @type {Number}
      */
     this.arcRadius;
-    if (tubeDiameter === in2mm(1.25)) {
+    if (tubeDiameter === tubeType.THICK) {
       this.arcRadius = in2mm(4.5);
-    } else if (tubeDiameter === in2mm(1)) {
+    } else if (tubeDiameter === tubeType.MEDIUM) {
       this.arcRadius = in2mm(3.5);
-    } else if (tubeDiameter === in2mm(0.75)) {
+    } else if (tubeDiameter === tubeType.THIN) {
       this.arcRadius = in2mm(2.5);
+    } else if (tubeDiameter === tubeType.BAR) {
+      this.arcRadius = in2mm(1);
     } else {
       throw new Error("Unexpected tube diameter entered, cannot derive bend arc radius.");
     }
@@ -42,14 +45,14 @@ class Tube {
     /**
      * Array of `SplineNode`s that compose the spline.
      *
-     * @type {Array<SplineNode>}
+     * @type {SplineNode[]}
      */
     this.nodes = [];
 
     /**
      * Array of objects that inherit from the `Decoration` class.
      *
-     * @type {Array<Decoration>}
+     * @type {Decoration[]}
      */
     this.decorations = [];
 
@@ -65,6 +68,13 @@ class Tube {
      * @type {Boolean}
      */
     this.debug = app.config.debug;
+    this.splineNodeHelpers = app.config.splineNodeHelpers;
+    this.splineHelper = app.config.splineHelper;
+  }
+
+  getNode(n = 0) {
+    if (n > 0) return this.nodes[n - 1];
+    else return this.nodes[this.nodes.length - n - 1];
   }
 
   /**
@@ -115,7 +125,7 @@ class Tube {
    * @returns {Tube} `Tube` itself for chaining.
    */
   setOrigin(origin, lookAt) {
-    const node = new SplineNode(origin, undefined, lookAt);
+    const node = new SplineNode("origin", origin, undefined, lookAt);
     this.nodes.push(node);
     return this;
   }
@@ -127,7 +137,7 @@ class Tube {
    * @param {Number} distance `Number` tube segment length.
    * @returns {Tube} `Tube` itself for chaining.
    */
-  extend(distance) {
+  extend(label, distance) {
     const previousNode = this.nodes[this.nodes.length - 1];
     const unitDirection = previousNode.getOrientation();
     const knot = new THREE.Vector3()
@@ -140,7 +150,7 @@ class Tube {
       .copy(previousNode.knot)
       .add(unitDirection.clone().multiplyScalar(distance + 1));
 
-    const node = new SplineNode(knot, controlBefore, controlAfter);
+    const node = new SplineNode(label, knot, controlBefore, controlAfter);
     this.nodes.push(node);
     return this;
   }
@@ -152,7 +162,7 @@ class Tube {
    * @param {THREE.Vector3} orientation `THREE.Vector3` direction to bend towards.
    * @returns {Tube} `Tube` itself for chaining.
    */
-  arc(angle, orientation) {
+  arc(label, angle, orientation) {
     // make sure that the entered orientation is a unit vector
     orientation.normalize();
 
@@ -231,7 +241,7 @@ class Tube {
       .multiplyScalar(Dr.distance)
       .add(arcCenter);
 
-    const node = new SplineNode(secondKnot, secondControl);
+    const node = new SplineNode(label, secondKnot, secondControl);
     this.nodes.push(node);
     return this;
   }
@@ -340,25 +350,31 @@ class Tube {
       group.add(this.decorations[i].model.clone());
     }
 
+    const debugGroup = new THREE.Group();
     if (this.debug) {
-      // debug spline
-      const curveMaterial = this.assetLibrary.getMaterial("splineLine");
-      const curveGeometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(50));
-      const curveMesh = new THREE.LineSegments(curveGeometry, curveMaterial);
-      curveMesh.renderOrder = 99999;
-      curveMesh.onBeforeRender = function (renderer) {
-        renderer.clearDepth();
-      };
-      curveMesh.computeLineDistances();
-      group.add(curveMesh);
-
-      // debug spline nodes
-      for (let n in this.nodes) {
-        group.add(this.nodes[n].getDebug(this.assetLibrary));
+      if (this.splineHelper) {
+        // debug spline
+        const curveMaterial = this.assetLibrary.getMaterial("splineLine");
+        const curveGeometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(50));
+        const curveMesh = new THREE.LineSegments(curveGeometry, curveMaterial);
+        curveMesh.renderOrder = 99999;
+        curveMesh.onBeforeRender = function (renderer) {
+          renderer.clearDepth();
+        };
+        curveMesh.computeLineDistances();
+        debugGroup.add(curveMesh);
       }
+
+      if (this.splineNodeHelpers) {
+        // debug spline nodes
+        for (let n in this.nodes) {
+          debugGroup.add(this.nodes[n].getDebug(this.assetLibrary));
+        }
+      }
+      return [group, debugGroup];
     }
 
-    return group;
+    return [group];
   }
 }
 

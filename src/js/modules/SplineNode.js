@@ -9,11 +9,13 @@ class SplineNode {
    * Nodes must be aligned, mirrored or stub, meaning that either `controlBefore` or
    * `controlAfter` must be defined.
    *
+   * @param {String} label `String` node label to make it easier to debug.
    * @param {THREE.Vector3} knot `THREE.Vector3` position point of the node.
    * @param {THREE.Vector3} controlBefore `THREE.Vector3` curvature point before the knot (part of the previous curve).
    * @param {THREE.Vector3} controlAfter `THREE.Vector3`curvature point after the knot (part of the following curve).
    */
-  constructor(knot, controlBefore = undefined, controlAfter = undefined) {
+  constructor(label, knot, controlBefore = undefined, controlAfter = undefined) {
+    this.label = label;
     /**
      * Position point of the node.
      * @type {THREE.Vector3}
@@ -144,6 +146,20 @@ class SplineNode {
   }
 
   /**
+   * Returns a unit vector between `knot` and `controlAfter`.
+   * If `controlAfter` is a stub, returns a negated unit vector between
+   * `knot` and `controlBefore`.
+   *
+   * @returns {THREE.Vector3} `THREE.Vector3` orientation of the node.
+   */
+  setOrientation(newOrientation) {
+    const adjustment = new THREE.Vector3();
+    adjustment.copy(this.getOrientation().negate()).add(newOrientation);
+    this.controlAfter.add(adjustment);
+    this.alignBefore();
+  }
+
+  /**
    * Returns `controlAfter` or if `controlAfter` is a stub, returns a mirror of
    * `controlBefore` around `knot`.
    *
@@ -168,56 +184,33 @@ class SplineNode {
     const group = new THREE.Group();
 
     const sphereMaterial = assetLibrary.getMaterial("splineNode");
-
-    const sphereGhostMaterial = assetLibrary.getMaterial("splineNode");
-    sphereGhostMaterial.transparent = true;
-    sphereGhostMaterial.opacity = 0.2;
-
     const lineMaterial = assetLibrary.getMaterial("splineNodeLine");
-
-    const lineGhostMaterial = assetLibrary.getMaterial("splineNodeLine");
-    lineGhostMaterial.transparent = true;
-    lineGhostMaterial.opacity = 0.4;
-
     const knotGeometry = new THREE.SphereGeometry(3, 128, 64);
-
     const controlGeometry = new THREE.SphereGeometry(2, 32, 16);
 
     const knotSphere = new THREE.Mesh(knotGeometry, sphereMaterial);
     knotSphere.position.copy(this.knot);
-    group.add(knotSphere);
-
-    const knotGhostSphere = new THREE.Mesh(knotGeometry, sphereGhostMaterial);
-    knotGhostSphere.position.copy(this.knot);
-    knotGhostSphere.renderOrder = 99999;
-    knotGhostSphere.onBeforeRender = function (renderer) {
+    knotSphere.renderOrder = 99999;
+    knotSphere.onBeforeRender = function (renderer) {
       renderer.clearDepth();
     };
-    group.add(knotGhostSphere);
+    group.add(knotSphere);
 
     const beforeSphere = new THREE.Mesh(controlGeometry, sphereMaterial);
     beforeSphere.position.copy(this.controlBefore);
-    group.add(beforeSphere);
-
-    const beforeGhostSphere = new THREE.Mesh(controlGeometry, sphereGhostMaterial);
-    beforeGhostSphere.position.copy(this.controlBefore);
-    beforeGhostSphere.renderOrder = 99999;
-    beforeGhostSphere.onBeforeRender = function (renderer) {
+    beforeSphere.renderOrder = 99999;
+    beforeSphere.onBeforeRender = function (renderer) {
       renderer.clearDepth();
     };
-    group.add(beforeGhostSphere);
+    group.add(beforeSphere);
 
     const afterSphere = new THREE.Mesh(controlGeometry, sphereMaterial);
     afterSphere.position.copy(this.controlAfter);
-    group.add(afterSphere);
-
-    const afterGhostSphere = new THREE.Mesh(controlGeometry, sphereGhostMaterial);
-    afterGhostSphere.position.copy(this.controlAfter);
-    afterGhostSphere.renderOrder = 99999;
-    afterGhostSphere.onBeforeRender = function (renderer) {
+    afterSphere.renderOrder = 99999;
+    afterSphere.onBeforeRender = function (renderer) {
       renderer.clearDepth();
     };
-    group.add(afterGhostSphere);
+    group.add(afterSphere);
 
     const lineBeforeGeometry = new THREE.BufferGeometry().setFromPoints([
       this.controlBefore,
@@ -225,15 +218,11 @@ class SplineNode {
     ]);
     const lineBefore = new THREE.Line(lineBeforeGeometry, lineMaterial);
     lineBefore.computeLineDistances();
-    group.add(lineBefore);
-
-    const lineGhostBefore = new THREE.Line(lineBeforeGeometry, lineGhostMaterial);
-    lineGhostBefore.renderOrder = 99999;
-    lineGhostBefore.onBeforeRender = function (renderer) {
+    lineBefore.renderOrder = 99999;
+    lineBefore.onBeforeRender = function (renderer) {
       renderer.clearDepth();
     };
-    lineGhostBefore.computeLineDistances();
-    group.add(lineGhostBefore);
+    group.add(lineBefore);
 
     const lineAfterGeometry = new THREE.BufferGeometry().setFromPoints([
       this.controlAfter,
@@ -241,15 +230,11 @@ class SplineNode {
     ]);
     const lineAfter = new THREE.Line(lineAfterGeometry, lineMaterial);
     lineAfter.computeLineDistances();
-    group.add(lineAfter);
-
-    const lineGhostAfter = new THREE.Line(lineAfterGeometry, lineGhostMaterial);
-    lineGhostAfter.renderOrder = 99999;
-    lineGhostAfter.onBeforeRender = function (renderer) {
+    lineAfter.renderOrder = 99999;
+    lineAfter.onBeforeRender = function (renderer) {
       renderer.clearDepth();
     };
-    lineGhostAfter.computeLineDistances();
-    group.add(lineGhostAfter);
+    group.add(lineAfter);
 
     return group;
   }

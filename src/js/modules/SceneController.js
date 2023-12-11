@@ -4,6 +4,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import GarbageCollector from "./GarbageCollector";
 import AssetLibrary from "./AssetLibrary";
 import { config } from "../config";
+import { deg2rad } from "../util";
 
 class SceneController {
   /**
@@ -43,6 +44,23 @@ class SceneController {
     this.scene = this.setupScene();
 
     /**
+     * hidden container for debug models
+     * @type {THREE.Group}
+     */
+    this.debug = new THREE.Group();
+    this.scene.add(this.debug);
+    this.debug.visible = app.config.startWithHelpers;
+
+    this.garbageCollector.addListener({
+      target: document.getElementById("toggleDebug"),
+      event: "click",
+      listener: () => {
+        this.debug.visible = !this.debug.visible;
+        this.render();
+      },
+    });
+
+    /**
      * A perspective view into the scene
      * @type {THREE.PerspectiveCamera}
      */
@@ -58,7 +76,7 @@ class SceneController {
     this.lightHelper;
     /**
      * Array of objects that inherit from the `THREE.Light` class.
-     * @type {Array<THREE.Light>}
+     * @type {THREE.Light[]}
      */
     this.lights = this.setupLights();
 
@@ -71,8 +89,9 @@ class SceneController {
      */
     this.animationFrame;
 
-    // this.animate();
     this.setupHDRIEnvironment();
+
+    this.addWorldPlane(app);
 
     this.ready();
   }
@@ -130,6 +149,8 @@ class SceneController {
     const controls = new OrbitControls(this.camera, this.renderer.domElement);
     controls.minDistance = 50;
     controls.maxDistance = 3000;
+    controls.target = new THREE.Vector3(0, 0, 254);
+    controls.update();
 
     this.garbageCollector.addListener({
       target: controls,
@@ -142,7 +163,7 @@ class SceneController {
 
   /**
    * Sets up lights and returns an array of all the lights created.
-   * @returns {Array<THREE.Light>} array of objects that inherit the `THREE.Light` class
+   * @returns {THREE.Light[]} array of objects that inherit the `THREE.Light` class
    */
   setupLights() {
     const lights = [];
@@ -165,10 +186,12 @@ class SceneController {
       this.scene.add(light);
     });
     if (config.debug) {
+      /*
       this.shadowHelper = new THREE.CameraHelper(dirLight.shadow.camera);
       this.scene.add(this.shadowHelper);
       this.lightHelper = new THREE.DirectionalLightHelper(dirLight);
       this.scene.add(this.lightHelper);
+      */
     }
 
     return lights;
@@ -183,7 +206,7 @@ class SceneController {
     let pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     let envMap = pmremGenerator.fromEquirectangular(HDRItexture).texture;
 
-    this.scene.background = new THREE.Color(0x006699);
+    this.scene.background = new THREE.Color(0x336699);
     //this.scene.background = envMap;
     this.scene.environment = envMap;
   }
@@ -209,6 +232,23 @@ class SceneController {
     // this.animate();
   }
 
+  addWorldPlane(app) {
+    // ground plane
+    const geometry = new THREE.CircleGeometry(5000, 120);
+    const material = new THREE.MeshPhysicalMaterial({
+      color: 0x336699,
+      side: 1,
+      metalness: 0,
+      roughness: 0.9,
+    });
+    const plane = new THREE.Mesh(geometry, material);
+    plane.rotateX(deg2rad(90));
+    plane.rotateZ(deg2rad(45));
+    plane.receiveShadow = true;
+    plane.position.set(0, -app.parameters.rearSeatHeight, 0);
+    this.add(plane);
+  }
+
   /**
    * Render the camera's perspective into the scene and output it to canvas.
    */
@@ -217,21 +257,6 @@ class SceneController {
     if (this.isReady) {
       this.renderer.render(this.scene, this.camera);
     }
-  }
-
-  animate() {
-    /*
-    this.lights[0].position.set(
-      Math.sin(this.animationFrame / 100) * 1000,
-      1000,
-      Math.cos(this.animationFrame / 100) * 1000
-    );
-    this.shadowHelper.update();
-    this.lightHelper.update();
-    this.render();
-
-    this.animationFrame = requestAnimationFrame(() => this.animate());
-    */
   }
 
   /**

@@ -9,6 +9,7 @@ import SceneController from "./modules/SceneController.js";
 import InputParameters from "./modules/InputParameters";
 import { config } from "./config.js";
 import WheelChair from "./modules/WheelChair.js";
+import { deg2rad } from "./util.js";
 
 /**
  * This keeps track of top level garbage here in case we need a full reset without reloading the page.
@@ -82,13 +83,13 @@ function init(input = config.defaultInput) {
 
   if (config.debug) {
     const axesHelper = new THREE.AxesHelper(100);
-    stage.add(axesHelper);
+    stage.debug.add(axesHelper);
   }
 
   // build the chair
   const wheelChair = new WheelChair(app);
-  const wheelChairModel = wheelChair.getModel();
-  stage.add(wheelChairModel);
+  stage.add(wheelChair.getModel());
+  stage.debug.add(wheelChair.getDebug());
 
   stage.render();
 

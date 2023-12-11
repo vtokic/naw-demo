@@ -1,8 +1,12 @@
 import("./typedef.js");
-import { backrestType, assetType } from "./util.js";
+import { backrestType, assetType, seatType } from "./enum.js";
 
 export const config = {
   debug: true,
+  startWithHelpers: true,
+  splineNodeHelpers: true,
+  splineHelper: true,
+  loudAsserts: true,
   cameraPosition: {
     x: 1300,
     y: 520,
@@ -13,10 +17,11 @@ export const config = {
    * @type {ImperialInputOptions}
    */
   defaultInput: {
-    rearSeatWidth: 16,
+    seatType: seatType.SOFT,
+    rearSeatWidth: 17,
     seatTaper: true,
-    frontSeatWidth: 14.5,
-    seatDepth: 20,
+    frontSeatWidth: 15.5,
+    seatDepth: 18,
     frameDepthExtension: 3,
     rearSeatHeight: 16,
     frontSeatHeight: 18,
@@ -34,7 +39,7 @@ export const config = {
   },
   /**
    * Assets that need to be loaded before setting up the scene
-   * @type {Array<assetConfig>}
+   * @type {assetConfig[]}
    */
   assets: [
     {
