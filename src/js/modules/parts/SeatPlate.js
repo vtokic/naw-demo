@@ -1,0 +1,158 @@
+import("../../typedef");
+import * as THREE from "three";
+import { tubeType } from "../../enum";
+import { deg2rad, in2mm, rad2deg, xAxis, yAxis, zAxis } from "../../util";
+import Plate from "../Plate";
+import SplineNode from "../SplineNode";
+import VectorHelper from "../../helpers/VectorHelper";
+
+class SeatPlate extends Plate {
+  /**
+   * We've already done most of the complex calculations while creating the mainframe.
+   * We can just steal the spline nodes from there and create our spline by adapting those.
+   *
+   * @param {SplineNode[]} frameNodes MainFrame nodes.
+   * @param {Number} seatAngle mainframe angle so that we can reduce it back to flat geometry.
+   * @param {*} app
+   */
+  constructor(frameNodes, seatAngle, app) {
+    super(app);
+    this.cornerRadius = in2mm(0.5);
+    this.thickenss = 4;
+
+    // create one side of the seat plate (along the frame).
+
+    let cursor = 0;
+
+    const origin = frameNodes[cursor].clone();
+    const originOffset = new THREE.Vector3(
+      -this.cornerRadius,
+      -origin.knot.y,
+      -origin.knot.z /*+this.cornerRadius*/
+    );
+    this.nodes.push(adjustToTube(adjust(origin, originOffset)));
+
+    origin.controlAfter = origin.knot.clone().add(xAxis());
+
+    // corner
+    this.arc("back corner", this.cornerRadius, deg2rad(90), new THREE.Vector3(0, 0, 1));
+
+    // taper start
+    this.nodes.push(adjustToTube(frameNodes[cursor].clone()));
+
+    // taper end
+    const arcAngle = this.taperTest(this.getNode().knot, app);
+    if (arcAngle) {
+      cursor++;
+      this.nodes.push(adjustToTube(frameNodes[cursor].clone()));
+    }
+
+    // seat sling
+    cursor++;
+    this.nodes.push(adjustToTube(frameNodes[cursor].clone()));
+
+    // seat front
+    cursor++;
+    const seatFront = adjustToTube(frameNodes[cursor].clone());
+
+    // nudge back to make room for corner
+    const beta = deg2rad(90) - arcAngle;
+    const b = (1 - Math.cos(beta)) * this.cornerRadius;
+    const a = (Math.cos(beta) * b) / Math.sin(beta);
+    adjust(seatFront, zAxis(-1).multiplyScalar(b).add(xAxis().multiplyScalar(a)));
+
+    this.nodes.push(seatFront);
+
+    // front corner
+    this.arc(
+      "front corner",
+      this.cornerRadius,
+      deg2rad(90) - arcAngle,
+      new THREE.Vector3(-1, 0, 0)
+    );
+
+    // push all nodes across the tube
+    for (let i = this.nodes.length - 1; i >= 0; i--) {
+      adjust(this.nodes[i], xAxis().multiplyScalar(tubeType.THICK / 4));
+    }
+
+    // run backwards on the other side
+    const rightSideNodes = [];
+    for (let i = this.nodes.length - 1; i >= 0; i--) {
+      const node = this.nodes[i].clone();
+      node.controlBefore.x *= -1;
+      node.knot.x *= -1;
+      node.controlAfter.x *= -1;
+      node.reverse();
+      rightSideNodes.push(node);
+    }
+
+    this.nodes = this.nodes.concat(rightSideNodes);
+
+    // helper functions
+    /**
+     * Adapt mainframe nodes by pushing them up and to the outer side of the tube.
+     *
+     * @param {SplineNode} node node to be adjusted
+     * @returns {SplineNode} node adjusted by offsets
+     */
+    function adjustToTube(node) {
+      node.controlBefore.applyAxisAngle(xAxis(), seatAngle);
+      node.knot.applyAxisAngle(xAxis(), seatAngle);
+      node.controlAfter.applyAxisAngle(xAxis(), seatAngle);
+
+      return node;
+    }
+
+    /**
+     *  Translate the components of the node by adding the offset vector.
+     *
+     * @param {SplineNode} node node to be adjusted
+     * @param {THREE.Vector3} offset vector that should offset the position of the components of the node.
+     * @returns {SplineNode} node adjusted by offsets
+     */
+    function adjust(node, offset) {
+      node.controlBefore.add(offset);
+      node.knot.add(offset);
+      node.controlAfter.add(offset);
+      return node;
+    }
+  }
+
+  taperTest(arcStart, app) {
+    const arcRadius = in2mm(4.5);
+
+    // arc center
+    const arcCenter = arcStart.clone().add(xAxis(-1).multiplyScalar(arcRadius));
+
+    // tangent target
+    const target = new THREE.Vector3(
+      app.parameters.frontSeatWidth / 2,
+      0,
+      app.parameters.seatDepth
+    );
+
+    // angle from tilt to the direction from arc center to target
+    const directAngle = arcCenter.clone().negate().add(target).angleTo(zAxis());
+
+    // distance from arc center to target is the hypothenuse of the triangle
+    const hypotenuse = arcCenter.distanceTo(target);
+
+    // arc radius is the adjacent leg
+    const adjacent = arcRadius;
+
+    // derive adjacent angle
+    const adjacentAngle = Math.acos(adjacent / hypotenuse);
+
+    // derive the direction of the tangent relative to the original node direction
+    const arcAngle = Math.PI / 2 - adjacentAngle - directAngle;
+
+    // account for trig imprecision and skip arc if the angle is effectively 0
+    if (arcAngle > 1e-10) {
+      return arcAngle;
+    }
+
+    return 0;
+  }
+}
+export default SeatPlate;

@@ -340,21 +340,49 @@ class AssetLibrary extends EventTarget {
 
     const tubeMaterial = new THREE.MeshPhysicalMaterial({
       color: 0x99a4a6,
+      // color: 0x111618,
+      // color: 0x440611,
+      // color: 0x114499,
       side: 0,
       metalness: 0.85,
+      // roughness: 0.7,
+      // roughness: 0.4,
       roughnessMap: surfaceImperfectionsRoughness,
       normalMap: surfaceImperfectionsNormals,
     });
-    tubeMaterial.envMapIntensity = 0.5;
+    tubeMaterial.envMapIntensity = 1;
     tubeMaterial.needsUpdate = true;
     this.storeMaterial("tube", tubeMaterial);
+
+    const sandedSteel = new THREE.MeshPhysicalMaterial({
+      color: 0x99a4a6,
+      side: 0,
+      metalness: 0.85,
+      roughness: 0.5,
+      roughnessMap: surfaceImperfectionsRoughness,
+      //normalMap: surfaceImperfectionsNormals,
+    });
+    sandedSteel.envMapIntensity = 1;
+    sandedSteel.needsUpdate = true;
+    this.storeMaterial("sanded", sandedSteel);
+
+    const steelMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x99a4a6,
+      side: 0,
+      metalness: 0.85,
+      roughness: 0.4,
+      roughnessMap: surfaceImperfectionsRoughness,
+      //normalMap: surfaceImperfectionsNormals,
+    });
+    steelMaterial.envMapIntensity = 1;
+    steelMaterial.needsUpdate = true;
+    this.storeMaterial("steel", steelMaterial);
 
     const blackMetalMaterial = new THREE.MeshPhysicalMaterial({
       color: 0x111111,
       side: 0,
       metalness: 1,
       roughness: 0.2,
-      //roughnessMap: surfaceImperfectionsRoughness,
     });
     blackMetalMaterial.envMapIntensity = 1;
     blackMetalMaterial.needsUpdate = true;
@@ -368,7 +396,7 @@ class AssetLibrary extends EventTarget {
       roughnessMap: surfaceImperfectionsRoughness,
       normalMap: surfaceImperfectionsNormals,
     });
-    plateMaterial.envMapIntensity = 0.5;
+    plateMaterial.envMapIntensity = 1;
     plateMaterial.needsUpdate = true;
     this.storeMaterial("plate", plateMaterial);
 
@@ -380,7 +408,7 @@ class AssetLibrary extends EventTarget {
       roughnessMap: surfaceImperfectionsRoughness,
       normalMap: surfaceImperfectionsNormals,
     });
-    siliconeMaterial.envMapIntensity = 0.5;
+    siliconeMaterial.envMapIntensity = 1;
     siliconeMaterial.needsUpdate = true;
     this.storeMaterial("silicone", siliconeMaterial);
 
@@ -398,9 +426,9 @@ class AssetLibrary extends EventTarget {
       color: 0x99a4a6,
       side: 0,
       metalness: 1,
-      roughness: 0.2,
+      roughness: 0.15,
     });
-    boltMaterial.envMapIntensity = 0.5;
+    boltMaterial.envMapIntensity = 1;
     boltMaterial.needsUpdate = true;
     this.storeMaterial("bolts", boltMaterial);
 
@@ -430,6 +458,11 @@ class AssetLibrary extends EventTarget {
       depthTest: false,
     });
     this.storeMaterial("splineNodeLine", splineNodeLineMaterial);
+
+    const silouetteMaterial = new THREE.MeshBasicMaterial({
+      color: 0xbbbbbb,
+    });
+    this.storeMaterial("silouette", silouetteMaterial);
   }
 }
 

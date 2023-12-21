@@ -50,6 +50,20 @@ class SplineNode {
   }
 
   /**
+   * Creates a new node with the same properties as thisone.
+   *
+   * @returns {SplineNode} cloned node.
+   */
+  clone() {
+    return new SplineNode(
+      this.label,
+      this.knot.clone(),
+      this.controlBefore.clone(),
+      this.controlAfter.clone()
+    );
+  }
+
+  /**
    * Makes the `controlBefore` point a mirror of the `controlAfter` point around the `knot` point.
    *
    * @returns {SplineNode} `SplineNode` itself for chaining.
@@ -147,8 +161,6 @@ class SplineNode {
 
   /**
    * Reorients the node to the new orientation without affecting control distances
-   *
-   * @returns {THREE.Vector3} `THREE.Vector3` orientation of the node.
    */
   setOrientation(newOrientation) {
     const adjustment = new THREE.Vector3();
@@ -158,13 +170,23 @@ class SplineNode {
   }
 
   /**
+   * swap control before and control after
+   */
+  reverse() {
+    const controlBefore = this.controlBefore.clone();
+    const controlAfter = this.controlAfter.clone();
+    this.controlAfter = controlBefore;
+    this.controlBefore = controlAfter;
+  }
+
+  /**
    * Returns `controlAfter` or if `controlAfter` is a stub, returns a mirror of
    * `controlBefore` around `knot`.
    *
    * @returns {THREE.Vector3} `THREE.Vector3` lookAt vector of the node.
    */
   getLookAt() {
-    const lookAt = new THREE.Vector3();
+    let lookAt = new THREE.Vector3();
     if (this.controlAfter.equals(this.knot)) {
       lookAt = mirror(this.controlBefore, this.knot);
     } else {
@@ -188,26 +210,14 @@ class SplineNode {
 
     const knotSphere = new THREE.Mesh(knotGeometry, sphereMaterial);
     knotSphere.position.copy(this.knot);
-    knotSphere.renderOrder = 99999;
-    knotSphere.onBeforeRender = function (renderer) {
-      renderer.clearDepth();
-    };
     group.add(knotSphere);
 
     const beforeSphere = new THREE.Mesh(controlGeometry, sphereMaterial);
     beforeSphere.position.copy(this.controlBefore);
-    beforeSphere.renderOrder = 99999;
-    beforeSphere.onBeforeRender = function (renderer) {
-      renderer.clearDepth();
-    };
     group.add(beforeSphere);
 
     const afterSphere = new THREE.Mesh(controlGeometry, sphereMaterial);
     afterSphere.position.copy(this.controlAfter);
-    afterSphere.renderOrder = 99999;
-    afterSphere.onBeforeRender = function (renderer) {
-      renderer.clearDepth();
-    };
     group.add(afterSphere);
 
     const lineBeforeGeometry = new THREE.BufferGeometry().setFromPoints([
@@ -216,10 +226,6 @@ class SplineNode {
     ]);
     const lineBefore = new THREE.Line(lineBeforeGeometry, lineMaterial);
     lineBefore.computeLineDistances();
-    lineBefore.renderOrder = 99999;
-    lineBefore.onBeforeRender = function (renderer) {
-      renderer.clearDepth();
-    };
     group.add(lineBefore);
 
     const lineAfterGeometry = new THREE.BufferGeometry().setFromPoints([
@@ -228,10 +234,6 @@ class SplineNode {
     ]);
     const lineAfter = new THREE.Line(lineAfterGeometry, lineMaterial);
     lineAfter.computeLineDistances();
-    lineAfter.renderOrder = 99999;
-    lineAfter.onBeforeRender = function (renderer) {
-      renderer.clearDepth();
-    };
     group.add(lineAfter);
 
     return group;

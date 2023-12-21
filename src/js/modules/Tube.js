@@ -108,8 +108,6 @@ class Tube {
   /**
    * Create a single cubic bezier segment from two nodes.
    *
-   * @param {SplineNode} nodeIN `SplineNode` node to curve from.
-   * @param {SplineNode} nodeOUT `SplineNode` node to curve to.
    * @returns {THREE.CurvePath} `THREE.CurvePath` collection of curves.
    */
   createCurve() {
@@ -324,7 +322,6 @@ class Tube {
     surfaceImperfectionsNormals.wrapT = THREE.RepeatWrapping;
     surfaceImperfectionsNormals.wrapS = THREE.RepeatWrapping;
     surfaceImperfectionsNormals.repeat.set(length / l, this.tubeRadius / r);
-    // console.log(length, length / l, this.tubeRadius / r);
 
     const material = this.tubeMaterial.clone();
 
@@ -342,10 +339,14 @@ class Tube {
     const endcapStart = new THREE.Mesh(endcapGeometry, this.tubeMaterial.clone());
     endcapStart.castShadow = true;
     endcapStart.receiveShadow = true;
-    endcapStart.material.roughnessMap = this.tubeMaterial.roughnessMap.clone();
-    endcapStart.material.roughnessMap.repeat.set(1, 1);
-    endcapStart.material.normalMap = this.tubeMaterial.normalMap.clone();
-    endcapStart.material.normalMap.repeat.set(1, 1);
+    if (this.tubeMaterial.roughnessMap) {
+      endcapStart.material.roughnessMap = this.tubeMaterial.roughnessMap.clone();
+      endcapStart.material.roughnessMap.repeat.set(1, 1);
+    }
+    if (this.tubeMaterial.normalMap) {
+      endcapStart.material.normalMap = this.tubeMaterial.normalMap.clone();
+      endcapStart.material.normalMap.repeat.set(1, 1);
+    }
     endcapStart.position.set(firstNode.knot.x, firstNode.knot.y, firstNode.knot.z);
     endcapStart.lookAt(firstNode.controlBefore);
     group.add(endcapStart);
@@ -355,10 +356,14 @@ class Tube {
     const endcapEnd = new THREE.Mesh(endcapGeometry, this.tubeMaterial.clone());
     endcapEnd.castShadow = true;
     endcapEnd.receiveShadow = true;
-    endcapEnd.material.roughnessMap = this.tubeMaterial.roughnessMap.clone();
-    endcapEnd.material.roughnessMap.repeat.set(1, 1);
-    endcapEnd.material.normalMap = this.tubeMaterial.normalMap.clone();
-    endcapEnd.material.normalMap.repeat.set(1, 1);
+    if (this.tubeMaterial.roughnessMap) {
+      endcapEnd.material.roughnessMap = this.tubeMaterial.roughnessMap.clone();
+      endcapEnd.material.roughnessMap.repeat.set(1, 1);
+    }
+    if (this.tubeMaterial.normalMap) {
+      endcapEnd.material.normalMap = this.tubeMaterial.normalMap.clone();
+      endcapEnd.material.normalMap.repeat.set(1, 1);
+    }
     endcapEnd.position.set(lastNode.knot.x, lastNode.knot.y, lastNode.knot.z);
     endcapEnd.lookAt(lastNode.controlAfter);
     group.add(endcapEnd);
@@ -375,10 +380,6 @@ class Tube {
         const curveMaterial = this.assetLibrary.getMaterial("splineLine");
         const curveGeometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(50));
         const curveMesh = new THREE.LineSegments(curveGeometry, curveMaterial);
-        curveMesh.renderOrder = 99999;
-        curveMesh.onBeforeRender = function (renderer) {
-          renderer.clearDepth();
-        };
         curveMesh.computeLineDistances();
         debugGroup.add(curveMesh);
       }

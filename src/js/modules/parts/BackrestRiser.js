@@ -1,12 +1,11 @@
 import("../../typedef.js");
-import { assert, in2mm, origin, rad2deg, xAxis, yAxis, zAxis } from "../../util";
-import DistanceHelper from "../../helpers/DistanceHelper.js";
-import VectorHelper from "../../helpers/VectorHelper.js";
+import { in2mm, xAxis, yAxis } from "../../util";
 import Tube from "../Tube";
 import * as THREE from "three";
 import { backrestType, tubeType } from "../../enum.js";
 import { pinOrigin } from "../decorations/Hinge.js";
 import Endcap from "../decorations/Endcap.js";
+import BackrestClamp from "../decorations/BackrestClamp.js";
 
 class BackrestRiser extends Tube {
   constructor(app, seatAngle) {
@@ -35,14 +34,14 @@ class BackrestRiser extends Tube {
       yAxis()
         .applyAxisAngle(xAxis(-1), seatAngle)
         .add(pinPosition)
-        .add(xAxis().multiplyScalar(app.parameters.rearSeatWidth / 2))
+        .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2))
         .add(localPinOrigin.clone().negate())
         .applyAxisAngle(xAxis(), Math.PI / 2 - app.parameters.backrestAngle)
         .add(localPinOrigin),
       yAxis(2)
         .applyAxisAngle(xAxis(-1), seatAngle)
         .add(pinPosition)
-        .add(xAxis().multiplyScalar(app.parameters.rearSeatWidth / 2))
+        .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2))
         .add(localPinOrigin.clone().negate())
         .applyAxisAngle(xAxis(), Math.PI / 2 - app.parameters.backrestAngle)
         .add(localPinOrigin)
@@ -53,7 +52,9 @@ class BackrestRiser extends Tube {
     this.crossBarNode = this.getNode();
     this.crossBarAngle = seatAngle + app.parameters.backrestAngle;
 
-    this.extend("end", upperBound * 0.75);
+    this.extend("clamp", upperBound * 0.5);
+    this.attach(new BackrestClamp(app, this.getNode()));
+    this.extend("end", upperBound * 0.25);
 
     this.attach(new Endcap(app, this.getNode(), this.tubeRadius));
   }

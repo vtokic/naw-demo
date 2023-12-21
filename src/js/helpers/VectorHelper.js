@@ -23,28 +23,17 @@ class VectorHelper {
       ]);
       const mesh = new THREE.Line(geometry, this.material);
       mesh.computeLineDistances();
-      mesh.renderOrder = 99999;
-      mesh.onBeforeRender = function (renderer) {
-        renderer.clearDepth();
-      };
       this.group.add(mesh);
 
       app.stage?.debug.add(this.group);
+      app.garbageCollector.rememberObject3D(this.group);
     }
   }
 
   old_constructor(vector, offset, color, app) {
     if (app.config.debug) {
-      console.dir(vector);
       let arrow = new THREE.ArrowHelper(vector, offset, vector.length(), color);
-      arrow.traverse((o) => {
-        o.renderOrder = 99999;
-        o.onBeforeRender = function (renderer) {
-          renderer.clearDepth();
-        };
-      });
       app.stage.debug.add(arrow);
-      console.log(arrow);
     }
   }
 }

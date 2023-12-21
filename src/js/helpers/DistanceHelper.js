@@ -1,5 +1,6 @@
 import("../typedef.js");
 import * as THREE from "three";
+import { assert } from "../util.js";
 
 class DistanceHelper {
   /**
@@ -10,15 +11,41 @@ class DistanceHelper {
    * @param {Number} bracketExtensionSize
    * @param {THREE.Vector3} bracketOrientation
    * @param {App} app
+   * @param {String} testName
+   * @param {*} testValue
    */
-  constructor(points, color, bracketSize, bracketExtensionSize, bracketOrientation, app) {
+  constructor(
+    points,
+    color,
+    bracketSize,
+    bracketExtensionSize,
+    bracketOrientation,
+    app,
+    testName,
+    testValue
+  ) {
     if (app.config.debug) {
       this.group = new THREE.Group();
+      color = 0x0097f6;
+
+      if (typeof testValue !== "undefined") {
+        assert(
+          testName,
+          () => {
+            if (Math.abs(points[0].distanceTo(points[points.length - 1]) - testValue) > 0.01) {
+              color = 0xff0000;
+            }
+            return points[0].distanceTo(points[points.length - 1]);
+          },
+          testValue,
+          0.01
+        );
+      }
 
       this.material = app.assetLibrary.getMaterial("splineLine");
       this.material.color = new THREE.Color(color);
       this.material.transparent = true;
-      this.material.opacity = 0.2;
+      this.material.opacity = 0.5;
 
       this.bracketMaterial = app.assetLibrary.getMaterial("splineLine");
       this.bracketMaterial.color = new THREE.Color(color);
@@ -36,6 +63,7 @@ class DistanceHelper {
       }
 
       app.stage?.debug.add(this.group);
+      app.garbageCollector.rememberObject3D(this.group);
     }
   }
 
@@ -94,10 +122,6 @@ class DistanceHelper {
    */
   add(mesh) {
     mesh.computeLineDistances();
-    mesh.renderOrder = 99999;
-    mesh.onBeforeRender = function (renderer) {
-      renderer.clearDepth();
-    };
     this.group.add(mesh);
   }
 }

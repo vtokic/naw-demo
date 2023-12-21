@@ -1,6 +1,7 @@
 import("./typedef.js");
 import * as THREE from "three";
 import { config } from "./config.js";
+import { backrestType, camberRiserClampType, seatType } from "./enum.js";
 
 /**
  * Utility - Converts milimeters to inches.
@@ -9,7 +10,10 @@ import { config } from "./config.js";
  * @returns {Number} `Number` length converted to inches.
  */
 export function mm2in(milimeters) {
-  return milimeters / 25.4;
+  let result = milimeters / 25.4;
+  // round to nearest thousandth to avoid conversion errors
+  result = Math.round(result * 1000) / 1000;
+  return result;
 }
 
 /**
@@ -19,7 +23,10 @@ export function mm2in(milimeters) {
  * @returns {Number} `Number` length in milimeters.
  */
 export function in2mm(inches) {
-  return inches * 25.4;
+  let result = inches * 25.4;
+  // round to nearest thousandth to avoid conversion errors
+  result = Math.round(result * 1000) / 1000;
+  return result;
 }
 
 /**
@@ -39,7 +46,9 @@ export function deg2rad(deg) {
  * @returns {Number} `Number` angle in degrees.
  */
 export function rad2deg(rad) {
-  return rad * (180 / Math.PI);
+  let result = rad * (180 / Math.PI);
+  result = Math.round(result * 1000) / 1000;
+  return result;
 }
 
 /**
@@ -145,3 +154,56 @@ export const origin = () => new THREE.Vector3(0, 0, 0);
 export const xAxis = (s = 1) => new THREE.Vector3(s, 0, 0);
 export const yAxis = (s = 1) => new THREE.Vector3(0, s, 0);
 export const zAxis = (s = 1) => new THREE.Vector3(0, 0, s);
+
+function gaussianRand() {
+  var rand = 0;
+
+  for (var i = 0; i < 6; i += 1) {
+    rand += Math.random();
+  }
+
+  return rand / 6;
+}
+
+function randomArrayElement(array) {
+  let r = Math.floor(Math.random() * array.length);
+  return array[r];
+}
+
+function randomInRange(min, max) {
+  const res = Math.round(Math.random() * (max - min) + min);
+  console.log(`${min} < [ ${res} ] < ${max}`);
+  return res;
+}
+
+/**
+ * Randomizes the inputs for a new chair
+ * @returns {ImperialInputOptions} random input options for generation testing
+ */
+export function randomInput() {
+  return {
+    camberRiserClampType: randomArrayElement([
+      camberRiserClampType.GUARD,
+      camberRiserClampType.NOGUARD,
+    ]),
+    seatType: randomArrayElement([seatType.HARD, seatType.SOFT]),
+    rearSeatWidth: randomInRange(10, 20),
+    seatTaper: !!randomInRange(0, 1),
+    frontSeatWidth: randomInRange(10, 20),
+    seatDepth: randomInRange(10, 20),
+    frameDepthExtension: randomInRange(0, 3),
+    rearSeatHeight: randomInRange(12.5, 20),
+    frontSeatHeight: randomInRange(16, 21),
+    frontAngle: randomInRange(70, 90),
+    seatToFootrest: randomInRange(13.5, 19),
+    footrestAngle: randomInRange(0, 10),
+    footrestWidth: 1, // does nothing at the moment
+    backrestType: randomArrayElement([backrestType.SHORT, backrestType.MEDIUM, backrestType.TALL]),
+    backrestHeight: randomInRange(8.5, 20.5),
+    backrestAngle: randomInRange(80, 110),
+    centerOfGravity: randomInRange(0, 5),
+    rearWheelSpacing: randomInRange(0.5, 1.75),
+    rearWheelCamber: randomInRange(0, 4),
+    rearWheelDiameter: randomInRange(24, 26),
+  };
+}

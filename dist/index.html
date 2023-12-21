@@ -11,10 +11,335 @@
     <title>Paradox Wheelchair Configurator</title>
   </head>
   <body>
-    <div id="screen" class="fixed-top fixed-bottom bg-dark"></div>
+    <div
+      id="screen"
+      class="fixed-top fixed-bottom"
+      style="background-color: #cccccc; width: 75vw"
+    ></div>
+    <div
+      id="screen"
+      class="fixed-top fixed-bottom p-2 pb-5"
+      style="background-color: #cccccc; width: 25vw; right: 0; left: auto; padding-bottom: 100px"
+    >
+      <div
+        style="
+          width: 100%;
+          height: 100%;
+          border-radius: 4px;
+          box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.3);
+          overflow: hidden;
+        "
+      >
+        <div style="background-color: #ffffff; width: 100%; height: 100%; overflow: auto">
+          <form style="padding: 20px">
+            <label for="rearSeatWidth" class="form-label"
+              >Rear Seat Width:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="rearSeatWidth"
+              min="10"
+              max="20"
+              value="18"
+              step="0.5"
+            />
+            <label for="frontSeatWidth" class="form-label"
+              >Front Seat Width:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="frontSeatWidth"
+              min="8.5"
+              max="20"
+              value="17"
+              step="0.25"
+            />
+            <label for="seatTaper" class="form-label"
+              >Seat Taper:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="seatTaper"
+              min="0"
+              max="1.5"
+              value="1"
+              step="0.25"
+              disabled
+            />
+            <hr />
+            <label for="seatDepth" class="form-label"
+              >Seat Depth:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="seatDepth"
+              min="10"
+              max="20"
+              value="16"
+              step="0.5"
+            />
+            <label for="frameDepthExtension" class="form-label"
+              >Frame Depth Extension:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="frameDepthExtension"
+              min="0"
+              max="3"
+              value="3"
+              step="0.25"
+            />
+            <hr />
+            <label for="rearSeatHeight" class="form-label"
+              >Rear Seat Height:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="rearSeatHeight"
+              min="12.5"
+              max="20"
+              value="17"
+              step="0.5"
+            />
+            <label for="frontSeatHeight" class="form-label"
+              >Front Seat Height:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="frontSeatHeight"
+              min="16"
+              max="21"
+              value="18"
+              step="0.5"
+            />
+            <hr />
+            <label for="frontAngle" class="form-label"
+              >Front Angle:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="frontAngle"
+              min="70"
+              max="90"
+              value="85"
+              step="5"
+            />
+            <hr />
+            <label for="seatToFootrest" class="form-label"
+              >Seat To Footrest:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="seatToFootrest"
+              min="13.5"
+              max="19"
+              value="16"
+              step="0.5"
+            />
+            <label for="footrestAngle" class="form-label"
+              >Footrest Angle:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="footrestAngle"
+              min="0"
+              max="10"
+              value="10"
+              step="1"
+            />
+            <label for="footrestWidth" class="form-label"
+              >Footrest Width:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="footrestWidth"
+              min="6"
+              max="17.5"
+              value="9.5"
+              step="0.25"
+              disabled
+            />
+            <hr />
+            <label for="backrestType" class="form-label"
+              >Backrest Type:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <select id="backrestType" class="form-select">
+              <option value="0" selected>Short</option>
+              <option value="1">Medium</option>
+              <option value="2">Tall</option>
+            </select>
+            <label for="backrestHeight" class="form-label"
+              >Backrest Height:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="backrestHeight"
+              min="8.5"
+              max="20.5"
+              value="11.5"
+              step="0.375"
+            />
+            <label for="backrestAngle" class="form-label"
+              >Backrest Angle:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="backrestAngle"
+              min="80"
+              max="110"
+              value="90"
+              step="5"
+            />
+            <hr />
+            <label for="centerOfGravity" class="form-label"
+              >Center Of Gravity:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="centerOfGravity"
+              min="0"
+              max="5"
+              value="0"
+              step="0.25"
+            />
+            <hr />
+            <label for="rearWheelSpacing" class="form-label"
+              >Rear Wheel Spacing:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="rearWheelSpacing"
+              min="0.5"
+              max="1.75"
+              value="0.5"
+              step="0.25"
+            />
+            <label for="rearWheelCamber" class="form-label"
+              >Rear Wheel Camber:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="rearWheelCamber"
+              min="0"
+              max="4"
+              value="4"
+              step="2"
+            />
+            <label for="rearWheelDiameter" class="form-label"
+              >Rear Wheel Diameter:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <input
+              type="range"
+              class="form-range"
+              id="rearWheelDiameter"
+              min="24"
+              max="26"
+              value="24"
+              step="1"
+            />
+            <hr />
+            <label for="camberRiserClampType" class="form-label"
+              >Clothes Guard:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <select id="camberRiserClampType" class="form-select">
+              <option value="0">No</option>
+              <option value="1" selected>Yes</option>
+            </select>
+            <hr />
+            <label for="seatType" class="form-label"
+              >Seat Type:
+              <span class="current-value text-primary"></span>
+              <span class="next-value" style="color: #aaaaaa"></span>
+              <span class="caution-value text-warning"></span>
+            </label>
+            <select id="seatType" class="form-select">
+              <option value="0" selected>Hard Seat</option>
+              <option value="1">Soft Seat</option>
+            </select>
+          </form>
+        </div>
+      </div>
+    </div>
+
     <div class="fixed-bottom p-1">
       <button id="toggleModel" class="btn btn-sm btn-dark float-start m-1">Toggle Model</button>
       <button id="toggleDebug" class="btn btn-sm btn-dark float-start m-1">Toggle Helpers</button>
+      <!-- button id="destroy" class="btn btn-sm btn-dark float-start m-1">Destroy</button>
+      <button id="create" class="btn btn-sm btn-dark float-start m-1">Create</button -->
+      <button id="capture" class="btn btn-sm btn-dark float-end m-1">Save Image</button>
       <a class="btn btn-sm btn-dark float-end m-1" href="jsdoc/" target="_blank" role="button"
         >jsDoc</a
       >

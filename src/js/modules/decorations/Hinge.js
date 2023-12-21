@@ -2,6 +2,7 @@ import("../../typedef");
 import * as THREE from "three";
 import Decoration from "../Decoration";
 import { deg2rad } from "../../util";
+import { tubeType } from "../../enum";
 
 export const pinOrigin = new THREE.Vector3(0, 76.252, -12.539);
 
@@ -33,7 +34,7 @@ class Hinge extends Decoration {
       } else if (object3D.name && object3D.name === "frame") {
         object3D.material = app.assetLibrary.getMaterial("plate");
       } else if (object3D.name && object3D.name === "post") {
-        object3D.material = app.assetLibrary.getMaterial("tube");
+        object3D.material = app.assetLibrary.getMaterial("steel");
         object3D.rotateX(-1 * app.parameters.backrestAngle + deg2rad(90));
       } else if (object3D.name && object3D.name === "pin") {
         object3D.material = app.assetLibrary.getMaterial("bolts");
@@ -42,7 +43,8 @@ class Hinge extends Decoration {
     });
 
     this.model.rotateX(-frameAngle);
-    this.attachAt(new THREE.Vector3(app.parameters.rearSeatWidth / 2, 0, 0));
+    this.model.name = "backrest";
+    this.attachAt(new THREE.Vector3((app.parameters.rearSeatWidth - tubeType.THICK) / 2, 0, 0));
   }
 }
 export default Hinge;

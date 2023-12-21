@@ -15,7 +15,6 @@ class Endcap extends Decoration {
     super("endcap", app);
 
     const radiusRatio = (tubeRadius * 2) / tubeType.THICK;
-    console.log(tubeRadius * 2, tubeType.THICK, radiusRatio);
 
     this.useModel();
 

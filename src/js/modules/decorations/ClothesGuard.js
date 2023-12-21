@@ -1,21 +1,21 @@
 import("../../typedef");
 import * as THREE from "three";
 import Decoration from "../Decoration";
-import { deg2rad, xAxis, zAxis } from "../../util";
+import { deg2rad, in2mm, xAxis, zAxis } from "../../util";
+import { tubeType } from "../../enum";
 
-class CamberRiser extends Decoration {
+class ClothesGuard extends Decoration {
   /**
+   * @todo camber riser and clothes guard need to be separate decorators (guard including mount)
    * @todo collect garbage
-   * @todo document the `Riser` class
+   * @todo document the `ClothesGuard` class
+   * @todo rewrite to be guard only
    * @param {App} app Application infrastructure.
-   * @param {Number} frameAngle Seat to ground angle in radians.
+   * @param {Number} seatAngle Seat to ground angle in radians.
+   * @param {Number} b distance from origin along frame
    */
-  constructor(app, frameAngle) {
-    const modelName = app.config.defaultInput.guard ? "riser_guard" : "riser";
-    super(modelName, app);
-
-    this.material = app.assetLibrary.getMaterial("tube");
-    // this.useGeometry(this.material);
+  constructor(app, seatAngle, b) {
+    super("clothesguard", app);
 
     this.useModel();
 
@@ -38,12 +38,14 @@ class CamberRiser extends Decoration {
       }
     });
 
-    this.model.rotateX(-frameAngle);
-    this.attachAt(
-      new THREE.Vector3(app.parameters.rearSeatWidth / 2, 0, 0).add(
-        zAxis().applyAxisAngle(xAxis(-1), frameAngle).multiplyScalar(100)
-      )
-    );
+    this.model.rotateX(-seatAngle);
+
+    let point = zAxis()
+      .applyAxisAngle(xAxis(), -seatAngle)
+      .multiplyScalar(b)
+      .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2));
+
+    this.attachAt(point);
   }
 }
-export default CamberRiser;
+export default ClothesGuard;

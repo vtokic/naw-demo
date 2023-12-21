@@ -4,7 +4,6 @@ import { deg2rad, in2mm, xAxis, yAxis, zAxis } from "../../util.js";
 import Tube from "../Tube";
 import VectorHelper from "../../helpers/VectorHelper.js";
 import DistanceHelper from "../../helpers/DistanceHelper.js";
-import * as THREE from "three";
 import SplineNode from "../SplineNode.js";
 
 class SeatSling extends Tube {
@@ -23,25 +22,23 @@ class SeatSling extends Tube {
     this.softAngle = deg2rad(40);
     this.softDepth = in2mm(2.5);
 
-    this.material = app.assetLibrary.getMaterial("tube");
-
     this.setOrigin(slingNode.knot, slingNode.knot.clone().add(xAxis(-1)));
 
-    if (app.parameters.seatType === seatType.SOFT) {
+    if (+app.parameters.seatType === seatType.SOFT) {
       const node = this.getNode();
       new VectorHelper(node.getOrientation().multiplyScalar(100), node.knot, 0xff0000, app);
       node.setOrientation(
-        xAxis(-1).applyAxisAngle(zAxis(), this.softAngle).applyAxisAngle(xAxis(-1), seatAngle)
+        xAxis(-1).applyAxisAngle(zAxis(), this.softAngle).applyAxisAngle(xAxis(-1), this.seatAngle)
       );
       new VectorHelper(node.getOrientation().multiplyScalar(100), node.knot, 0x00ff00, app);
       const toArc =
         (this.softDepth - (1 - Math.cos(this.softAngle)) * this.arcRadius) /
         Math.sin(this.softAngle);
-      this.extend("arc in", toArc);
-      this.arc("end", this.softAngle, xAxis(-1));
-      this.extend("end", this.getNode().knot.x * 2);
-      this.arc("end", this.softAngle, yAxis(1).applyAxisAngle(xAxis(-1), seatAngle));
-      this.extend("arc in", toArc);
+      this.extend("descend", toArc);
+      this.arc("arc in", this.softAngle, xAxis(-1));
+      this.extend("bar", this.getNode().knot.x * 2);
+      this.arc("arc out", this.softAngle, yAxis(1).applyAxisAngle(xAxis(-1), this.seatAngle));
+      this.extend("end", toArc);
 
       this.dimensionHelpers(app);
     } else {
@@ -54,16 +51,16 @@ class SeatSling extends Tube {
       [
         this.slingNode.knot
           .clone()
-          .add(xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth + 100)),
+          .add(xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth - tubeType.THICK + 100)),
 
         this.slingNode.knot
           .clone()
-          .add(xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth + 100))
+          .add(xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth - tubeType.THICK + 100))
           .add(yAxis(-1).applyAxisAngle(xAxis(-1), this.seatAngle).multiplyScalar(this.softDepth)),
       ],
-      0xffffff,
+      0x000000,
       50,
-      app.parameters.rearSeatWidth / 2 + 100,
+      (app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 100,
       xAxis(),
       app
     );

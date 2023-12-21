@@ -1,44 +1,46 @@
 import("../typedef");
-import { backrestType, camberRiserType, seatType } from "../enum";
-import { deg2rad, in2mm, roundToIncrement } from "../util";
+import { backrestType, camberRiserClampType, seatType, tubeType } from "../enum";
+import { deg2rad, in2mm, mm2in, rad2deg, roundToIncrement } from "../util";
 
 class InputParameters {
   /**
    * Converts and constrains input data. Expects inputs in inches (due to US market)
    * and converts to milimeters (imported 3D model units).
    *
-   * @todo @question Documentation for design logic and constraints mentions "Ergonomic Seat" as an input. This needs to be elaborated.
-   * - @to Tanner
-   *
    * @param {ImperialInputOptions} inputs `ImperialInputOptions` object with inputs in inches and degrees.
    */
   constructor(inputs) {
+    this.applyImperial(inputs);
+  }
+
+  /**
+   * Digest inputs
+   * @param {ImperialInputOptions} inputs
+   */
+  applyImperial(inputs) {
     /**
-     * Type of the camberRiser, either `NOGUARD` or `GUARD`.
-     * @type {camberRiserType}
+     * Type of the camberRiserClamp, either `NOGUARD` or `GUARD`.
+     * @type {camberRiserClampType}
      */
-    this.camberRiserType = inputs.camberRiserType;
+    this.camberRiserClampType = +inputs.camberRiserClampType;
 
     /**
      * Type of the seat, either `HARD` or `SOFT`.
      * @type {seatType}
      */
-    this.seatType = inputs.seatType;
+    this.seatType = +inputs.seatType;
 
     /**
-     * `Number` Rear seat width in milimeters
+     * `Number` The width of the chair at the back of the seat measured from outside to outside of the main frame.
      *
      * @type {Number}
      */
     this.rearSeatWidth = this.sanitizeRearSeatWidth(inputs.rearSeatWidth); // expecting input in inches
 
     /**
-     * `Boolean` flag indicating whether the seat has back to front taper.
+     * `Boolean` flag indicating whether the seat has back to front taper. (unused for now)
      *
-     * @todo @question Is `seatTaper` actually needed or can it be implied by `frontSeatWidth`
-     * missing or equal to `rearSeatWidth`?
-     * - @to Tanner
-     *
+     * @todo ignored for now, will probably be implemented as an alternative input for `frontSeatWidth`
      * @type {Boolean}
      */
     this.seatTaper = inputs.seatTaper;
@@ -46,22 +48,13 @@ class InputParameters {
     /**
      * `Number` width in milimeters.
      *
-     * @todo @question Can `frontSeatWidth` be lower than 10" since the documentation is ambiguous?
-     * - @to Tanner
-     *
+     * @todo rework `frontSeatWidth` to match the documentation updates
      * @type {Number}
      */
-    this.frontSeatWidth = this.sanitizeFrontSeatWidth(
-      inputs.frontSeatWidth,
-      this.rearSeatWidth,
-      this.seatTaper
-    );
+    this.frontSeatWidth = this.sanitizeFrontSeatWidth(inputs.frontSeatWidth, this.rearSeatWidth);
 
     /**
      * `Number` length of the seat plate in milimeters.
-     *
-     * @todo @question Is the upper bound of `seatDepth` 19" or 20", the documentation is ambiguous?
-     * - @to Tanner
      *
      * @type {Number}
      */
@@ -69,9 +62,6 @@ class InputParameters {
 
     /**
      * `Number` extension of the frame depth beyond the seat depth.
-     *
-     * @todo @question Can the value of `frameDepthExtension` be 0 since the documentation is ambiguous?
-     * - @to Tanner
      *
      * @type {Number}
      */
@@ -109,23 +99,13 @@ class InputParameters {
 
     /**
      * `Number` angle of the footrest plate around the footrest tube in radians.
-     * @todo @question The documentation implies another input relating to `footrest angle`:
-     * whether footrest angle is adjustable or not.
-     * Do we need to add another `Boolean` input?
-     * - @to Tanner
      * @type {Number}
      */
     this.footrestAngle = this.sanitizeFootrestAngle(inputs.footrestAngle);
 
     /**
      * `Number` width of the footrest in milimeters.
-     *
-     * @todo @question `footrestWidth` is defined in several different ways in the documentation.
-     * What is the canonical definition?
-     * - @to Tanner
-     * @todo @question Based on some documentation, this seems to be directly derived from `frontSeatWidth`
-     * for the "no taper" frame. Does this even need an input at this point?
-     * - @to Tanner
+     * Directly derived from `frontSeatWidth` for the "no taper" frame. Will become an input when we add "V" and "Y" frames.
      *
      * @type {Number}
      */
@@ -135,7 +115,7 @@ class InputParameters {
      * Type of the backrest post by size: Small, Medium, or Large.
      * @type {backrestType}
      */
-    this.backrestType = inputs.backrestType;
+    this.backrestType = +inputs.backrestType;
 
     /**
      * `Number` height at which the backrest is attached in milimeters.
@@ -174,12 +154,46 @@ class InputParameters {
      * `Number` wheel diameter in milimeters.
      * @type {Number}
      */
-    this.rearWheelDiameter;
+    this.rearWheelDiameter = this.sanitizeRearWheelDiameter(inputs.rearWheelDiameter);
+  }
+
+  /**
+   * Convert current state to imperial (inches and degrees) and return the object.
+   * @returns {ImperialInputOptions}
+   */
+  getImperial() {
+    return {
+      camberRiserClampType: this.camberRiserClampType,
+      seatType: this.seatType,
+      rearSeatWidth: mm2in(this.rearSeatWidth),
+      seatTaper: this.seatTaper,
+      frontSeatWidth: mm2in(this.frontSeatWidth),
+      seatDepth: mm2in(this.seatDepth),
+      frameDepthExtension: mm2in(this.frameDepthExtension),
+      rearSeatHeight: mm2in(this.rearSeatHeight),
+      frontSeatHeight: mm2in(this.frontSeatHeight),
+      frontAngle: rad2deg(this.frontAngle),
+      seatToFootrest: mm2in(this.seatToFootrest),
+      footrestAngle: rad2deg(this.footrestAngle),
+      footrestWidth: mm2in(this.footrestWidth),
+      backrestType: this.backrestType,
+      backrestHeight: mm2in(this.backrestHeight),
+      backrestAngle: rad2deg(this.backrestAngle),
+      centerOfGravity: mm2in(this.centerOfGravity),
+      rearWheelSpacing: mm2in(this.rearWheelSpacing),
+      rearWheelCamber: rad2deg(this.rearWheelCamber),
+      rearWheelDiameter: mm2in(this.rearWheelDiameter),
+    };
   }
 
   /**
    * Constrain `rearSeatWidth` to between 10" and 20" in 0.5" increments and convert to milimeters.
    *
+   * If seat has taper, must be greater than 12".
+   *
+   *
+   *
+   * @todo update logic to reflect constraints above.
    * @param {Number} rearSeatWidth `Number` rear seat width in inches.
    * @returns {Number} Constrained width in milimeters.
    */
@@ -201,24 +215,19 @@ class InputParameters {
 
   /**
    * If seat width is tapered then this is constrained to a value
-   * between 0.25" and 1.5" smaller than rearSeatWidth in 0.25" increments.
+   * between 0 and 1.5" smaller than (rearSeatWidth - 2 tube thicknesses) in 0.25" increments.
    *
-   * If the seat is not tapered then this is equal to rearSeatWidth and input is ignored.
+   * @todo implement it such that the narrowest point of the frame must be at least 10"
    *
    * @param {Number} frontSeatWidth `Number` front seat width in inches.
    * @param {Number} rearSeatWidth `Number` sanitized rear seat width.
-   * @param {Boolean} seatTaper `Number` seat taper flag.
    * @returns {Number} Constrained width in milimeters.
    */
-  sanitizeFrontSeatWidth(frontSeatWidth, rearSeatWidth, seatTaper) {
+  sanitizeFrontSeatWidth(frontSeatWidth, rearSeatWidth) {
     let sanitizedFrontSeatWidth = in2mm(frontSeatWidth);
-    const lowerBound = rearSeatWidth - in2mm(1.5);
-    const upperBound = rearSeatWidth - in2mm(0.25);
+    const lowerBound = rearSeatWidth - tubeType.THICK - in2mm(1.5);
+    const upperBound = rearSeatWidth - tubeType.THICK - in2mm(0);
     const increment = in2mm(0.25);
-
-    if (!seatTaper) {
-      return rearSeatWidth;
-    }
 
     if (sanitizedFrontSeatWidth < lowerBound) {
       sanitizedFrontSeatWidth = lowerBound;
@@ -255,11 +264,6 @@ class InputParameters {
   /**
    * Constrain `frameDepthExtension` to 0" or in a range between 0.5" and 3"
    * in 0.25" increments and convert to milimeters.
-   *
-   * @todo @question `frameDepthExtension` must have more constraints.
-   * At minimum `seatDepth` plus minimum `frameDepthExtension`,
-   * the seat sling would fall outside of the frame.
-   * - @to Tanner
    *
    * `seatDepth` plus `frameDepthExtension` cannot be greater than `seatDepth` upper bound.
    *
@@ -385,7 +389,7 @@ class InputParameters {
       sanitizedSeatToFootrest = upperBound;
     }
 
-    if (frontSeatHeight - sanitizedSeatToFootrest > frontSeatHeightConstraint) {
+    if (frontSeatHeight - sanitizedSeatToFootrest < frontSeatHeightConstraint) {
       sanitizedSeatToFootrest = frontSeatHeight - frontSeatHeightConstraint;
     }
 
@@ -420,9 +424,12 @@ class InputParameters {
   /**
    * For the existing "square frame" variant, simply constrain to 2.5" less than `frontSeatWidth`.
    *
-   * @param {Number} footrestWidth `Number` input width in inches
-   * @param {Number} frontSeatWidth `Number` sanitized front seat width
-   * @returns {Number} `Number` sanitized footrest width in milimeters
+   * @todo The definition is false, and the logic is wrong. This input is unused for now and instead derived from model.
+   * - note: It will become relevant in "V frame" and "Y frame" models.
+   *
+   * @param {Number} footrestWidth `Number` input width in inches.
+   * @param {Number} frontSeatWidth `Number` sanitized front seat width.
+   * @returns {Number} `Number` sanitized footrest width in milimeters.
    */
   sanitizeFootrestWidth(footrestWidth, frontSeatWidth) {
     let sanitizedFootrestWidth = in2mm(footrestWidth);
@@ -437,10 +444,7 @@ class InputParameters {
    * - "Short": range between 8.5" and 11.5"
    * - "Medium": range between 12" and 16.5"
    * - "Tall": range between 16" and 20.5"
-   *
-   * @todo @question Backrest position does not have defined increments. I'm assuming it's 0.5"?
-   * Even if it's fully unconstrained, I need some granularity in inputs.
-   * - @to Tanner
+   * In 0.375" increments based on the hole patterns
    *
    * @param {Number} backrestHeight `Number` input width in inches
    * @param {backrestType} type value from backrestType enum
@@ -453,16 +457,14 @@ class InputParameters {
     if (type === backrestType.SHORT) {
       lowerBound = in2mm(8.5);
       upperBound = in2mm(11.5);
-      increment = in2mm(0.5);
     } else if (type === backrestType.MEDIUM) {
       lowerBound = in2mm(12);
       upperBound = in2mm(16.5);
-      increment = in2mm(0.5);
     } else if (type === backrestType.TALL) {
       lowerBound = in2mm(16);
       upperBound = in2mm(20.5);
-      increment = in2mm(0.5);
     }
+    increment = in2mm(0.375);
 
     if (sanitizedBackrestHeight < lowerBound) {
       sanitizedBackrestHeight = lowerBound;
@@ -522,19 +524,38 @@ class InputParameters {
   }
 
   /**
+   * Constrain `rearWheelCamber` to between 0° and 4° in 2° increments and convert to radians.
+   *
+   * @param {Number} rearWheelCamber `Number` camber in degrees.
+   * @returns {Number} `Number` sanitized camber in radians.
+   */
+  sanitizeRearWheelCamber(rearWheelCamber) {
+    let sanitizedRearWheelCamber = deg2rad(rearWheelCamber);
+    const lowerBound = deg2rad(0);
+    const upperBound = deg2rad(4);
+    const increment = deg2rad(2);
+
+    if (sanitizedRearWheelCamber < lowerBound) {
+      sanitizedRearWheelCamber = lowerBound;
+    } else if (sanitizedRearWheelCamber > upperBound) {
+      sanitizedRearWheelCamber = upperBound;
+    }
+
+    sanitizedRearWheelCamber = roundToIncrement(sanitizedRearWheelCamber, increment);
+
+    return sanitizedRearWheelCamber;
+  }
+
+  /**
    * Constrain `rearWheelSpacing` to between 0.5" and 1.75" in 0.25" increments and convert to milimeters.
    *
-   * @todo @question There is a compatibility matrix between wheel spacing and
-   * camber in the documentation. Which way should I create the dependency?
-   * Should the spacing constrain the camber or the other way around?
-   * (Initially implementing so the spacing constrains the camber.
-   * And having implemented it as such it seems obvious that I should have done it the other way.)
-   * - @to Tanner
+   * @todo Implement compatibility matrix.
    *
    * @param {Number} rearWheelSpacing `Number` wheel spacing in inches.
+   * @param {Number} rearWheelCamber `Number` sanitized camber in radians.
    * @returns {Number} `Number` constrained wheel spacing in milimeters.
    */
-  sanitizeRearWheelSpacing(rearWheelSpacing) {
+  sanitizeRearWheelSpacing(rearWheelSpacing, rearWheelCamber) {
     let sanitizedRearWheelSpacing = in2mm(rearWheelSpacing);
     const lowerBound = in2mm(0.5);
     const upperBound = in2mm(1.75);
@@ -552,33 +573,24 @@ class InputParameters {
   }
 
   /**
-   * Constrain `rearWheelCamber` to between 0° and 4° in 2° increments and convert to radians.
-   *
-   * @todo Implement compatibility matrix.
-   * @todo @question The documentation is ambiguous whether upper bound on rear wheel camber
-   * is 4° or 6°. Please confirm the correct value.
-   * (Initially implementing as 4°)
-   * - @to Tanner
-   *
-   * @param {Number} rearWheelCamber `Number` camber in degrees.
-   * @param {Number} rearWheelSpacing `Number` sanitized `rearWheelSpacing` in milimeters.
-   * @returns {Number} `Number` sanitized camber in radians.
+   * Rear wheel diameter is either 24", 25", or 26".
+   * @param {Number} rearWheelDiameter `Number` in inches.
    */
-  sanitizeRearWheelCamber(rearWheelCamber, rearWheelSpacing) {
-    let sanitizedRearWheelCamber = deg2rad(rearWheelCamber);
-    const lowerBound = deg2rad(0);
-    const upperBound = deg2rad(4);
-    const increment = deg2rad(2);
+  sanitizeRearWheelDiameter(rearWheelDiameter) {
+    let sanitizedRearWheelDiameter = in2mm(rearWheelDiameter);
+    const lowerBound = in2mm(24);
+    const upperBound = in2mm(25);
+    const increment = in2mm(1);
 
-    if (sanitizedRearWheelCamber < lowerBound) {
-      sanitizedRearWheelCamber = lowerBound;
-    } else if (sanitizedRearWheelCamber > upperBound) {
-      sanitizedRearWheelCamber = upperBound;
+    if (sanitizedRearWheelDiameter < lowerBound) {
+      sanitizedRearWheelDiameter = lowerBound;
+    } else if (sanitizedRearWheelDiameter > upperBound) {
+      sanitizedRearWheelDiameter = upperBound;
     }
 
-    sanitizedRearWheelCamber = roundToIncrement(sanitizedRearWheelCamber, increment);
+    sanitizedRearWheelDiameter = roundToIncrement(sanitizedRearWheelDiameter, increment);
 
-    return sanitizedRearWheelCamber;
+    return sanitizedRearWheelDiameter;
   }
 }
 

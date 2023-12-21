@@ -26,26 +26,37 @@ export const tubeType = {
 Object.freeze(tubeType);
 
 /**
+ * Lengths of camber rizer tube
+ * @readonly
+ * @enum {Number}
+ */
+export const camberRiserType = {
+  SHORT: in2mm(6.5),
+  LONG: in2mm(9.5),
+};
+Object.freeze(camberRiserType);
+
+/**
  * types of `ImperialInputOptions.seatType`.
  * @readonly
  * @enum {Boolean}
  */
 export const seatType = {
-  HARD: false,
-  SOFT: true,
+  HARD: 0,
+  SOFT: 1,
 };
 Object.freeze(seatType);
 
 /**
- * types of `ImperialInputOptions.camberRiserType`.
+ * types of `ImperialInputOptions.camberRiserClampType`.
  * @readonly
  * @enum {Boolean}
  */
-export const camberRiserType = {
-  NOGUARD: false,
-  GUARD: true,
+export const camberRiserClampType = {
+  NOGUARD: 0,
+  GUARD: 1,
 };
-Object.freeze(camberRiserType);
+Object.freeze(camberRiserClampType);
 
 /**
  * types of loadable asset types

@@ -1,10 +1,19 @@
 import("../typedef");
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { SSAOPass } from "three/addons/postprocessing/SSAOPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
+import Stats from "three/addons/libs/stats.module.js";
+
 import GarbageCollector from "./GarbageCollector";
 import AssetLibrary from "./AssetLibrary";
 import { config } from "../config";
 import { deg2rad } from "../util";
+import { tubeType } from "../enum";
 
 class SceneController {
   /**
@@ -13,7 +22,13 @@ class SceneController {
    * @param {HTMLElement} canvasContainer The DOM element that will receive the `canvas` for rendering.
    * @param {App} app Application infrastructure.
    */
-  constructor(canvasContainer, app) {
+  constructor(canvasContainer, app, globalGarbageCollector) {
+    /**
+     * DOM parent of the canvas
+     * @type {HTMLElement}
+     */
+    this.container = canvasContainer;
+
     /**
      * A library of preloaded and reusable assets
      * @type {AssetLibrary}
@@ -24,7 +39,7 @@ class SceneController {
      * Garbage collector for this `SceneController`s resources.
      * @type {GarbageCollector}
      */
-    this.garbageCollector = app.garbageCollector;
+    this.garbageCollector = globalGarbageCollector;
 
     /**
      * flag indicating that the scene is ready for rendering.
@@ -42,13 +57,14 @@ class SceneController {
      * @type {THREE.Scene}
      */
     this.scene = this.setupScene();
+    this.helperScene = this.setupScene();
 
     /**
      * hidden container for debug models
      * @type {THREE.Group}
      */
     this.debug = new THREE.Group();
-    this.scene.add(this.debug);
+    this.helperScene.add(this.debug);
     this.debug.visible = app.config.startWithHelpers;
 
     this.garbageCollector.addListener({
@@ -72,6 +88,33 @@ class SceneController {
      */
     this.controls = this.setupCameraControls();
 
+    /* setup postprocessing */
+    const [composer, renderPass, ssaoPass, helperPass, outputPass, fxaaPass] = this.setupComposer();
+    /**
+     *  @type {EffectComposer}
+     */
+    this.composer = composer;
+    /**
+     *  @type {RenderPass}
+     */
+    this.renderPass = renderPass;
+    /**
+     *  @type {RenderPass}
+     */
+    this.helperPass = helperPass;
+    /**
+     *  @type {SSAOPass}
+     */
+    this.ssaoPass = ssaoPass;
+    /**
+     *  @type {OutputPass}
+     */
+    this.outputPass = outputPass;
+    /**
+     *  @type {ShaderPass}
+     */
+    this.fxaaPass = fxaaPass;
+
     this.shadowHelper;
     this.lightHelper;
     /**
@@ -91,7 +134,10 @@ class SceneController {
 
     this.setupHDRIEnvironment();
 
-    this.addWorldPlane(app);
+    this.plane = this.addWorldPlane(app);
+
+    this.stats = new Stats();
+    document.body.appendChild(this.stats.dom);
 
     this.ready();
   }
@@ -102,9 +148,13 @@ class SceneController {
    * @returns {THREE.WebGLRenderer}
    */
   setupRenderer(canvasContainer) {
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+    });
+    renderer.autoClear = false;
     renderer.setPixelRatio(window.devicePixelRatio);
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(this.container.offsetWidth, this.container.offsetHeight);
     renderer.shadowMap.enabled = true;
     canvasContainer.replaceChildren(renderer.domElement);
     this.garbageCollector.rememberDisposable(renderer);
@@ -130,13 +180,13 @@ class SceneController {
     // const camera = new THREE.OrthographicCamera();
     const camera = new THREE.PerspectiveCamera(
       45,
-      window.innerWidth / window.innerHeight,
+      this.container.offsetWidth / this.container.offsetHeight,
       1,
       10000
     );
 
-    // camera.position.set(0, 0, 500);
     camera.position.set(config.cameraPosition.x, config.cameraPosition.y, config.cameraPosition.z);
+    camera.lookAt(new THREE.Vector3(0, -50, 254));
 
     return camera;
   }
@@ -147,18 +197,62 @@ class SceneController {
    */
   setupCameraControls() {
     const controls = new OrbitControls(this.camera, this.renderer.domElement);
+
     controls.minDistance = 50;
     controls.maxDistance = 3000;
-    controls.target = new THREE.Vector3(0, 0, 254);
+    controls.target = new THREE.Vector3(0, -50, 254);
     controls.update();
 
     this.garbageCollector.addListener({
       target: controls,
       event: "change",
-      listener: () => this.render(),
+      listener: () => {
+        if (this.plane) {
+          if (this.camera.position.y < this.plane.position.y && this.plane.visible) {
+            this.plane.visible = false;
+          } else if (this.camera.position.y > this.plane.position.y && !this.plane.visible) {
+            this.plane.visible = true;
+          }
+        }
+
+        this.stats.begin();
+        this.render();
+        this.stats.end();
+      },
     });
 
     return controls;
+  }
+
+  setupComposer() {
+    const width = this.container.offsetWidth * 2;
+    const height = this.container.offsetHeight * 2;
+
+    const composer = new EffectComposer(this.renderer);
+    composer.setSize(width, height);
+
+    const renderPass = new RenderPass(this.scene, this.camera);
+    composer.addPass(renderPass);
+
+    const helperPass = new RenderPass(this.helperScene, this.camera);
+    //composer.addPass(helperPass);
+
+    const ssaoPass = new SSAOPass(this.scene, this.camera, width, height);
+    ssaoPass.kernelRadius = 8;
+    ssaoPass.minDistance = 0.0001;
+    ssaoPass.maxDistance = 0.002;
+    composer.addPass(ssaoPass);
+
+    const outputPass = new OutputPass();
+    composer.addPass(outputPass);
+
+    const fxaaPass = new ShaderPass(FXAAShader);
+    const pixelRatio = this.renderer.getPixelRatio();
+    fxaaPass.material.uniforms["resolution"].value.x = 1 / (width * pixelRatio);
+    fxaaPass.material.uniforms["resolution"].value.y = 1 / (height * pixelRatio);
+    composer.addPass(fxaaPass);
+
+    return [composer, renderPass, ssaoPass, helperPass, outputPass, fxaaPass];
   }
 
   /**
@@ -170,15 +264,16 @@ class SceneController {
     // lights.push(new THREE.AmbientLight(0xffffff, 0.4));
 
     const dirLight = new THREE.DirectionalLight(0xffffff, 5);
-    dirLight.position.set(1000, 700, 1000);
+    // dirLight.position.set(1000, 700, 1000);
+    dirLight.position.set(0, 1000, 100);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 4096;
     dirLight.shadow.mapSize.height = 4096;
-    dirLight.shadow.camera.far = 5000;
-    dirLight.shadow.camera.top = 1024;
-    dirLight.shadow.camera.right = 1024;
-    dirLight.shadow.camera.bottom = -1024;
-    dirLight.shadow.camera.left = -1024;
+    dirLight.shadow.camera.far = 2000;
+    dirLight.shadow.camera.top = 300;
+    dirLight.shadow.camera.right = 400;
+    dirLight.shadow.camera.bottom = -850;
+    dirLight.shadow.camera.left = -400;
 
     lights.push(dirLight);
 
@@ -202,12 +297,12 @@ class SceneController {
    * @async
    */
   async setupHDRIEnvironment() {
-    let HDRItexture = this.assetLibrary.getHDRI("environment");
+    let HDRItexture = this.assetLibrary.getHDRI("environment2");
     let pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     let envMap = pmremGenerator.fromEquirectangular(HDRItexture).texture;
 
-    this.scene.background = new THREE.Color(0x336699);
-    //this.scene.background = envMap;
+    // this.scene.background = new THREE.Color(0xcccccc);
+    // this.scene.background = envMap;
     this.scene.environment = envMap;
   }
 
@@ -220,33 +315,53 @@ class SceneController {
       target: window,
       event: "resize",
       listener: () => {
-        this.renderer.setSize(window.innerWidth, window.innerHeight);
-        this.camera.aspect = window.innerWidth / window.innerHeight;
+        const width = this.container.offsetWidth;
+        const height = this.container.offsetHeight;
+
+        this.renderer.setSize(width, height);
+        this.composer.setSize(width, height);
+        const pixelRatio = this.renderer.getPixelRatio();
+        this.fxaaPass.material.uniforms["resolution"].value.x = 1 / (width * pixelRatio);
+        this.fxaaPass.material.uniforms["resolution"].value.y = 1 / (height * pixelRatio);
+        this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
+        this.stats.begin();
         this.render();
+        this.stats.end();
       },
     });
 
     this.isReady = true;
+    this.stats.begin();
     this.render();
+    this.stats.end();
     // this.animate();
   }
 
   addWorldPlane(app) {
     // ground plane
     const geometry = new THREE.CircleGeometry(5000, 120);
+    /*
     const material = new THREE.MeshPhysicalMaterial({
-      color: 0x336699,
+      color: 0x666666,
       side: 1,
       metalness: 0,
       roughness: 0.9,
     });
+    */
+    const material = new THREE.ShadowMaterial({
+      side: 1,
+      opacity: 0.2,
+    });
+
     const plane = new THREE.Mesh(geometry, material);
     plane.rotateX(deg2rad(90));
     plane.rotateZ(deg2rad(45));
     plane.receiveShadow = true;
-    plane.position.set(0, -app.parameters.rearSeatHeight, 0);
+    plane.position.set(0, -(app.parameters.rearSeatHeight - tubeType.THICK / 2), 0);
+
     this.add(plane);
+    return plane;
   }
 
   /**
@@ -255,7 +370,11 @@ class SceneController {
   render() {
     // Only render if ready.
     if (this.isReady) {
-      this.renderer.render(this.scene, this.camera);
+      // this.renderer.clear();
+      // this.renderer.render(this.scene, this.camera);
+      this.composer.render();
+      this.renderer.clearDepth();
+      this.renderer.render(this.helperScene, this.camera);
     }
   }
 
