@@ -16,7 +16,7 @@ class SeatPlate extends Plate {
    * @param {*} app
    */
   constructor(frameNodes, seatAngle, app) {
-    super(app);
+    super("seat_plate", app);
     this.cornerRadius = in2mm(0.5);
     this.thickenss = 4;
 

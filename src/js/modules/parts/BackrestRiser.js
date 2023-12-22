@@ -9,7 +9,7 @@ import BackrestClamp from "../decorations/BackrestClamp.js";
 
 class BackrestRiser extends Tube {
   constructor(app, seatAngle) {
-    super(app, tubeType.MEDIUM);
+    super("backrest_riser", app, tubeType.MEDIUM);
     const localPinOrigin = pinOrigin.clone().applyAxisAngle(xAxis(-1), seatAngle);
     const pinOffset = new THREE.Vector3(0, in2mm(0.42), 0);
     const pinPosition = pinOrigin.clone().add(pinOffset).applyAxisAngle(xAxis(-1), seatAngle);
@@ -36,24 +36,24 @@ class BackrestRiser extends Tube {
         .add(pinPosition)
         .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2))
         .add(localPinOrigin.clone().negate())
-        .applyAxisAngle(xAxis(), Math.PI / 2 - app.parameters.backrestAngle)
+        // .applyAxisAngle(xAxis(), Math.PI / 2 - app.parameters.backrestAngle)
         .add(localPinOrigin),
       yAxis(2)
         .applyAxisAngle(xAxis(-1), seatAngle)
         .add(pinPosition)
         .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2))
         .add(localPinOrigin.clone().negate())
-        .applyAxisAngle(xAxis(), Math.PI / 2 - app.parameters.backrestAngle)
+        // .applyAxisAngle(xAxis(), Math.PI / 2 - app.parameters.backrestAngle)
         .add(localPinOrigin)
     );
 
     this.extend("crossbar", upperBound * 0.25);
 
     this.crossBarNode = this.getNode();
-    this.crossBarAngle = seatAngle + app.parameters.backrestAngle;
+    this.crossBarAngle = seatAngle + Math.PI / 2; // + app.parameters.backrestAngle;
 
     this.extend("clamp", upperBound * 0.5);
-    this.attach(new BackrestClamp(app, this.getNode()));
+    this.attach(new BackrestClamp(app, this.getNode(), seatAngle));
     this.extend("end", upperBound * 0.25);
 
     this.attach(new Endcap(app, this.getNode(), this.tubeRadius));

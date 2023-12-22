@@ -14,7 +14,7 @@ class HingeBar extends Tube {
    * @param {Number} seatAngle
    */
   constructor(app, seatAngle) {
-    super(app, tubeType.BAR);
+    super("hinge_bar", app, tubeType.BAR);
 
     this.tubeMaterial = app.assetLibrary.getMaterial("bolts");
 
@@ -32,7 +32,7 @@ class HingeBar extends Tube {
     const splineOrigin = barPosition
       .add(localOrigin)
       .add(localPinOrigin.clone().negate())
-      .applyAxisAngle(xAxis(), deg2rad(90) - app.parameters.backrestAngle)
+      // .applyAxisAngle(xAxis(), deg2rad(90) - app.parameters.backrestAngle)
       .add(localPinOrigin);
 
     this.setOrigin(splineOrigin, splineOrigin.clone().add(xAxis(-1)));

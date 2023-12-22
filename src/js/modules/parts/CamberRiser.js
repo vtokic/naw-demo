@@ -18,7 +18,7 @@ class CamberRiser extends Tube {
    * @param {Number} seatAngle
    */
   constructor(app, seatAngle) {
-    super(app, tubeType.MEDIUM);
+    super("camber_riser", app, tubeType.MEDIUM);
 
     const rizerExcentricity = -in2mm(0.25);
 

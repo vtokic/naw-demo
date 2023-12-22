@@ -5,11 +5,14 @@ class Decoration {
   /**
    * @todo collect garbage
    * @todo document the `Decoration` class
+   * @param {String} name label used to identify this object in the scene
    * @param {App} app Application infrastructure.
    */
   constructor(name, app) {
+    this.name = name;
     this.gltf = app.assetLibrary.getGLTF(name);
     this.model = new THREE.Group();
+    this.model.name = name;
   }
 
   useGeometry(material) {

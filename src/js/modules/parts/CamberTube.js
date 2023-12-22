@@ -14,7 +14,7 @@ class CamberTube extends Tube {
    * @param {Number} seatAngle
    */
   constructor(app, seatAngle) {
-    super(app);
+    super("camber_tube", app);
 
     this.tubeMaterial = app.assetLibrary.getMaterial("steel");
 

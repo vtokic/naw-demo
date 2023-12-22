@@ -11,13 +11,30 @@
     <title>Paradox Wheelchair Configurator</title>
   </head>
   <body>
+    <div class="marker_container group_marker_container">
+      <div id="camera_debug"></div>
+      <span id="backrest_marker" class="marker badge rounded-pill text-bg-light position-absolute">
+        Backrest <img src="icons/marker_arrow.svg" />
+      </span>
+      <span id="frame_marker" class="marker badge rounded-pill text-bg-light position-absolute">
+        Frame <img src="icons/marker_arrow.svg" />
+      </span>
+      <span id="seat_marker" class="marker badge rounded-pill text-bg-light position-absolute">
+        Seat <img src="icons/marker_arrow.svg" />
+      </span>
+      <span id="wheels_marker" class="marker badge rounded-pill text-bg-light position-absolute">
+        Wheels <img src="icons/marker_arrow.svg" />
+      </span>
+      <span id="footrest_marker" class="marker badge rounded-pill text-bg-light position-absolute">
+        Footrest <img src="icons/marker_arrow.svg" />
+      </span>
+    </div>
     <div
       id="screen"
       class="fixed-top fixed-bottom"
       style="background-color: #cccccc; width: 75vw"
     ></div>
     <div
-      id="screen"
       class="fixed-top fixed-bottom p-2 pb-5"
       style="background-color: #cccccc; width: 25vw; right: 0; left: auto; padding-bottom: 100px"
     >
@@ -337,6 +354,7 @@
     <div class="fixed-bottom p-1">
       <button id="toggleModel" class="btn btn-sm btn-dark float-start m-1">Toggle Model</button>
       <button id="toggleDebug" class="btn btn-sm btn-dark float-start m-1">Toggle Helpers</button>
+      <button id="resetCamera" class="btn btn-sm btn-dark float-start m-1">Reset Camera</button>
       <!-- button id="destroy" class="btn btn-sm btn-dark float-start m-1">Destroy</button>
       <button id="create" class="btn btn-sm btn-dark float-start m-1">Create</button -->
       <button id="capture" class="btn btn-sm btn-dark float-end m-1">Save Image</button>

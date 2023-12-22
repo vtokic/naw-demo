@@ -9,9 +9,11 @@ class Plate {
    * Abstract Object for generating a plate outline spline and the extruded plate from it.
    * Adapted from the `Tube` class
    *
+   * @param {String} name label used to identify this object in the scene
    * @param {App} app Application infrastructure.
    */
-  constructor(app) {
+  constructor(name, app) {
+    this.name = name;
     this.app = app;
     /**
      * A library of preloaded and reusable assets
@@ -270,6 +272,7 @@ class Plate {
    */
   generate() {
     const group = new THREE.Group();
+    group.name = this.name;
 
     // generate the tube mesh
     const shape = this.createShape();

@@ -16,7 +16,7 @@ class BackrestSling extends Tube {
    * @param {SplineNode} slingNode
    */
   constructor(app, crossBarAngle, slingNode) {
-    super(app, tubeType.MEDIUM);
+    super("backrest_sling", app, tubeType.MEDIUM);
 
     this.crossBarAngle = crossBarAngle;
     this.slingNode = slingNode;

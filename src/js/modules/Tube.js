@@ -9,10 +9,12 @@ class Tube {
   /**
    * Abstract Object for generating a tube spline and the resulting tube model.
    *
+   * @param {String} name label used to identify this object in the scene
    * @param {App} app Application infrastructure.
    * @param {Number} tubeDiameter `Number` diameter of the genrated tube in milimeters (defaults to in2mm(1.25)).
    */
-  constructor(app, tubeDiameter = in2mm(1.25)) {
+  constructor(name, app, tubeDiameter = in2mm(1.25)) {
+    this.name = name;
     this.app = app;
     /**
      * A library of preloaded and reusable assets
@@ -293,6 +295,7 @@ class Tube {
    */
   generate() {
     const group = new THREE.Group();
+    group.name = this.name;
 
     // generate the tube mesh
     const curve = this.createCurve();

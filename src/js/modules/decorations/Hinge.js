@@ -35,10 +35,10 @@ class Hinge extends Decoration {
         object3D.material = app.assetLibrary.getMaterial("plate");
       } else if (object3D.name && object3D.name === "post") {
         object3D.material = app.assetLibrary.getMaterial("steel");
-        object3D.rotateX(-1 * app.parameters.backrestAngle + deg2rad(90));
+        // object3D.rotateX(-1 * app.parameters.backrestAngle + deg2rad(90));
       } else if (object3D.name && object3D.name === "pin") {
         object3D.material = app.assetLibrary.getMaterial("bolts");
-        object3D.rotateX(-1 * app.parameters.backrestAngle + deg2rad(90));
+        // object3D.rotateX(-1 * app.parameters.backrestAngle + deg2rad(90));
       }
     });
 

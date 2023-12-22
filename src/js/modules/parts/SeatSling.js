@@ -15,7 +15,7 @@ class SeatSling extends Tube {
    * @param {SplineNode} slingNode
    */
   constructor(app, seatAngle, slingNode) {
-    super(app, tubeType.MEDIUM);
+    super("seat_sling", app, tubeType.MEDIUM);
 
     this.seatAngle = seatAngle;
     this.slingNode = slingNode;

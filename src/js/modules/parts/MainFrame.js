@@ -23,7 +23,7 @@ class MainFrame extends Tube {
    * @param {App} app Application infrastructure.
    */
   constructor(app) {
-    super(app);
+    super("main_frame", app);
 
     // 'MainFrameExtension' decorator length (mm)
     const extensionLength = 242.7;

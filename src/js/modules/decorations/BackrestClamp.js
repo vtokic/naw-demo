@@ -8,7 +8,7 @@ class BackrestClamp extends Decoration {
    * @param {App} app Application infrastructure.
    * @param {SplineNode} node node at which the caster will be attached.
    */
-  constructor(app, node) {
+  constructor(app, node, seatAngle) {
     super("backrest_clamp", app);
 
     this.useModel();
@@ -31,7 +31,8 @@ class BackrestClamp extends Decoration {
     });
 
     this.attachAt(node.knot);
-    this.lookAt(node.getLookAt());
+    this.model.rotateY(Math.PI);
+    this.model.rotateX(-Math.PI / 2 + seatAngle);
   }
 }
 export default BackrestClamp;

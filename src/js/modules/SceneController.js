@@ -13,9 +13,9 @@ import GarbageCollector from "./GarbageCollector";
 import AssetLibrary from "./AssetLibrary";
 import { config } from "../config";
 import { deg2rad } from "../util";
-import { tubeType } from "../enum";
+import { inputGroup, tubeType } from "../enum";
 
-class SceneController {
+class SceneController extends EventTarget {
   /**
    * Sets up and manages 3D environment
    *
@@ -23,6 +23,7 @@ class SceneController {
    * @param {App} app Application infrastructure.
    */
   constructor(canvasContainer, app, globalGarbageCollector) {
+    super();
     /**
      * DOM parent of the canvas
      * @type {HTMLElement}
@@ -132,11 +133,19 @@ class SceneController {
      */
     this.animationFrame;
 
+    this.willRender = false;
+
     this.setupHDRIEnvironment();
 
     this.plane = this.addWorldPlane(app);
 
     this.stats = new Stats();
+    this.stats.dom.style.width = "80px";
+    this.stats.dom.style.maxWidth = "80px";
+    this.stats.dom.style.position = "fixed";
+    this.stats.dom.style.left = "auto";
+    this.stats.dom.style.right = "25vw";
+    this.stats.dom.style.top = "8px";
     document.body.appendChild(this.stats.dom);
 
     this.ready();
@@ -185,8 +194,14 @@ class SceneController {
       10000
     );
 
-    camera.position.set(config.cameraPosition.x, config.cameraPosition.y, config.cameraPosition.z);
-    camera.lookAt(new THREE.Vector3(0, -50, 254));
+    const [posX, posY, posZ] = [
+      config.cameraPositions[inputGroup.ALL].camera.x,
+      config.cameraPositions[inputGroup.ALL].camera.y,
+      config.cameraPositions[inputGroup.ALL].camera.z,
+    ];
+
+    camera.position.set(posX, posY, posZ);
+    camera.lookAt(config.cameraPositions[inputGroup.ALL].target);
 
     return camera;
   }
@@ -200,8 +215,32 @@ class SceneController {
 
     controls.minDistance = 50;
     controls.maxDistance = 3000;
-    controls.target = new THREE.Vector3(0, -50, 254);
+    controls.target = config.cameraPositions[inputGroup.ALL].target;
     controls.update();
+
+    /**
+     * Fired when the camera moves.
+     *
+     * @event SceneController#move
+     * @type {CustomEvent}
+     */
+    const move = new CustomEvent("move", {
+      detail: {},
+    });
+
+    requestAnimationFrame(() => {
+      this.dispatchEvent(move);
+      document.getElementById("camera_debug").innerHTML = `
+        camera position:
+        ${this.camera.position.x.toFixed(0)}, 
+        ${this.camera.position.y.toFixed(0)}, 
+        ${this.camera.position.z.toFixed(0)}<br />
+        looking at:
+        ${this.controls.target.x.toFixed(0)}, 
+        ${this.controls.target.y.toFixed(0)}, 
+        ${this.controls.target.z.toFixed(0)}
+        `;
+    });
 
     this.garbageCollector.addListener({
       target: controls,
@@ -215,9 +254,25 @@ class SceneController {
           }
         }
 
-        this.stats.begin();
-        this.render();
-        this.stats.end();
+        document.getElementById("camera_debug").innerHTML = `
+        camera position:
+        ${this.camera.position.x.toFixed(0)}, 
+        ${this.camera.position.y.toFixed(0)}, 
+        ${this.camera.position.z.toFixed(0)}<br />
+        looking at:
+        ${this.controls.target.x.toFixed(0)}, 
+        ${this.controls.target.y.toFixed(0)}, 
+        ${this.controls.target.z.toFixed(0)}
+        `;
+
+        if (!this.willRender) {
+          this.willRender = true;
+          requestAnimationFrame(() => {
+            this.willRender = false;
+            this.render();
+            this.dispatchEvent(move);
+          });
+        }
       },
     });
 
@@ -370,11 +425,13 @@ class SceneController {
   render() {
     // Only render if ready.
     if (this.isReady) {
+      this.stats.begin();
       // this.renderer.clear();
       // this.renderer.render(this.scene, this.camera);
       this.composer.render();
       this.renderer.clearDepth();
       this.renderer.render(this.helperScene, this.camera);
+      this.stats.end();
     }
   }
 

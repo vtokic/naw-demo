@@ -1,5 +1,6 @@
 import("./typedef.js");
-import { backrestType, assetType, seatType, camberRiserClampType } from "./enum.js";
+import * as THREE from "three";
+import { backrestType, assetType, seatType, camberRiserClampType, inputGroup } from "./enum.js";
 
 export const config = {
   debug: true,
@@ -7,16 +8,6 @@ export const config = {
   splineNodeHelpers: true,
   splineHelper: true,
   loudAsserts: false,
-  cameraPosition: {
-    x: -1200,
-    y: 600,
-    z: 1200,
-    /*
-    x: 1000,
-    y: 600,
-    z: -1000,
-    */
-  },
   /**
    * settings for the initial build
    * @type {ImperialInputOptions}
@@ -42,6 +33,32 @@ export const config = {
     rearWheelSpacing: 0.5,
     rearWheelCamber: 4,
     rearWheelDiameter: 24,
+  },
+  cameraPositions: {
+    [inputGroup.ALL]: {
+      camera: new THREE.Vector3(-1400, 700, 1400),
+      target: new THREE.Vector3(0, -50, 254),
+    },
+    [inputGroup.SEAT]: {
+      camera: new THREE.Vector3(5, 1250, 900),
+      target: new THREE.Vector3(10, 30, 230),
+    },
+    [inputGroup.FRAME]: {
+      camera: new THREE.Vector3(-1390, -20, 260),
+      target: new THREE.Vector3(-250, -70, 250),
+    },
+    [inputGroup.BACKREST]: {
+      camera: new THREE.Vector3(-500, 510, 570),
+      target: new THREE.Vector3(70, 210, -100),
+    },
+    [inputGroup.FOOTREST]: {
+      camera: new THREE.Vector3(-960, -110, 1010),
+      target: new THREE.Vector3(260, -140, 320),
+    },
+    [inputGroup.WHEELS]: {
+      camera: new THREE.Vector3(-1120, 10, 250),
+      target: new THREE.Vector3(230, -170, -60),
+    },
   },
   /**
    * Assets that need to be loaded before setting up the scene
@@ -152,19 +169,7 @@ export const config = {
     },
     {
       name: "surface_imperfections_normals",
-      url: "textures/surface_imperfections_normals.png",
-      type: assetType.TEXTURE,
-      options: {},
-    },
-    {
-      name: "surf_imp_R",
-      url: "textures/surf_imp_02.jpg",
-      type: assetType.TEXTURE,
-      options: {},
-    },
-    {
-      name: "surf_imp_N",
-      url: "textures/surf_imp_02.png",
+      url: "textures/surface_imperfections_normals.jpg",
       type: assetType.TEXTURE,
       options: {},
     },

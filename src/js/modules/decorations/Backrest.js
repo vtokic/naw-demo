@@ -27,6 +27,8 @@ class Backrest extends Decoration {
         object3D.material = app.assetLibrary.getMaterial("plastic");
       } else if (object3D.name && object3D.name === "lining") {
         object3D.material = app.assetLibrary.getMaterial("silicone");
+      } else if (object3D.name && object3D.name === "pillow") {
+        object3D.material = app.assetLibrary.getMaterial("silicone");
       }
     });
 

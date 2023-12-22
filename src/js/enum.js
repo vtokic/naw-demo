@@ -70,3 +70,18 @@ export const assetType = {
   MATERIAL: 3,
 };
 Object.freeze(assetType);
+
+/**
+ * input groups for camera and highlight control
+ * @readonly
+ * @enum {Number}
+ */
+export const inputGroup = {
+  ALL: 0,
+  SEAT: 1,
+  FRAME: 2,
+  BACKREST: 3,
+  FOOTREST: 4,
+  WHEELS: 5,
+};
+Object.freeze(inputGroup);
