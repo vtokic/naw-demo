@@ -112,9 +112,9 @@ class FootrestFrame extends Tube {
     this.arc("arc in", this.softAngle, xAxis(-1));
 
     // midpoint
-    const midpoint = this.getNode().knot.clone();
-    midpoint.x = 0;
-    this.attach(new Footrest(app, midpoint));
+    this.midpoint = this.getNode().knot.clone();
+    this.midpoint.x = 0;
+    this.attach(new Footrest(app, this.midpoint));
 
     this.extend("bar", this.getNode().knot.x * 2);
     this.arc(

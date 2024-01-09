@@ -1,0 +1,315 @@
+import("../typedef.js");
+
+import { config } from "../config";
+import { inputGroup, tubeType } from "../enum.js";
+
+class Input {
+  /**
+   *
+   * @param {*} parameter
+   * @param {*} propName
+   * @param {*} app
+   * @param {*} garbageCollectorAll
+   */
+  constructor(parameter, propName, app, garbageCollectorAll) {
+    this.garbageCollectorAll = garbageCollectorAll;
+    this.parameter = parameter;
+    this.name = parameter.name || propName;
+    this.app = app;
+    this.inputContainer;
+    this.target;
+
+    this.render();
+    this.bind();
+  }
+
+  /**
+   *
+   */
+  render() {
+    this.inputContainer = document.querySelector(`[data-cfg-input="${this.name}"]`);
+    if (this.inputContainer) {
+      if (this.parameter.inputType === "range") {
+        this.inputContainer.innerHTML = `
+          <label for="${this.name}" class="form-label">
+            ${this.parameter.label ? this.parameter.label : this.name}
+          </label>
+          <input
+            data-bind="configurator"
+            type="range"
+            class="form-range"
+            id="${this.name}"
+            name="${this.name}"
+            min="${this.parameter.min}"
+            max="${this.parameter.max}"
+            step="${this.parameter.step}"
+            value="${this.parameter.imperial}"
+          />
+          <div class="datalist"></div>
+          <div class="value-output" data-cfg-value-output="${this.name}"></div>
+        `;
+      }
+    }
+  }
+
+  /**
+   * bind input that has id same as this.name
+   */
+  bind() {
+    this.target = document.getElementById(this.name);
+    if (this.target) {
+      if (this.parameter.bind) {
+        this.parameter.bind(this);
+      }
+
+      const currentValueOutput = document.querySelector(`[data-cfg-value-output="${this.name}"]`);
+
+      if (currentValueOutput) {
+        if (this.parameter.valueMap) {
+          currentValueOutput.innerHTML = this.parameter.valueMap(+this.parameter);
+        } else {
+          currentValueOutput.innerHTML = +this.parameter.imperial + this.parameter.unit;
+        }
+      }
+
+      if (this.target.getAttribute("type") === "range") {
+        // add range ticks
+        this.target.value = +this.parameter.imperial;
+        this.rangeTicks(this.target);
+      }
+
+      this.garbageCollectorAll.addListener({
+        target: this.target,
+        event: "change",
+        listener: (e) => {
+          this.changeListener(e);
+        },
+      });
+
+      this.garbageCollectorAll.addListener({
+        target: this.target,
+        event: "input",
+        listener: (e) => {
+          this.inputListener(e);
+        },
+      });
+
+      this.garbageCollectorAll.addListener({
+        target: this.target,
+        event: "focus",
+        listener: (e) => {
+          this.focusListener(e);
+        },
+      });
+
+      this.garbageCollectorAll.addListener({
+        target: this.target,
+        event: "blur",
+        listener: (e) => {
+          this.blurListener(e);
+        },
+      });
+
+      this.garbageCollectorAll.addListener({
+        target: this.inputContainer,
+        event: "mouseenter",
+        listener: (e) => {
+          this.overListener(e);
+        },
+      });
+
+      this.garbageCollectorAll.addListener({
+        target: this.inputContainer,
+        event: "mouseleave",
+        listener: (e) => {
+          this.outListener(e);
+        },
+      });
+    }
+  }
+
+  /**
+   *
+   * @param {*} value
+   */
+  set(value) {
+    const target = document.getElementById(this.name);
+    target.value = value;
+    this.rangeTicks(target);
+
+    const currentValueOutput = document.querySelector(`[data-cfg-value-output="${this.name}"]`);
+    if (currentValueOutput) {
+      if (this.parameter.valueMap) {
+        currentValueOutput.innerHTML = this.parameter.valueMap(+this.parameter);
+      } else {
+        currentValueOutput.innerHTML = +this.parameter.imperial + this.parameter.unit;
+      }
+    }
+  }
+
+  /**
+   *
+   * @param {*} target
+   */
+  rangeTicks(target) {
+    const parent = target.parentElement;
+
+    if (this.parameter.max) {
+      target.setAttribute("max", this.parameter.max);
+    }
+    if (this.parameter.min) {
+      target.setAttribute("min", this.parameter.min);
+    }
+    if (this.parameter.step) {
+      target.setAttribute("step", this.parameter.step);
+    }
+
+    const datalist = parent.querySelector(".datalist");
+
+    if (datalist) {
+      datalist.innerHTML = "";
+      if (this.parameter.labels) {
+        let i = 0;
+        for (let v = this.parameter.min; v <= this.parameter.max; v += this.parameter.step) {
+          const label = this.parameter.labels[i];
+          const option = document.createElement("div");
+          option.classList.add("option");
+          if (!this.parameter.test(v)) {
+            option.classList.add("unavailable");
+          }
+          option.innerHTML = label;
+          datalist.appendChild(option);
+          i++;
+        }
+      }
+    }
+  }
+
+  /**
+   * happens while editing the input
+   *
+   * @param {*} e
+   */
+  inputListener(e) {
+    const currentValueOutput = document.querySelector(`[data-cfg-value-output="${e.target.id}"]`);
+    if (currentValueOutput) {
+      if (this.parameter.valueMap) {
+        currentValueOutput.innerHTML = this.parameter.valueMap(e.target.value);
+      } else {
+        currentValueOutput.innerHTML = e.target.value + this.parameter.unit;
+      }
+    }
+
+    if (typeof this.app.inputHelpers[e.target.id] !== "undefined") {
+      this.app.inputHelpers[e.target.id].show().focus().set(e.target.value);
+      this.app.stage.render();
+    }
+  }
+
+  /**
+   *  happens when input is complete
+   *
+   * @param {*} e
+   */
+  changeListener(e) {
+    this.app.garbageCollector.dispose();
+
+    if (typeof this.app.parameters[e.target.id].imperial !== "undefined") {
+      this.app.parameters[e.target.id].imperial = +e.target.value;
+    } else {
+      const input = this.app.parameters.getImperial();
+      input[e.target.id] = +e.target.value;
+      this.app.parameters.applyImperial(input);
+    }
+
+    // const currentValueOutput = document.querySelector(`[for="${e.target.id}"] > .current-value`);
+    const currentValueOutput = document.querySelector(`[data-cfg-value-output="${e.target.id}"]`);
+    if (currentValueOutput) {
+      if (this.parameter.valueMap) {
+        currentValueOutput.innerHTML = this.parameter.valueMap(e.target.value);
+      } else {
+        currentValueOutput.innerHTML = e.target.value + this.parameter.unit;
+      }
+    }
+    this.app.stage.plane.position.set(
+      0,
+      -(this.app.parameters.rearSeatHeight - tubeType.THICK / 2),
+      0
+    );
+    this.app.build();
+  }
+
+  /**
+   *  happens when input is focused
+   *
+   * @param {*} e
+   */
+  focusListener(e) {
+    if (typeof this.app.inputHelpers[e.target.id] !== "undefined") {
+      this.focus = true;
+      this.app.focus = this;
+      if (config.cameraPositions[inputGroup[e.target.id]]) {
+        this.app.controls.tempFocus(inputGroup[e.target.id]);
+      }
+      this.app.inputHelpers[e.target.id].show();
+      this.app.stage.render();
+    }
+  }
+
+  /**
+   *  happens when input loses focus
+   *
+   * @param {*} e
+   */
+  blurListener(e) {
+    if (typeof this.app.inputHelpers[e.target.id] !== "undefined") {
+      this.focus = false;
+      this.app.focus = undefined;
+      if (config.cameraPositions[inputGroup[e.target.id]]) {
+        this.app.controls.restoreFocus();
+      }
+      this.app.inputHelpers[e.target.id].hide();
+      this.app.stage.render();
+    }
+  }
+
+  /**
+   *  happens when input parent is hovered over
+   *
+   * @param {*} e
+   */
+  overListener(e) {
+    //e.target.style.backgroundColor = "#ccffcc";
+    const targetInput = e.target.querySelector("input");
+    if (!this.focus) {
+      if (targetInput && typeof this.app.inputHelpers[targetInput.id] !== "undefined") {
+        if (config.cameraPositions[inputGroup[targetInput.id]]) {
+          this.app.controls.tempFocus(inputGroup[targetInput.id]);
+        }
+        this.app.inputHelpers[targetInput.id].show();
+        this.app.stage.render();
+      }
+    }
+  }
+
+  /**
+   *  happens when input parent loses hover state
+   *
+   * @param {*} e
+   */
+  outListener(e) {
+    //e.target.style.backgroundColor = "";
+    const targetInput = e.target.querySelector("input");
+    if (!this.focus) {
+      if (targetInput && typeof this.app.inputHelpers[targetInput.id] !== "undefined") {
+        if (config.cameraPositions[inputGroup[targetInput.id]]) {
+          this.app.controls.restoreFocus();
+        }
+        this.app.inputHelpers[targetInput.id].hide();
+        this.app.stage.render();
+      }
+    }
+  }
+}
+
+export default Input;

@@ -19,11 +19,11 @@ class CamberTube extends Tube {
     this.tubeMaterial = app.assetLibrary.getMaterial("steel");
 
     let camberOffset;
-    if (app.parameters.rearWheelCamber === 0) {
+    if (+app.parameters.rearWheelCamber === 0) {
       camberOffset = 5;
-    } else if (app.parameters.rearWheelCamber === deg2rad(2)) {
+    } else if (+app.parameters.rearWheelCamber === deg2rad(2)) {
       camberOffset = 12;
-    } else if (app.parameters.rearWheelCamber === deg2rad(4)) {
+    } else if (+app.parameters.rearWheelCamber === deg2rad(4)) {
       camberOffset = 12;
     }
 

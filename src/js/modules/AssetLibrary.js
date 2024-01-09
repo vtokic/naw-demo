@@ -96,7 +96,6 @@ class AssetLibrary extends EventTarget {
     const ready = new Event("ready");
 
     this.addEventListener("assetLoaded", (e) => {
-      // console.log("loaded", e.detail.name, e.detail.remaining);
       if (this.remaining == 0) {
         this.dispatchEvent(ready);
       }
@@ -339,9 +338,9 @@ class AssetLibrary extends EventTarget {
     surfaceImperfectionsNormals.repeat.set(10, 10);
 
     const tubeMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x99a4a6,
+      // color: 0x99a4a6,
       // color: 0x111618,
-      // color: 0x440611,
+      color: 0x440611,
       // color: 0x114499,
       side: 0,
       metalness: 0.85,
@@ -367,7 +366,8 @@ class AssetLibrary extends EventTarget {
     this.storeMaterial("sanded", sandedSteel);
 
     const steelMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x99a4a6,
+      // color: 0x99a4a6,
+      color: 0x111111,
       side: 0,
       metalness: 0.85,
       roughness: 0.4,
@@ -380,16 +380,19 @@ class AssetLibrary extends EventTarget {
 
     const blackMetalMaterial = new THREE.MeshPhysicalMaterial({
       color: 0x111111,
+      // color: 0x997000,
       side: 0,
       metalness: 1,
-      roughness: 0.2,
+      // roughness: 0.2,
+      roughness: 0,
     });
     blackMetalMaterial.envMapIntensity = 1;
     blackMetalMaterial.needsUpdate = true;
     this.storeMaterial("blackmetal", blackMetalMaterial);
 
     const plateMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x817c72,
+      // color: 0x817c72,
+      color: 0x111111,
       side: 0,
       metalness: 0.6,
       roughness: 1,
@@ -440,11 +443,13 @@ class AssetLibrary extends EventTarget {
     this.storeMaterial("splineLine", splineLineMaterial);
 
     const splineNodeMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x111111,
+      color: 0x333333,
       side: 0,
       metalness: 0.85 / 2,
       roughnessMap: surfaceImperfectionsRoughness,
       depthTest: false,
+      transparent: true,
+      opacity: 0.5,
     });
     splineNodeMaterial.envMapIntensity = 1;
     splineNodeMaterial.needsUpdate = true;
@@ -463,6 +468,12 @@ class AssetLibrary extends EventTarget {
       color: 0xbbbbbb,
     });
     this.storeMaterial("silouette", silouetteMaterial);
+
+    const inputMaterial = new THREE.MeshBasicMaterial({
+      color: 0x0d6efd,
+      side: 2,
+    });
+    this.storeMaterial("input", inputMaterial);
   }
 }
 

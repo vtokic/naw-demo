@@ -14,7 +14,7 @@ class Tube {
    * @param {Number} tubeDiameter `Number` diameter of the genrated tube in milimeters (defaults to in2mm(1.25)).
    */
   constructor(name, app, tubeDiameter = in2mm(1.25)) {
-    this.name = name;
+    this.name = "tube_" + name;
     this.app = app;
     /**
      * A library of preloaded and reusable assets

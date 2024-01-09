@@ -16,15 +16,15 @@ class BackrestRiser extends Tube {
 
     let lowerBound, upperBound, increment;
     // heights
-    if (app.parameters.backrestType === backrestType.SHORT) {
+    if (+app.parameters.backrestType === backrestType.SHORT) {
       lowerBound = in2mm(8.5);
       upperBound = in2mm(11.5);
       increment = in2mm(0.5);
-    } else if (app.parameters.backrestType === backrestType.MEDIUM) {
+    } else if (+app.parameters.backrestType === backrestType.MEDIUM) {
       lowerBound = in2mm(12);
       upperBound = in2mm(16.5);
       increment = in2mm(0.5);
-    } else if (app.parameters.backrestType === backrestType.TALL) {
+    } else if (+app.parameters.backrestType === backrestType.TALL) {
       lowerBound = in2mm(16);
       upperBound = in2mm(20.5);
       increment = in2mm(0.5);
@@ -36,25 +36,24 @@ class BackrestRiser extends Tube {
         .add(pinPosition)
         .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2))
         .add(localPinOrigin.clone().negate())
-        // .applyAxisAngle(xAxis(), Math.PI / 2 - app.parameters.backrestAngle)
         .add(localPinOrigin),
       yAxis(2)
         .applyAxisAngle(xAxis(-1), seatAngle)
         .add(pinPosition)
         .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2))
         .add(localPinOrigin.clone().negate())
-        // .applyAxisAngle(xAxis(), Math.PI / 2 - app.parameters.backrestAngle)
         .add(localPinOrigin)
     );
 
-    this.extend("crossbar", upperBound * 0.25);
+    const hingeSize = pinPosition.length() - in2mm(0.5);
+
+    this.attach(new BackrestClamp(app, this.getNode(), seatAngle));
+    this.extend("crossbar", in2mm(1));
 
     this.crossBarNode = this.getNode();
-    this.crossBarAngle = seatAngle + Math.PI / 2; // + app.parameters.backrestAngle;
+    this.crossBarAngle = seatAngle + Math.PI / 2;
 
-    this.extend("clamp", upperBound * 0.5);
-    this.attach(new BackrestClamp(app, this.getNode(), seatAngle));
-    this.extend("end", upperBound * 0.25);
+    this.extend("end", upperBound - hingeSize - in2mm(1));
 
     this.attach(new Endcap(app, this.getNode(), this.tubeRadius));
   }

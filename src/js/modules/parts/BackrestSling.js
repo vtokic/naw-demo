@@ -13,10 +13,13 @@ class BackrestSling extends Tube {
    * @todo document the `BackrestSling` class
    * @param {App} app Application infrastructure.
    * @param {Number} crossBarAngle
-   * @param {SplineNode} slingNode
+   * @param {SplineNode[]} nodes
    */
-  constructor(app, crossBarAngle, slingNode) {
+  constructor(app, crossBarAngle, nodes) {
     super("backrest_sling", app, tubeType.MEDIUM);
+
+    const slingNode = nodes[1];
+    const seatNode = nodes[2];
 
     this.crossBarAngle = crossBarAngle;
     this.slingNode = slingNode;
@@ -41,11 +44,10 @@ class BackrestSling extends Tube {
     this.arc("arc in", this.softAngle, xAxis(-1));
 
     // midpoint
-    const midpoint = this.getNode()
-      .knot.clone()
-      .add(yAxis(-1).applyAxisAngle(xAxis(-1), this.crossBarAngle).multiplyScalar(this.softDepth));
-    midpoint.x = 0;
-    this.attach(new Backrest(app, midpoint, this.crossBarAngle));
+    this.midpoint = seatNode.knot.clone();
+    // .add(yAxis(-1).applyAxisAngle(xAxis(-1), this.crossBarAngle).multiplyScalar(this.softDepth / 4));
+    this.midpoint.x = 0;
+    this.attach(new Backrest(app, this.midpoint, this.crossBarAngle));
 
     this.extend("bar", this.getNode().knot.x * 2);
     this.arc("arc out", this.softAngle, yAxis(-1).applyAxisAngle(xAxis(-1), this.crossBarAngle));

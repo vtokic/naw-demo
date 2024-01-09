@@ -9,343 +9,158 @@
     <meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT" />
     <meta http-equiv="pragma" content="no-cache" />
     <title>Paradox Wheelchair Configurator</title>
+    <style>
+      /*hide everything while assets are loading*/
+      body {
+        display: none;
+      }
+    </style>
   </head>
   <body>
     <div class="marker_container group_marker_container">
-      <div id="camera_debug"></div>
-      <span id="backrest_marker" class="marker badge rounded-pill text-bg-light position-absolute">
-        Backrest <img src="icons/marker_arrow.svg" />
+      <div data-cfg-debug></div>
+      <span
+        data-cfg-marker="backrest"
+        data-cfg-projected-marker
+        class="marker badge rounded-pill position-absolute"
+      >
+        Backrest ❯
       </span>
-      <span id="frame_marker" class="marker badge rounded-pill text-bg-light position-absolute">
-        Frame <img src="icons/marker_arrow.svg" />
+      <span
+        data-cfg-marker="frame"
+        data-cfg-projected-marker
+        class="marker badge rounded-pill position-absolute"
+      >
+        Frame ❯
       </span>
-      <span id="seat_marker" class="marker badge rounded-pill text-bg-light position-absolute">
-        Seat <img src="icons/marker_arrow.svg" />
+      <span
+        data-cfg-marker="seat"
+        data-cfg-projected-marker
+        class="marker badge rounded-pill position-absolute"
+      >
+        Seat ❯
       </span>
-      <span id="wheels_marker" class="marker badge rounded-pill text-bg-light position-absolute">
-        Wheels <img src="icons/marker_arrow.svg" />
+      <span
+        data-cfg-marker="wheels"
+        data-cfg-projected-marker
+        class="marker badge rounded-pill position-absolute"
+      >
+        Wheels ❯
       </span>
-      <span id="footrest_marker" class="marker badge rounded-pill text-bg-light position-absolute">
-        Footrest <img src="icons/marker_arrow.svg" />
+      <span
+        data-cfg-marker="footrest"
+        data-cfg-projected-marker
+        class="marker badge rounded-pill position-absolute"
+      >
+        Footrest ❯
       </span>
     </div>
-    <div
-      id="screen"
-      class="fixed-top fixed-bottom"
-      style="background-color: #cccccc; width: 75vw"
-    ></div>
-    <div
-      class="fixed-top fixed-bottom p-2 pb-5"
-      style="background-color: #cccccc; width: 25vw; right: 0; left: auto; padding-bottom: 100px"
-    >
-      <div
-        style="
-          width: 100%;
-          height: 100%;
-          border-radius: 4px;
-          box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.3);
-          overflow: hidden;
-        "
-      >
-        <div style="background-color: #ffffff; width: 100%; height: 100%; overflow: auto">
-          <form style="padding: 20px">
-            <label for="rearSeatWidth" class="form-label"
-              >Rear Seat Width:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="rearSeatWidth"
-              min="10"
-              max="20"
-              value="18"
-              step="0.5"
-            />
-            <label for="frontSeatWidth" class="form-label"
-              >Front Seat Width:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="frontSeatWidth"
-              min="8.5"
-              max="20"
-              value="17"
-              step="0.25"
-            />
-            <label for="seatTaper" class="form-label"
-              >Seat Taper:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="seatTaper"
-              min="0"
-              max="1.5"
-              value="1"
-              step="0.25"
-              disabled
-            />
+    <div class="loading" data-cfg-loading>
+      <div class="progress" role="progressbar">
+        <div class="progress-bar" data-cfg-loading-progress></div>
+      </div>
+    </div>
+    <div class="screen" data-cfg-screen></div>
+    <div class="sidebar" data-cfg-sidebar>
+      <div class="sidebar-container">
+        <div class="sidebar-card">
+          <form id="configForm">
+            <div class="group-button-group d-flex justify-content-between">
+              <button class="btn btn btn-outline-primary marker-button" data-cfg-marker="seat">
+                A
+                <div class="group-label">Seat</div>
+              </button>
+              <button class="btn btn btn-outline-primary marker-button" data-cfg-marker="frame">
+                B
+                <div class="group-label">Frame</div>
+              </button>
+              <button class="btn btn btn-outline-primary marker-button" data-cfg-marker="backrest">
+                C
+                <div class="group-label">Backrest</div>
+              </button>
+              <button class="btn btn btn-outline-primary marker-button" data-cfg-marker="footrest">
+                D
+                <div class="group-label">Footrest</div>
+              </button>
+              <button class="btn btn btn-outline-primary marker-button" data-cfg-marker="wheels">
+                E
+                <div class="group-label">Wheels</div>
+              </button>
+            </div>
             <hr />
-            <label for="seatDepth" class="form-label"
-              >Seat Depth:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="seatDepth"
-              min="10"
-              max="20"
-              value="16"
-              step="0.5"
-            />
-            <label for="frameDepthExtension" class="form-label"
-              >Frame Depth Extension:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="frameDepthExtension"
-              min="0"
-              max="3"
-              value="3"
-              step="0.25"
-            />
-            <hr />
-            <label for="rearSeatHeight" class="form-label"
-              >Rear Seat Height:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="rearSeatHeight"
-              min="12.5"
-              max="20"
-              value="17"
-              step="0.5"
-            />
-            <label for="frontSeatHeight" class="form-label"
-              >Front Seat Height:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="frontSeatHeight"
-              min="16"
-              max="21"
-              value="18"
-              step="0.5"
-            />
-            <hr />
-            <label for="frontAngle" class="form-label"
-              >Front Angle:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="frontAngle"
-              min="70"
-              max="90"
-              value="85"
-              step="5"
-            />
-            <hr />
-            <label for="seatToFootrest" class="form-label"
-              >Seat To Footrest:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="seatToFootrest"
-              min="13.5"
-              max="19"
-              value="16"
-              step="0.5"
-            />
-            <label for="footrestAngle" class="form-label"
-              >Footrest Angle:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="footrestAngle"
-              min="0"
-              max="10"
-              value="10"
-              step="1"
-            />
-            <label for="footrestWidth" class="form-label"
-              >Footrest Width:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="footrestWidth"
-              min="6"
-              max="17.5"
-              value="9.5"
-              step="0.25"
-              disabled
-            />
-            <hr />
-            <label for="backrestType" class="form-label"
-              >Backrest Type:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <select id="backrestType" class="form-select">
-              <option value="0" selected>Short</option>
-              <option value="1">Medium</option>
-              <option value="2">Tall</option>
-            </select>
-            <label for="backrestHeight" class="form-label"
-              >Backrest Height:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="backrestHeight"
-              min="8.5"
-              max="20.5"
-              value="11.5"
-              step="0.375"
-            />
-            <label for="backrestAngle" class="form-label"
-              >Backrest Angle:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="backrestAngle"
-              min="80"
-              max="110"
-              value="90"
-              step="5"
-            />
-            <hr />
-            <label for="centerOfGravity" class="form-label"
-              >Center Of Gravity:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="centerOfGravity"
-              min="0"
-              max="5"
-              value="0"
-              step="0.25"
-            />
-            <hr />
-            <label for="rearWheelSpacing" class="form-label"
-              >Rear Wheel Spacing:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="rearWheelSpacing"
-              min="0.5"
-              max="1.75"
-              value="0.5"
-              step="0.25"
-            />
-            <label for="rearWheelCamber" class="form-label"
-              >Rear Wheel Camber:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="rearWheelCamber"
-              min="0"
-              max="4"
-              value="4"
-              step="2"
-            />
-            <label for="rearWheelDiameter" class="form-label"
-              >Rear Wheel Diameter:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <input
-              type="range"
-              class="form-range"
-              id="rearWheelDiameter"
-              min="24"
-              max="26"
-              value="24"
-              step="1"
-            />
-            <hr />
-            <label for="camberRiserClampType" class="form-label"
-              >Clothes Guard:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <select id="camberRiserClampType" class="form-select">
-              <option value="0">No</option>
-              <option value="1" selected>Yes</option>
-            </select>
-            <hr />
-            <label for="seatType" class="form-label"
-              >Seat Type:
-              <span class="current-value text-primary"></span>
-              <span class="next-value" style="color: #aaaaaa"></span>
-              <span class="caution-value text-warning"></span>
-            </label>
-            <select id="seatType" class="form-select">
-              <option value="0" selected>Hard Seat</option>
-              <option value="1">Soft Seat</option>
-            </select>
+            <div class="inputs-group active" data-cfg-input-group="all">
+              <p>Top level content</p>
+              <p>
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur non sapien
+                rhoncus, tristique nisi a, lacinia purus. Aliquam mattis sed justo in gravida. Ut
+                lacus nisi, molestie sed iaculis sed, euismod eu justo. Cras nec dolor sem.
+                Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis
+                egestas. Morbi purus quam, semper quis urna eu, placerat lacinia augue. Etiam
+                interdum viverra molestie.
+              </p>
+              <button class="btn btn-lg btn-light float-end" type="submit">
+                Accept Measurements 🡪
+              </button>
+            </div>
+
+            <div class="inputs-group" data-cfg-input-group="seat">
+              <div data-cfg-input="rearSeatWidth"></div>
+              <div data-cfg-input="seatTaper"></div>
+              <div data-cfg-input="frontSeatWidth"></div>
+              <hr />
+              <div data-cfg-input="seatDepth"></div>
+
+              <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
+            </div>
+
+            <div class="inputs-group" data-cfg-input-group="frame">
+              <div data-cfg-input="rearSeatHeight"></div>
+              <div data-cfg-input="frontSeatHeight"></div>
+              <hr />
+              <div data-cfg-input="frameDepthExtension"></div>
+              <div data-cfg-input="frontAngle"></div>
+
+              <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
+            </div>
+
+            <div class="inputs-group" data-cfg-input-group="footrest">
+              <div data-cfg-input="seatToFootrest"></div>
+              <div data-cfg-input="footrestAngle"></div>
+              <div data-cfg-input="footrestWidth"></div>
+
+              <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
+            </div>
+
+            <div class="inputs-group" data-cfg-input-group="backrest">
+              <div data-cfg-input="backrestType"></div>
+              <div data-cfg-input="backrestHeight"></div>
+              <div data-cfg-input="backrestAngle"></div>
+
+              <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
+            </div>
+
+            <div class="inputs-group" data-cfg-input-group="wheels">
+              <div data-cfg-input="centerOfGravity"></div>
+              <hr />
+              <div data-cfg-input="rearWheelCamber"></div>
+              <div data-cfg-input="rearWheelSpacing"></div>
+              <hr />
+              <div data-cfg-input="rearWheelDiameter"></div>
+              <div>
+                <label for="camberRiserClampType" class="form-label"
+                  >Clothes Guard:
+                  <span class="current-value text-primary"></span>
+                  <span class="next-value" style="color: #aaaaaa"></span>
+                  <span class="caution-value text-warning"></span>
+                </label>
+                <select id="camberRiserClampType" class="form-select">
+                  <option value="0">No</option>
+                  <option value="1" selected>Yes</option>
+                </select>
+              </div>
+
+              <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
+            </div>
           </form>
         </div>
       </div>
@@ -354,14 +169,22 @@
     <div class="fixed-bottom p-1">
       <button id="toggleModel" class="btn btn-sm btn-dark float-start m-1">Toggle Model</button>
       <button id="toggleDebug" class="btn btn-sm btn-dark float-start m-1">Toggle Helpers</button>
-      <button id="resetCamera" class="btn btn-sm btn-dark float-start m-1">Reset Camera</button>
-      <!-- button id="destroy" class="btn btn-sm btn-dark float-start m-1">Destroy</button>
-      <button id="create" class="btn btn-sm btn-dark float-start m-1">Create</button -->
-      <button id="capture" class="btn btn-sm btn-dark float-end m-1">Save Image</button>
       <a class="btn btn-sm btn-dark float-end m-1" href="jsdoc/" target="_blank" role="button"
         >jsDoc</a
       >
     </div>
     <script src="./main.js"></script>
+    <script>
+      const form = document.getElementById("configForm");
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const data = {};
+        for (const [name, value] of formData.entries()) {
+          data[name] = value;
+        }
+        console.log(data);
+      });
+    </script>
   </body>
 </html>

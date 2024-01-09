@@ -43,7 +43,6 @@ class Hinge extends Decoration {
     });
 
     this.model.rotateX(-frameAngle);
-    this.model.name = "backrest";
     this.attachAt(new THREE.Vector3((app.parameters.rearSeatWidth - tubeType.THICK) / 2, 0, 0));
   }
 }

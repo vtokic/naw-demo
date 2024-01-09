@@ -11,7 +11,7 @@ class Wheel extends Decoration {
    * @todo rewrite copypasta
    * @param {App} app Application infrastructure.
    */
-  constructor(app, frameAngle) {
+  constructor(app) {
     super("wheel", app);
 
     this.useModel();
@@ -24,11 +24,6 @@ class Wheel extends Decoration {
 
       if (object3D.name && object3D.name === "wheel") {
         object3D.material = app.assetLibrary.getMaterial("blackmetal");
-        /*
-        object3D.material.side = 1;
-        object3D.material.transparent = true;
-        object3D.material.opacity = 0.5;
-        */
       } else if (object3D.name && object3D.name === "tire") {
         object3D.material = app.assetLibrary.getMaterial("silicone");
       }
@@ -41,7 +36,7 @@ class Wheel extends Decoration {
 
     const hubWidth = in2mm(3);
     const axle = new THREE.Vector3(
-      (app.parameters.rearSeatWidth + hubWidth) / 2 + app.parameters.rearWheelSpacing,
+      (+app.parameters.rearSeatWidth + hubWidth) / 2 + app.parameters.rearWheelSpacing,
       -(app.parameters.rearSeatHeight - tubeType.THICK / 2) + app.parameters.rearWheelDiameter / 2,
       app.parameters.centerOfGravity
     );

@@ -29,12 +29,5 @@ class VectorHelper {
       app.garbageCollector.rememberObject3D(this.group);
     }
   }
-
-  old_constructor(vector, offset, color, app) {
-    if (app.config.debug) {
-      let arrow = new THREE.ArrowHelper(vector, offset, vector.length(), color);
-      app.stage.debug.add(arrow);
-    }
-  }
 }
 export default VectorHelper;

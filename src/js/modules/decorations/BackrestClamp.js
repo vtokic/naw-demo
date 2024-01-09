@@ -1,4 +1,5 @@
 import("../../typedef");
+import { deg2rad, xAxis, yAxis } from "../../util";
 import Decoration from "../Decoration";
 
 class BackrestClamp extends Decoration {
@@ -27,10 +28,15 @@ class BackrestClamp extends Decoration {
         object3D.material = app.assetLibrary.getMaterial("blackmetal");
       } else if (object3D.name && object3D.name === "bracket") {
         object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.rotateX(deg2rad(90) - app.parameters.backrestAngle);
       }
     });
-
-    this.attachAt(node.knot);
+    const backrestOffset = app.parameters.backrestHeight - 100; // - (400 + app.parameters.backrestType * 400);
+    this.attachAt(
+      xAxis()
+        .set(node.knot.x, 0, 0)
+        .add(yAxis().applyAxisAngle(xAxis(-1), seatAngle).multiplyScalar(backrestOffset))
+    );
     this.model.rotateY(Math.PI);
     this.model.rotateX(-Math.PI / 2 + seatAngle);
   }

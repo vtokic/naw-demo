@@ -68,6 +68,13 @@ class SceneController extends EventTarget {
     this.helperScene.add(this.debug);
     this.debug.visible = app.config.startWithHelpers;
 
+    /**
+     * hidden container for debug models
+     * @type {THREE.Group}
+     */
+    this.inputHelpers = new THREE.Group();
+    this.helperScene.add(this.inputHelpers);
+
     this.garbageCollector.addListener({
       target: document.getElementById("toggleDebug"),
       event: "click",
@@ -144,7 +151,7 @@ class SceneController extends EventTarget {
     this.stats.dom.style.maxWidth = "80px";
     this.stats.dom.style.position = "fixed";
     this.stats.dom.style.left = "auto";
-    this.stats.dom.style.right = "25vw";
+    this.stats.dom.style.right = "508px";
     this.stats.dom.style.top = "8px";
     document.body.appendChild(this.stats.dom);
 
@@ -230,16 +237,21 @@ class SceneController extends EventTarget {
 
     requestAnimationFrame(() => {
       this.dispatchEvent(move);
-      document.getElementById("camera_debug").innerHTML = `
-        camera position:
-        ${this.camera.position.x.toFixed(0)}, 
-        ${this.camera.position.y.toFixed(0)}, 
-        ${this.camera.position.z.toFixed(0)}<br />
-        looking at:
-        ${this.controls.target.x.toFixed(0)}, 
-        ${this.controls.target.y.toFixed(0)}, 
-        ${this.controls.target.z.toFixed(0)}
-        `;
+      if (config.debug) {
+        const debug = document.querySelector("[data-cfg-debug]");
+        if (debug) {
+          debug.innerHTML = `
+            camera position:
+            ${this.camera.position.x.toFixed(0)}, 
+            ${this.camera.position.y.toFixed(0)}, 
+            ${this.camera.position.z.toFixed(0)}<br />
+            looking at:
+            ${this.controls.target.x.toFixed(0)}, 
+            ${this.controls.target.y.toFixed(0)}, 
+            ${this.controls.target.z.toFixed(0)}
+          `;
+        }
+      }
     });
 
     this.garbageCollector.addListener({
@@ -254,16 +266,21 @@ class SceneController extends EventTarget {
           }
         }
 
-        document.getElementById("camera_debug").innerHTML = `
-        camera position:
-        ${this.camera.position.x.toFixed(0)}, 
-        ${this.camera.position.y.toFixed(0)}, 
-        ${this.camera.position.z.toFixed(0)}<br />
-        looking at:
-        ${this.controls.target.x.toFixed(0)}, 
-        ${this.controls.target.y.toFixed(0)}, 
-        ${this.controls.target.z.toFixed(0)}
-        `;
+        if (config.debug) {
+          const debug = document.querySelector("[data-cfg-debug]");
+          if (debug) {
+            debug.innerHTML = `
+              camera position:
+              ${this.camera.position.x.toFixed(0)}, 
+              ${this.camera.position.y.toFixed(0)}, 
+              ${this.camera.position.z.toFixed(0)}<br />
+              looking at:
+              ${this.controls.target.x.toFixed(0)}, 
+              ${this.controls.target.y.toFixed(0)}, 
+              ${this.controls.target.z.toFixed(0)}
+            `;
+          }
+        }
 
         if (!this.willRender) {
           this.willRender = true;
@@ -296,6 +313,7 @@ class SceneController extends EventTarget {
     ssaoPass.kernelRadius = 8;
     ssaoPass.minDistance = 0.0001;
     ssaoPass.maxDistance = 0.002;
+    ssaoPass.output = SSAOPass.OUTPUT.Blur;
     composer.addPass(ssaoPass);
 
     const outputPass = new OutputPass();
@@ -380,6 +398,14 @@ class SceneController extends EventTarget {
         this.fxaaPass.material.uniforms["resolution"].value.y = 1 / (height * pixelRatio);
         this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
+
+        /*
+        const move = new CustomEvent("move", {
+          detail: {},
+        });
+        this.dispatchEvent(move);
+        */
+
         this.stats.begin();
         this.render();
         this.stats.end();
@@ -406,7 +432,8 @@ class SceneController extends EventTarget {
     */
     const material = new THREE.ShadowMaterial({
       side: 1,
-      opacity: 0.2,
+      color: 0xaaaaaa,
+      opacity: 1,
     });
 
     const plane = new THREE.Mesh(geometry, material);
@@ -426,9 +453,9 @@ class SceneController extends EventTarget {
     // Only render if ready.
     if (this.isReady) {
       this.stats.begin();
-      // this.renderer.clear();
-      // this.renderer.render(this.scene, this.camera);
-      this.composer.render();
+      this.renderer.clear();
+      this.renderer.render(this.scene, this.camera);
+      // this.composer.render();
       this.renderer.clearDepth();
       this.renderer.render(this.helperScene, this.camera);
       this.stats.end();

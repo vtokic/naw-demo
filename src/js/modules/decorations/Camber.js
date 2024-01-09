@@ -18,9 +18,9 @@ class Camber extends Decoration {
       if (object3D.isMesh) {
         object3D.visible = false;
         if (
-          (app.parameters.rearWheelCamber === 0 && object3D.name === "camber0") ||
-          (app.parameters.rearWheelCamber === deg2rad(2) && object3D.name === "camber2") ||
-          (app.parameters.rearWheelCamber === deg2rad(4) && object3D.name === "camber4")
+          (+app.parameters.rearWheelCamber === 0 && object3D.name === "camber0") ||
+          (+app.parameters.rearWheelCamber === deg2rad(2) && object3D.name === "camber2") ||
+          (+app.parameters.rearWheelCamber === deg2rad(4) && object3D.name === "camber4")
         ) {
           object3D.visible = true;
           object3D.material = app.assetLibrary.getMaterial("bolts");

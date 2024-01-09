@@ -13,7 +13,7 @@ class Plate {
    * @param {App} app Application infrastructure.
    */
   constructor(name, app) {
-    this.name = name;
+    this.name = "plate_" + name;
     this.app = app;
     /**
      * A library of preloaded and reusable assets

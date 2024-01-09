@@ -24,7 +24,7 @@ class CamberRiser extends Tube {
 
     const axle = new THREE.Vector3(
       (app.parameters.rearSeatWidth - tubeType.THICK) / 2 + rizerExcentricity,
-      -app.parameters.rearSeatHeight + app.parameters.rearWheelDiameter / 2,
+      -(app.parameters.rearSeatHeight - tubeType.THICK / 2) + app.parameters.rearWheelDiameter / 2,
       app.parameters.centerOfGravity
     );
 

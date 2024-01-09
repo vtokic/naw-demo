@@ -59,7 +59,25 @@ class GarbageCollector {
    */
   addListener(eventRef) {
     const { target, event, listener } = eventRef;
-    target?.addEventListener(event, listener);
+    if (Array.isArray(target)) {
+      for (let t in target) {
+        if (Array.isArray(event)) {
+          for (let i in event) {
+            target[t]?.addEventListener(event[i], listener);
+          }
+        } else {
+          target[t]?.addEventListener(event, listener);
+        }
+      }
+    } else {
+      if (Array.isArray(event)) {
+        for (let i in event) {
+          target?.addEventListener(event[i], listener);
+        }
+      } else {
+        target?.addEventListener(event, listener);
+      }
+    }
     this.events.add(eventRef);
   }
 
@@ -69,7 +87,26 @@ class GarbageCollector {
   disposeEvents() {
     for (const eventRef of this.events) {
       const { target, event, listener } = eventRef;
-      target?.removeEventListener(event, listener);
+
+      if (Array.isArray(target)) {
+        for (let t in target) {
+          if (Array.isArray(event)) {
+            for (let i in event) {
+              target[t]?.removeEventListener(event[i], listener);
+            }
+          } else {
+            target[t]?.removeEventListener(event, listener);
+          }
+        }
+      } else {
+        if (Array.isArray(event)) {
+          for (let i in event) {
+            target?.removeEventListener(event[i], listener);
+          }
+        } else {
+          target?.removeEventListener(event, listener);
+        }
+      }
       this.events.delete(eventRef);
     }
   }

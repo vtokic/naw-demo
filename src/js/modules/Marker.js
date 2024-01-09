@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { inputGroup } from "../enum";
 
 class Marker {
   /**
@@ -6,13 +7,94 @@ class Marker {
    * @param {*} name
    * @param {*} position3D
    */
-  constructor(DOMid, position3D, app, garbageCollector) {
+  constructor(DOMid, position3D, app, garbageCollector, groupId) {
     this.garbageCollector = garbageCollector;
     this.stage = app.stage;
     this.DOMid = DOMid;
-    this.DOMElement = document.getElementById(this.DOMid);
+    this.DOMElements = document.querySelectorAll(`[data-cfg-marker="${this.DOMid}"]`);
+    this.DOMElement = document.querySelector(
+      `[data-cfg-marker="${this.DOMid}"][data-cfg-projected-marker]`
+    );
     this.position3D = position3D;
     this.bind();
+
+    this.DOMElements.forEach((DOMElement) => {
+      garbageCollector.addListener({
+        target: DOMElement,
+        event: "click",
+        listener: (e) => {
+          e.preventDefault();
+          app.activeMarker = this;
+          if (!this.suppressed) {
+            app.controls.focus(groupId);
+          }
+          app.materialControls.restoreMaterial();
+          app.materialControls.silouette(app, groupId);
+          document.querySelectorAll(`[data-cfg-marker]`).forEach((DOMElement) => {
+            DOMElement.classList.remove("active");
+          });
+          this.DOMElements.forEach((DOMElement) => {
+            DOMElement.classList.add("active");
+          });
+          document
+            .querySelectorAll(`[data-cfg-marker][data-cfg-projected-marker]`)
+            .forEach((DOMElement) => {
+              DOMElement.classList.add("hidden");
+            });
+          document.querySelectorAll(`[data-cfg-input-group]`).forEach((DOMElement) => {
+            DOMElement.classList.remove("active");
+          });
+          document
+            .querySelectorAll(`[data-cfg-input-group="${this.DOMid}"]`)
+            .forEach((DOMElement) => {
+              DOMElement.classList.add("active");
+            });
+        },
+      });
+
+      garbageCollector.addListener({
+        target: DOMElement,
+        event: ["mouseover", "focus"],
+        listener: () => {
+          document.querySelectorAll(`[data-cfg-marker]`).forEach((DOMElement) => {
+            DOMElement.classList.remove("focus");
+          });
+          this.DOMElements.forEach((DOMElement) => {
+            DOMElement.classList.add("focus");
+          });
+          if (app.controls.target !== inputGroup.ALL) {
+            app.controls.tempFocus(inputGroup.ALL);
+            document
+              .querySelectorAll(`[data-cfg-marker][data-cfg-projected-marker]`)
+              .forEach((DOMElement) => {
+                DOMElement.classList.remove("hidden");
+              });
+            app.materialControls.restoreMaterial();
+          }
+        },
+      });
+      garbageCollector.addListener({
+        target: DOMElement,
+        event: "mouseout",
+        listener: () => {
+          document.querySelectorAll(`[data-cfg-marker]`).forEach((DOMElement) => {
+            DOMElement.classList.remove("focus");
+          });
+          if (app.controls.target !== inputGroup.ALL) {
+            app.controls.delay = setTimeout(() => {
+              app.controls.restoreFocus();
+              document
+                .querySelectorAll(`[data-cfg-marker][data-cfg-projected-marker]`)
+                .forEach((DOMElement) => {
+                  DOMElement.classList.add("hidden");
+                });
+              app.materialControls.restoreMaterial();
+              app.materialControls.silouette(app, app.controls.target);
+            }, 600);
+          }
+        },
+      });
+    });
   }
 
   setPosition(position3D) {
@@ -45,7 +127,6 @@ class Marker {
           screenPosition.y = Math.round((0.5 - position3D.y / 2) * (height / pixelRatio));
           this.DOMElement.style.top = `${screenPosition.y}px`;
           this.DOMElement.style.left = `${screenPosition.x}px`;
-          this.DOMElement.setAttribute("data-z", position3D.z);
           if (frustum.containsPoint(this.position3D)) {
             this.DOMElement.style.display = "";
             this.DOMElement.style.zIndex = `-${Math.round(position3D.z / 1000 + 10000)}`;

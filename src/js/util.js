@@ -172,7 +172,6 @@ function randomArrayElement(array) {
 
 function randomInRange(min, max) {
   const res = Math.round(Math.random() * (max - min) + min);
-  console.log(`${min} < [ ${res} ] < ${max}`);
   return res;
 }
 

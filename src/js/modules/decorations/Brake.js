@@ -1,0 +1,143 @@
+import("../../typedef");
+import * as THREE from "three";
+import Decoration from "../Decoration";
+import { tubeType } from "../../enum";
+import { in2mm, xAxis, yAxis } from "../../util";
+
+class Brake extends Decoration {
+  /**
+   * @todo collect garbage
+   * @todo document the `Caster` class
+   * @param {App} app Application infrastructure.
+   * @param {SplineNode} node node at which the caster will be attached.
+   */
+  constructor(app, node, node2, seatAngle) {
+    super("brake", app);
+
+    this.useModel();
+
+    this.model.traverse((object3D) => {
+      if (object3D.isMesh) {
+        object3D.castShadow = true;
+        object3D.receiveShadow = true;
+      }
+
+      const fixedRotation = 1; // this should be replaced with a calcultaion based on wheel offset and camber
+
+      if (object3D.name && object3D.name === "brakeBolts") {
+        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.position.set(
+          Math.sin(fixedRotation) * 35,
+          Math.cos(fixedRotation) * 35,
+          in2mm(1.75)
+        );
+      } else if (object3D.name && object3D.name === "brake") {
+        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.position.set(
+          Math.sin(fixedRotation) * 35,
+          Math.cos(fixedRotation) * 35,
+          in2mm(1.75)
+        );
+      } else if (object3D.name && object3D.name === "clampBolts") {
+        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.rotateZ(fixedRotation);
+      } else if (object3D.name && object3D.name === "clamp") {
+        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.rotateZ(fixedRotation);
+      }
+    });
+
+    // brakeplate offset
+    const brakeplateOffset = new THREE.Vector3(0, 35, 35).applyAxisAngle(xAxis(), seatAngle);
+
+    // wheel circle center
+    const wheelCenter = new THREE.Vector3(
+      0,
+      -(app.parameters.rearSeatHeight - tubeType.THICK / 2) + app.parameters.rearWheelDiameter / 2,
+      app.parameters.centerOfGravity
+    );
+
+    // rear wheel angle causes some offset
+    const hubWidth = in2mm(3);
+    const wheelOffset = hubWidth / 2 + app.parameters.rearWheelSpacing;
+    const clampHeightOffset = wheelOffset * Math.tan(app.parameters.rearWheelCamber);
+    wheelCenter.add(yAxis(-1).multiplyScalar(clampHeightOffset));
+
+    // calculate intersections
+    const circleCenter = new THREE.Vector2(wheelCenter.z, wheelCenter.y);
+    const circleRadius = app.parameters.rearWheelDiameter / 2 - in2mm(1);
+    const lineStart = new THREE.Vector2(node.knot.z, node.knot.y);
+    const lineEnd = new THREE.Vector2(node2.knot.z, node2.knot.y);
+
+    const intersection = this.intersect(circleCenter, circleRadius, lineStart, lineEnd);
+
+    // project onto frame
+    const frame1 = new THREE.Vector2(node.knot.z, node.knot.x);
+    const frame2 = new THREE.Vector2(node2.knot.z, node2.knot.x);
+    const x = intersection.x;
+
+    // const diffX = x - node.knot.x;
+
+    const target = new THREE.Vector3(
+      this.getYatX(frame1, frame2, x),
+      intersection.y,
+      intersection.x
+    );
+
+    this.attachAt(target);
+
+    this.model.lookAt(target.add(node.getOrientation()));
+  }
+
+  intersect(circleCenter, radius, lineStart, lineEnd) {
+    // Calculate the direction vector of the line
+    const lineDirection = new THREE.Vector2().subVectors(lineEnd, lineStart);
+
+    // Vector from the circle center to the line start point
+    const circleToLine = new THREE.Vector2().subVectors(lineStart, circleCenter);
+
+    // Calculate the quadratic coefficients
+    const a = lineDirection.lengthSq();
+    const b = 2 * lineDirection.dot(circleToLine);
+    const c = circleToLine.lengthSq() - Math.pow(radius, 2);
+
+    // Calculate the discriminant
+    const discriminant = Math.pow(b, 2) - 4 * a * c;
+
+    if (discriminant < 0) {
+      // No intersection
+      return null;
+    }
+
+    // Calculate the two possible intersection points
+    const t1 = (-b + Math.sqrt(discriminant)) / (2 * a);
+    const t2 = (-b - Math.sqrt(discriminant)) / (2 * a);
+
+    // Calculate the coordinates of the intersection points
+    const intersectionPoint1 = new THREE.Vector2()
+      .copy(lineDirection)
+      .multiplyScalar(t1)
+      .add(lineStart);
+    const intersectionPoint2 = new THREE.Vector2()
+      .copy(lineDirection)
+      .multiplyScalar(t2)
+      .add(lineStart);
+
+    // Return the intersection point with the greatest x-coordinate
+    return intersectionPoint1.x > intersectionPoint2.x ? intersectionPoint1 : intersectionPoint2;
+  }
+
+  getYatX(point1, point2, xValue) {
+    // Calculate the slope (m)
+    const slope = (point2.y - point1.y) / (point2.x - point1.x);
+
+    // Calculate the y-intercept (b)
+    const yIntercept = point1.y - slope * point1.x;
+
+    // Use the equation of the line to find y for the given x
+    const yValue = slope * xValue + yIntercept;
+
+    return yValue;
+  }
+}
+export default Brake;

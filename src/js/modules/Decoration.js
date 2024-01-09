@@ -9,10 +9,10 @@ class Decoration {
    * @param {App} app Application infrastructure.
    */
   constructor(name, app) {
-    this.name = name;
+    this.name = "decoration_" + name;
     this.gltf = app.assetLibrary.getGLTF(name);
     this.model = new THREE.Group();
-    this.model.name = name;
+    this.model.name = this.name;
   }
 
   useGeometry(material) {
