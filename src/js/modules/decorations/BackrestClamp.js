@@ -26,11 +26,15 @@ class BackrestClamp extends Decoration {
         object3D.material = app.assetLibrary.getMaterial("bolts");
         object3D.rotateX(deg2rad(90) - app.parameters.backrestAngle);
       } else if (object3D.name && object3D.name === "clamp") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
-      } else if (object3D.name && object3D.name === "hinge") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.material = app.assetLibrary.getMaterial("steel", 0x111111);
+      } else if (object3D.name && object3D.name === "bearing") {
+        object3D.material = app.assetLibrary.getMaterial("sanded");
+      } else if (object3D.name && object3D.name === "tab") {
+        object3D.material = app.assetLibrary.getMaterial("steel", 0xaa1111);
+      } else if (object3D.name && object3D.name === "clip") {
+        object3D.material = app.assetLibrary.getMaterial("steel", 0x111111);
       } else if (object3D.name && object3D.name === "bracket") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.material = app.assetLibrary.getMaterial("steel", 0x111111);
         object3D.rotateX(deg2rad(90) - app.parameters.backrestAngle);
       }
     });
