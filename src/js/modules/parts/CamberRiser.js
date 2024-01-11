@@ -6,7 +6,7 @@ import { camberRiserType, tubeType } from "../../enum.js";
 import Endcap from "../decorations/Endcap.js";
 import CamberTubeClamp from "../decorations/CamberTubeClamp.js";
 import Wheel from "../decorations/Wheel.js";
-import VectorHelper from "../../helpers/VectorHelper.js";
+import VectorHelper from "../helpers/VectorHelper.js";
 import CamberRiserClamp from "../decorations/CamberRiserClamp.js";
 import ClothesGuard from "../decorations/ClothesGuard.js";
 

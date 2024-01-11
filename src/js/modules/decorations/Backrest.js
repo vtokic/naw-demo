@@ -1,7 +1,7 @@
 import("../../typedef");
 import * as THREE from "three";
 import Decoration from "../Decoration";
-import { deg2rad, in2mm, origin, xAxis, yAxis } from "../../util";
+import { deg2rad, in2mm, origin, xAxis, yAxis, zAxis } from "../../util";
 
 class Backrest extends Decoration {
   /**
@@ -49,49 +49,70 @@ class Backrest extends Decoration {
         object3D.visible = false;
       }
 
+      let plateWidthOffset = 0;
       if (object3D.name) {
-        if (app.parameters.rearSeatWidth <= in2mm(12.5)) {
+        if (app.parameters.rearSeatWidth <= in2mm(14)) {
           if (size90.indexOf(object3D.name) > -1) {
             object3D.visible = true;
+            plateWidthOffset = -46;
           }
-        } else if (app.parameters.rearSeatWidth <= in2mm(15)) {
+        } else if (app.parameters.rearSeatWidth <= in2mm(16)) {
           if (size110.indexOf(object3D.name) > -1) {
             object3D.visible = true;
+            plateWidthOffset = -55;
           }
-        } else if (app.parameters.rearSeatWidth <= in2mm(17.5)) {
+        } else if (app.parameters.rearSeatWidth <= in2mm(18)) {
           if (size130.indexOf(object3D.name) > -1) {
             object3D.visible = true;
+            plateWidthOffset = -64;
           }
-        } else if (app.parameters.rearSeatWidth > in2mm(17.5)) {
+        } else if (app.parameters.rearSeatWidth > in2mm(18)) {
           if (size150.indexOf(object3D.name) > -1) {
             object3D.visible = true;
+            plateWidthOffset = -73;
           }
         }
       }
 
+      const alpha = deg2rad(42.5);
+      const k = Math.acos(alpha) / Math.asin(alpha);
+      const step = in2mm(app.parameters.rearSeatWidth.step);
+      const stepOffset = (k * step) / 2;
+      const min = in2mm(app.parameters.rearSeatWidth.min);
+
+      const backrestWidthOffset = zAxis(-1)
+        .applyAxisAngle(xAxis(), deg2rad(90) - crossBarAngle)
+        .multiplyScalar(
+          ((+app.parameters.rearSeatWidth - min) / step) * stepOffset + plateWidthOffset + 11
+        );
+
       if (object3D.name && object3D.name === "bolts") {
         object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.position.add(backrestWidthOffset);
       } else if (object3D.name && plates.indexOf(object3D.name) > -1) {
         object3D.material = app.assetLibrary.getMaterial("plastic");
+        object3D.position.add(backrestWidthOffset);
       } else if (object3D.name && linings.indexOf(object3D.name) > -1) {
         object3D.material = app.assetLibrary.getMaterial("silicone");
+        object3D.position.add(backrestWidthOffset);
       } else if (object3D.name && pillows.indexOf(object3D.name) > -1) {
-        object3D.material = app.assetLibrary.getMaterial("silicone");
+        object3D.material = app.assetLibrary.getMaterial("fabric");
+        object3D.position.add(backrestWidthOffset);
       }
     });
 
     // this.model.rotateX(deg2rad(90) - crossBarAngle);
     this.model.rotateX(deg2rad(90) - crossBarAngle - app.parameters.backrestAngle + deg2rad(90));
     // const backrestOffset = app.parameters.backrestHeight - (400 - app.parameters.backrestType * 400);
-    const backrestOffset = app.parameters.backrestHeight - 100;
+    const backrestHeightOffset = app.parameters.backrestHeight - 100;
     this.attachAt(
       // midpoint.clone().add(
       origin()
         .clone()
         .add(
           yAxis()
-            .applyAxisAngle(xAxis(-1), deg2rad(90) - crossBarAngle)
-            .multiplyScalar(backrestOffset)
+            .applyAxisAngle(xAxis(), deg2rad(90) - crossBarAngle)
+            .multiplyScalar(backrestHeightOffset)
         )
     );
   }

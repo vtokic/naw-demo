@@ -1,6 +1,7 @@
 import("../../typedef.js");
 import { config } from "../../config.js";
 import { tubeType } from "../../enum.js";
+import { in2mm, mm2in } from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class SeatTaperParameter extends Parameter {
@@ -31,12 +32,22 @@ class SeatTaperParameter extends Parameter {
     this.dependents = ["frontSeatWidth", "rearSeatWidth"];
   }
 
-  constrain(value, name) {
-    if (name === "frontSeatWidth") {
+  constrain(value, from) {
+    if (from === "frontSeatWidth") {
       value =
         this.inputParameters.rearSeatWidth -
         2 * tubeType.THICK -
         this.inputParameters.frontSeatWidth;
+    }
+
+    if (from === "rearSeatWidth") {
+      const threshold = in2mm(this.inputParameters.rearSeatWidth.min + this.max);
+      if (+this.inputParameters.rearSeatWidth < threshold) {
+        value = Math.min(
+          value,
+          in2mm(this.max) - (threshold - +this.inputParameters.rearSeatWidth)
+        );
+      }
     }
 
     value = super.constrain(value);

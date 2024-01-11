@@ -15,9 +15,7 @@ class CamberRiserClamp extends Decoration {
    * @param {Number} b distance from origin along frame
    */
   constructor(app, seatAngle, b) {
-    const modelName = +app.parameters.camberRiserClampType
-      ? "riserclamp_guard"
-      : "riserclamp_clean";
+    const modelName = "riserclamp_guard";
     super(modelName, app);
 
     this.useModel();
@@ -32,6 +30,12 @@ class CamberRiserClamp extends Decoration {
         object3D.material = app.assetLibrary.getMaterial("bolts");
       } else if (object3D.name && object3D.name === "clamp") {
         object3D.material = app.assetLibrary.getMaterial("tube");
+      } else if (object3D.name && object3D.name === "mount") {
+        object3D.material = app.assetLibrary.getMaterial("plate");
+        object3D.visible = !!+app.parameters.camberRiserClampType;
+      } else if (object3D.name && object3D.name === "mountbolts") {
+        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.visible = !!+app.parameters.camberRiserClampType;
       }
     });
 

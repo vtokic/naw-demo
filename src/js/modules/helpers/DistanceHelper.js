@@ -1,6 +1,6 @@
-import("../typedef.js");
+import("../../typedef.js");
 import * as THREE from "three";
-import { assert } from "../util.js";
+import { assert } from "../../util.js";
 
 class DistanceHelper {
   /**

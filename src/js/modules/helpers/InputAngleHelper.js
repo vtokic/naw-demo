@@ -1,7 +1,7 @@
-import("../typedef.js");
+import("../../typedef.js");
 import * as THREE from "three";
-import { deg2rad, origin, rad2deg, xAxis, yAxis, zAxis } from "../util.js";
-import { config } from "../config.js";
+import { deg2rad, origin, rad2deg, xAxis, yAxis, zAxis } from "../../util.js";
+import { config } from "../../config.js";
 import VectorHelper from "./VectorHelper.js";
 
 class InputAngleHelper {
@@ -169,8 +169,8 @@ class InputAngleHelper {
   }
 
   blur() {
-    // this.material.color = new THREE.Color(0xffffff);
-    this.material.color = new THREE.Color(0x0d6efd);
+    this.material.color = new THREE.Color(0xffffff);
+    // this.material.color = new THREE.Color(0x0d6efd);
     return this;
   }
 }

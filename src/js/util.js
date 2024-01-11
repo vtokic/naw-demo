@@ -143,11 +143,14 @@ export function assert(name, test, expectedResult, tolerance = 0, unit = "", for
  */
 export function roundToIncrement(value, increment) {
   const dist = value % increment;
+  let ret;
   if (dist < increment / 2) {
-    return value - dist;
+    ret = value - dist;
   } else {
-    return value + (increment - dist);
+    ret = value + (increment - dist);
   }
+
+  return ret;
 }
 
 export const origin = () => new THREE.Vector3(0, 0, 0);

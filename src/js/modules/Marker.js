@@ -29,7 +29,7 @@ class Marker {
             app.controls.focus(groupId);
           }
           app.materialControls.restoreMaterial();
-          app.materialControls.silouette(app, groupId);
+          //app.materialControls.silouette(app, groupId);
           document.querySelectorAll(`[data-cfg-marker]`).forEach((DOMElement) => {
             DOMElement.classList.remove("active");
           });
@@ -89,7 +89,7 @@ class Marker {
                   DOMElement.classList.add("hidden");
                 });
               app.materialControls.restoreMaterial();
-              app.materialControls.silouette(app, app.controls.target);
+              //app.materialControls.silouette(app, app.controls.target);
             }, 600);
           }
         },

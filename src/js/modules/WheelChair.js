@@ -11,8 +11,9 @@ import CamberTube from "./parts/CamberTube.js";
 import HingeBar from "./parts/HingeBar.js";
 import SeatPlate from "./parts/SeatPlate.js";
 import { backrestType, tubeType } from "../enum.js";
-import InputDistanceHelper from "../helpers/InputDistanceHelper.js";
-import InputAngleHelper from "../helpers/InputAngleHelper.js";
+import InputDistanceHelper from "./helpers/InputDistanceHelper.js";
+import InputAngleHelper from "./helpers/InputAngleHelper.js";
+import { config } from "../config.js";
 
 class WheelChair {
   /**
@@ -42,15 +43,19 @@ class WheelChair {
     // generate left model
     const [leftFrame, leftDebug] = mainFrame.generate();
     this.model.add(leftFrame);
-    this.debugModel.add(leftDebug);
+    if (leftDebug) {
+      this.debugModel.add(leftDebug);
+    }
 
     // then clone and mirror
     const rightFrame = leftFrame.clone();
     rightFrame.scale.set(-1, 1, 1);
     this.model.add(rightFrame);
-    const rightDebug = leftDebug.clone();
-    rightDebug.scale.set(-1, 1, 1);
-    this.debugModel.add(rightDebug);
+    if (leftDebug) {
+      const rightDebug = leftDebug.clone();
+      rightDebug.scale.set(-1, 1, 1);
+      this.debugModel.add(rightDebug);
+    }
 
     // create seat plate
     const seatPlate = new SeatPlate(mainFrame.nodes, mainFrame.seatAngle, app);
@@ -58,20 +63,64 @@ class WheelChair {
 
     const [seatPlateModel, seatPlateDebug] = seatPlate.generate();
 
-    seatPlateModel.position.y =
-      Math.cos(mainFrame.seatAngle) * (tubeType.THICK / 2 + seatPlate.thickenss - 0.5);
-    seatPlateModel.position.z =
-      -Math.sin(mainFrame.seatAngle) * (tubeType.THICK / 2 + seatPlate.thickenss - 0.5);
+    seatPlateModel.position.add(
+      yAxis()
+        .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        .multiplyScalar(tubeType.THICK / 2 + seatPlate.thickness - 1.5)
+    );
     seatPlateModel.rotateX(-mainFrame.seatAngle);
 
-    seatPlateDebug.position.y =
-      Math.cos(mainFrame.seatAngle) * (tubeType.THICK / 2 + seatPlate.thickenss - 0.5);
-    seatPlateDebug.position.z =
-      -Math.sin(mainFrame.seatAngle) * (tubeType.THICK / 2 + seatPlate.thickenss - 0.5);
-    seatPlateDebug.rotateX(-mainFrame.seatAngle);
-
     this.model.add(seatPlateModel);
-    this.debugModel.add(seatPlateDebug);
+
+    if (seatPlateDebug) {
+      seatPlateDebug.position.add(
+        yAxis()
+          .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+          .multiplyScalar(tubeType.THICK / 2 + seatPlate.thickness - 1.5)
+      );
+      seatPlateDebug.rotateX(-mainFrame.seatAngle);
+
+      this.debugModel.add(seatPlateDebug);
+    }
+
+    // create seat pillow
+    if (app.parameters.seatPillow) {
+      const seatPillow = new SeatPlate(mainFrame.nodes, mainFrame.seatAngle, app);
+      app.garbageCollector.rememberDisposable(seatPillow);
+
+      seatPillow.plateMaterial = app.assetLibrary.getMaterial("fabric");
+      seatPillow.plateMaterial.normalMap = app.assetLibrary.getTexture(
+        "fabric_normals",
+        0.0075,
+        0.0075
+      );
+      seatPillow.thickness = in2mm(2);
+
+      const bevel = 10;
+      seatPillow.plateOptions = {
+        steps: 1,
+        depth: seatPillow.thickness - 1,
+        bevelEnabled: true,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelOffset: 0,
+        bevelSegments: 1,
+      };
+
+      const [seatPillowModel, seatPillowDebug] = seatPillow.generate(true, 1);
+
+      seatPillowModel.position.add(
+        yAxis()
+          .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+          .multiplyScalar(
+            tubeType.THICK / 2 + seatPlate.thickness + seatPillow.thickness + bevel - 2
+          )
+          .add(zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle).multiplyScalar(15))
+      );
+      seatPillowModel.rotateX(-mainFrame.seatAngle);
+      seatPillowModel.scale.set(1, 1, 0.95);
+      this.model.add(seatPillowModel);
+    }
 
     /**
      * Seatsling part
@@ -81,7 +130,9 @@ class WheelChair {
     app.garbageCollector.rememberDisposable(seatSling);
     const [slingModel, slingDebug] = seatSling.generate();
     this.model.add(slingModel);
-    this.debugModel.add(slingDebug);
+    if (slingDebug) {
+      this.debugModel.add(slingDebug);
+    }
 
     /**
      * Backrest riser
@@ -93,15 +144,18 @@ class WheelChair {
     // generate left model
     const [leftBackrestRiser, leftRiserDebug] = backrestRiser.generate();
     this.model.add(leftBackrestRiser);
-    this.debugModel.add(leftRiserDebug);
 
     // then clone and mirror
     const rightBackrestRiser = leftBackrestRiser.clone();
     rightBackrestRiser.scale.set(-1, 1, 1);
     this.model.add(rightBackrestRiser);
-    const rightRiserDebug = leftRiserDebug.clone();
-    rightRiserDebug.scale.set(-1, 1, 1);
-    this.debugModel.add(rightRiserDebug);
+
+    if (leftRiserDebug) {
+      this.debugModel.add(leftRiserDebug);
+      const rightRiserDebug = leftRiserDebug.clone();
+      rightRiserDebug.scale.set(-1, 1, 1);
+      this.debugModel.add(rightRiserDebug);
+    }
 
     /**
      * Backrest sling
@@ -111,7 +165,9 @@ class WheelChair {
     app.garbageCollector.rememberDisposable(backrestSling);
     const [backrestSlingModel, backrestSlingDebug] = backrestSling.generate();
     this.model.add(backrestSlingModel);
-    this.debugModel.add(backrestSlingDebug);
+    if (backrestSlingDebug) {
+      this.debugModel.add(backrestSlingDebug);
+    }
 
     /**
      * rounstock bar connecting hinges
@@ -121,7 +177,9 @@ class WheelChair {
     app.garbageCollector.rememberDisposable(hingeBar);
     const [hingeBarModel, hingeBarDebug] = hingeBar.generate();
     this.model.add(hingeBarModel);
-    this.debugModel.add(hingeBarDebug);
+    if (hingeBarDebug) {
+      this.debugModel.add(hingeBarDebug);
+    }
 
     /**
      * Camber riser
@@ -133,15 +191,18 @@ class WheelChair {
     // generate left model
     const [leftCamberRiser, lefCambertRiserDebug] = camberRiser.generate();
     this.model.add(leftCamberRiser);
-    this.debugModel.add(lefCambertRiserDebug);
 
     // then clone and mirror
     const rightCamberRiser = leftCamberRiser.clone();
     rightCamberRiser.scale.set(-1, 1, 1);
     this.model.add(rightCamberRiser);
-    const rightCamberRiserDebug = lefCambertRiserDebug.clone();
-    rightCamberRiserDebug.scale.set(-1, 1, 1);
-    this.debugModel.add(rightCamberRiserDebug);
+
+    if (lefCambertRiserDebug) {
+      this.debugModel.add(lefCambertRiserDebug);
+      const rightCamberRiserDebug = lefCambertRiserDebug.clone();
+      rightCamberRiserDebug.scale.set(-1, 1, 1);
+      this.debugModel.add(rightCamberRiserDebug);
+    }
 
     /**
      * camber tube
@@ -151,7 +212,9 @@ class WheelChair {
     app.garbageCollector.rememberDisposable(camberTube);
     const [camberTubeModel, camberTubeDebug] = camberTube.generate();
     this.model.add(camberTubeModel);
-    this.debugModel.add(camberTubeDebug);
+    if (camberTubeDebug) {
+      this.debugModel.add(camberTubeDebug);
+    }
 
     /**
      * footrest
@@ -167,7 +230,9 @@ class WheelChair {
     app.garbageCollector.rememberDisposable(footrestFrame);
     const [footrestFrameModel, footrestFrameDebug] = footrestFrame.generate();
     this.model.add(footrestFrameModel);
-    this.debugModel.add(footrestFrameDebug);
+    if (footrestFrameDebug) {
+      this.debugModel.add(footrestFrameDebug);
+    }
 
     // seat parameter helpers
 
@@ -199,7 +264,7 @@ class WheelChair {
       (n) => in2mm(n / 2),
       true
     )
-      .addStartBracket(10, zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle))
+      .addStartBracket(50, zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle))
       .addEndBracket(
         app.parameters.seatDepth - 200,
         zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
@@ -217,11 +282,11 @@ class WheelChair {
       xAxis(),
       0.5,
       app,
-      in2mm,
+      (n) => in2mm(n) - config.helperThickness,
       false
     )
-      .addStartBracket(100, zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle))
-      .addEndBracket(100, zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle))
+      .addStartBracket(50, zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle))
+      .addEndBracket(50, zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle))
       .set(mm2in(app.parameters.frontSeatWidth))
       .blur()
       .hide();
@@ -229,16 +294,18 @@ class WheelChair {
     new InputDistanceHelper(
       "seatDepth",
       origin()
-        .add(yAxis().multiplyScalar(tubeType.THICK / 2))
-        .add(xAxis().multiplyScalar(-app.parameters.frontSeatWidth / 2 + in2mm(0.25))),
+        .add(zAxis().multiplyScalar(config.helperThickness / 2))
+        .add(yAxis().multiplyScalar(tubeType.THICK / 2)),
       zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       1,
       app,
-      in2mm,
-      true
+      (n) => in2mm(n) - config.helperThickness,
+      false
     )
-      .addStartBracket(100, xAxis())
-      .addEndBracket(100, xAxis())
+      .addStartBracket(50, xAxis())
+      .addEndBracket(50, xAxis())
+      .addStartBracket(50, xAxis(-1))
+      .addEndBracket(50, xAxis(-1))
       .set(mm2in(app.parameters.seatDepth))
       .blur()
       .hide();
@@ -473,7 +540,8 @@ class WheelChair {
               in2mm(1)
             )
           )
-        ),
+        )
+        .add(zAxis().multiplyScalar(+app.parameters.centerOfGravity)),
       xAxis(),
       deg2rad(180),
       200,

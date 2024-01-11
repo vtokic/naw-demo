@@ -1,4 +1,4 @@
-import("../typedef.js");
+import("../../typedef.js");
 import * as THREE from "three";
 
 class VectorHelper {

@@ -1,5 +1,5 @@
 import("../../typedef");
-import { deg2rad, xAxis, yAxis } from "../../util";
+import { deg2rad, origin, xAxis, yAxis, zAxis } from "../../util";
 import Decoration from "../Decoration";
 
 class BackrestClamp extends Decoration {
@@ -20,8 +20,11 @@ class BackrestClamp extends Decoration {
         object3D.receiveShadow = true;
       }
 
-      if (object3D.name && object3D.name === "bolt") {
+      if (object3D.name && object3D.name === "bolts") {
         object3D.material = app.assetLibrary.getMaterial("bolts");
+      } else if (object3D.name && object3D.name === "bracketbolts") {
+        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.rotateX(deg2rad(90) - app.parameters.backrestAngle);
       } else if (object3D.name && object3D.name === "clamp") {
         object3D.material = app.assetLibrary.getMaterial("blackmetal");
       } else if (object3D.name && object3D.name === "hinge") {
@@ -32,10 +35,21 @@ class BackrestClamp extends Decoration {
       }
     });
     const backrestOffset = app.parameters.backrestHeight - 100; // - (400 + app.parameters.backrestType * 400);
+    /*
     this.attachAt(
       xAxis()
         .set(node.knot.x, 0, 0)
         .add(yAxis().applyAxisAngle(xAxis(-1), seatAngle).multiplyScalar(backrestOffset))
+        .add(zAxis(-1).applyAxisAngle(xAxis(-1), seatAngle).multiplyScalar(11))
+        );
+        */
+    const backrestHeightOffset = app.parameters.backrestHeight - 100;
+    this.attachAt(
+      origin()
+        .clone()
+        .add(xAxis().multiplyScalar(node.knot.x))
+        .add(yAxis().applyAxisAngle(xAxis(-1), seatAngle).multiplyScalar(backrestHeightOffset))
+        .add(zAxis(-1).applyAxisAngle(xAxis(-1), seatAngle).multiplyScalar(11))
     );
     this.model.rotateY(Math.PI);
     this.model.rotateX(-Math.PI / 2 + seatAngle);

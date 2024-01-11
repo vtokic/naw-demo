@@ -43,8 +43,10 @@ class Configurator {
   materialControls;
   inputHelpers;
   markers;
-  constructor() {
+  constructor(options = {}) {
     const app = this;
+    this.ready = false;
+    this.config = Object.assign(config, options);
 
     const libraryProgress = (e) => {
       const n = Math.round(((e.detail.size - e.detail.remaining) / e.detail.size) * 100);
@@ -60,6 +62,10 @@ class Configurator {
     const libraryReady = () => {
       assetLibrary.removeEventListener("ready", libraryReady);
       assetLibrary.generatePresetMaterials();
+
+      // close the draco webworker
+      assetLibrary.dracoLoader.dispose();
+
       assetLibrary.freeze();
 
       const loading = document.querySelector("[data-cfg-loading]");
@@ -71,6 +77,7 @@ class Configurator {
       const sidebar = document.querySelector("[data-cfg-sidebar]");
       if (sidebar) sidebar.style.opacity = "1";
 
+      this.ready = true;
       this.init();
     };
     assetLibrary.addEventListener("ready", libraryReady);
@@ -85,7 +92,6 @@ class Configurator {
     const parameters = new InputParameters(input);
     garbageCollectorAll.rememberDisposable(parameters);
 
-    this.config = config;
     this.assetLibrary = assetLibrary;
     this.garbageCollector = garbageCollectorBuild;
     this.parameters = parameters;
@@ -112,22 +118,25 @@ class Configurator {
       stage.debug.add(axesHelper);
     }
 
-    this.build(this);
+    this.build();
 
     this.bindMarkers(this);
     this.bind(this);
   }
 
-  build() {
-    this.buildApply(this);
+  build(uv = false) {
+    this.buildApply(this, uv);
   }
 
-  buildApply(app) {
+  buildApply(app, uv) {
     app.garbageCollector.dispose();
     const wheelChair = new WheelChair(app);
 
     const wheelChairModel = wheelChair.getModel();
     app.materialControls = new MaterialControls(wheelChairModel);
+    if (uv) {
+      app.materialControls.rainbow();
+    }
 
     if (app.activeMarker) {
       app.activeMarker.suppressed = true;
@@ -208,6 +217,23 @@ class Configurator {
         document.querySelectorAll(`[data-cfg-input-group="all"]`).forEach((DOMElement) => {
           DOMElement.classList.add("active");
         });
+      },
+    });
+
+    // regenerate
+    garbageCollectorAll.addListener({
+      target: Array.from(document.querySelectorAll("#regenerate")),
+      event: "click",
+      listener: (e) => {
+        this.build();
+      },
+    });
+    // unicorn vomit
+    garbageCollectorAll.addListener({
+      target: Array.from(document.querySelectorAll("#unicorn")),
+      event: "click",
+      listener: (e) => {
+        this.build(true);
       },
     });
   }

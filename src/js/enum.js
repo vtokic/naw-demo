@@ -59,6 +59,39 @@ export const camberRiserClampType = {
 Object.freeze(camberRiserClampType);
 
 /**
+ * types of `ImperialInputOptions.handrimType`.
+ * @readonly
+ * @enum {Boolean}
+ */
+export const handrimType = {
+  ROUND: 0,
+  OBLONG: 1,
+};
+Object.freeze(handrimType);
+
+/**
+ * types of `ImperialInputOptions.footrestType`.
+ * @readonly
+ * @enum {Boolean}
+ */
+export const footrestType = {
+  PLATE: 0,
+  OPENLOOP: 1,
+};
+Object.freeze(footrestType);
+
+/**
+ * types of `ImperialInputOptions.seatPillow`.
+ * @readonly
+ * @enum {Boolean}
+ */
+export const seatPillow = {
+  NO: 0,
+  YES: 1,
+};
+Object.freeze(seatPillow);
+
+/**
  * types of loadable asset types
  * @readonly
  * @enum {Number}
@@ -68,6 +101,7 @@ export const assetType = {
   HDRI: 1,
   TEXTURE: 2,
   MATERIAL: 3,
+  DRACO: 4,
 };
 Object.freeze(assetType);
 
@@ -105,3 +139,15 @@ export const inputGroup = {
   rearWheelDiameter: 25,
 };
 Object.freeze(inputGroup);
+
+/**
+ * input groups for camera and highlight control
+ * @readonly
+ * @enum {Number}
+ */
+export const paintGroup = {
+  FRAMES: 0,
+  PLATES: 1,
+  RIMS: 2,
+};
+Object.freeze(paintGroup);

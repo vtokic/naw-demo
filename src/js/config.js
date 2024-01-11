@@ -1,6 +1,15 @@
 import("./typedef.js");
 import * as THREE from "three";
-import { backrestType, assetType, seatType, camberRiserClampType, inputGroup } from "./enum.js";
+import {
+  backrestType,
+  assetType,
+  seatType,
+  camberRiserClampType,
+  inputGroup,
+  handrimType,
+  footrestType,
+  seatPillow,
+} from "./enum.js";
 
 export const config = {
   debug: true,
@@ -14,26 +23,33 @@ export const config = {
    * @type {ImperialInputOptions}
    */
   defaultInput: {
-    camberRiserClampType: camberRiserClampType.GUARD,
-    seatType: seatType.HARD,
-    rearSeatWidth: 18,
+    rearSeatWidth: 16,
     seatTaper: 0,
-    frontSeatWidth: 12,
-    seatDepth: 16,
-    frameDepthExtension: 3,
-    rearSeatHeight: 17,
-    frontSeatHeight: 18,
-    frontAngle: 85,
-    seatToFootrest: 16,
-    footrestAngle: 10,
-    footrestWidth: 12.5,
+    frontSeatWidth: 13.5,
+    seatDepth: 16.5,
+    seatType: seatType.HARD,
+    seatPillow: seatPillow.YES,
+
+    rearSeatHeight: 16,
+    frontSeatHeight: 18.5,
+    frameDepthExtension: 1,
+    frontAngle: 90,
+
     backrestType: backrestType.MEDIUM,
-    backrestHeight: 14.5,
+    backrestHeight: 14,
     backrestAngle: 90,
-    centerOfGravity: 0,
-    rearWheelSpacing: 0.5,
-    rearWheelCamber: 4,
+
+    seatToFootrest: 15.5,
+    footrestAngle: 5,
+    footrestWidth: 0,
+    footrestType: footrestType.PLATE,
+
+    centerOfGravity: 2.5,
+    rearWheelCamber: 2,
+    rearWheelSpacing: 1,
     rearWheelDiameter: 24,
+    camberRiserClampType: camberRiserClampType.GUARD,
+    handrimType: handrimType.ROUND,
   },
 
   cameraPositions: {
@@ -122,11 +138,11 @@ export const config = {
       camera: new THREE.Vector3(-1170, -100, 60),
       target: new THREE.Vector3(0, -170, 70),
     },
-    [inputGroup.rearWheelSpacing]: {
+    [inputGroup.rearWheelCamber]: {
       camera: new THREE.Vector3(0, -150, -1250),
       target: new THREE.Vector3(0, -170, 60),
     },
-    [inputGroup.rearWheelCamber]: {
+    [inputGroup.rearWheelSpacing]: {
       camera: new THREE.Vector3(0, -150, -1250),
       target: new THREE.Vector3(0, -170, 60),
     },
@@ -143,92 +159,86 @@ export const config = {
   assets: [
     {
       name: "backrest",
-      url: "gltf/backrest.glb",
-      type: assetType.GLTF,
+      url: "gltf/backrest.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "backrest_clamp",
-      url: "gltf/backrest_clamp.glb",
-      type: assetType.GLTF,
+      url: "gltf/backrest_clamp.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "brake",
-      url: "gltf/brake.glb",
-      type: assetType.GLTF,
+      url: "gltf/brake.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "camber",
-      url: "gltf/camber.glb",
-      type: assetType.GLTF,
+      url: "gltf/camber.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "cambertubeclamp",
-      url: "gltf/cambertubeclamp.glb",
-      type: assetType.GLTF,
+      url: "gltf/cambertubeclamp.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "caster",
-      url: "gltf/caster.glb",
-      type: assetType.GLTF,
+      url: "gltf/caster.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "clothesguard",
-      url: "gltf/clothesguard.glb",
-      type: assetType.GLTF,
+      url: "gltf/clothesguard.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "endcap",
-      url: "gltf/endcap.glb",
-      type: assetType.GLTF,
+      url: "gltf/endcap.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "footrest",
-      url: "gltf/footrest.glb",
-      type: assetType.GLTF,
+      url: "gltf/footrest.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "hinge",
-      url: "gltf/hinge.glb",
-      type: assetType.GLTF,
+      url: "gltf/hinge.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "mainframe",
-      url: "gltf/mainframe.glb",
-      type: assetType.GLTF,
-      options: {},
-    },
-    {
-      name: "riserclamp_clean",
-      url: "gltf/riserclamp_clean.glb",
-      type: assetType.GLTF,
+      url: "gltf/mainframe.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "riserclamp_guard",
-      url: "gltf/riserclamp_mount.glb",
-      type: assetType.GLTF,
+      url: "gltf/riserclamp_mount.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "tubeclamp",
-      url: "gltf/tubeclamp.glb",
-      type: assetType.GLTF,
+      url: "gltf/tubeclamp.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
       name: "wheel",
-      url: "gltf/wheel.glb",
-      type: assetType.GLTF,
+      url: "gltf/vapor-wheel.draco.glb",
+      type: assetType.DRACO,
       options: {},
     },
     {
@@ -252,6 +262,13 @@ export const config = {
     {
       name: "surface_imperfections_normals",
       url: "textures/surface_imperfections_normals.jpg",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "fabric_normals",
+      //url: "textures/fabric_normals.jpg",
+      url: "textures/cloth_normal.jpg",
       type: assetType.TEXTURE,
       options: {},
     },

@@ -147,13 +147,15 @@ class SceneController extends EventTarget {
     this.plane = this.addWorldPlane(app);
 
     this.stats = new Stats();
-    this.stats.dom.style.width = "80px";
-    this.stats.dom.style.maxWidth = "80px";
-    this.stats.dom.style.position = "fixed";
-    this.stats.dom.style.left = "auto";
-    this.stats.dom.style.right = "508px";
-    this.stats.dom.style.top = "8px";
-    document.body.appendChild(this.stats.dom);
+    if (config.debug) {
+      this.stats.dom.style.width = "80px";
+      this.stats.dom.style.maxWidth = "80px";
+      this.stats.dom.style.position = "fixed";
+      this.stats.dom.style.left = "auto";
+      this.stats.dom.style.right = "508px";
+      this.stats.dom.style.top = "8px";
+      document.body.appendChild(this.stats.dom);
+    }
 
     this.ready();
   }
@@ -219,7 +221,10 @@ class SceneController extends EventTarget {
    */
   setupCameraControls() {
     const controls = new OrbitControls(this.camera, this.renderer.domElement);
-
+    /*
+    controls.enablePan = false;
+    controls.enableZoom = false;
+    */
     controls.minDistance = 50;
     controls.maxDistance = 3000;
     controls.target = config.cameraPositions[inputGroup.ALL].target;
@@ -338,7 +343,7 @@ class SceneController extends EventTarget {
 
     const dirLight = new THREE.DirectionalLight(0xffffff, 5);
     // dirLight.position.set(1000, 700, 1000);
-    dirLight.position.set(0, 1000, 100);
+    dirLight.position.set(300, 1000, 500);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 4096;
     dirLight.shadow.mapSize.height = 4096;

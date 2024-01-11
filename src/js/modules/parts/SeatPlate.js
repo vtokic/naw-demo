@@ -4,7 +4,6 @@ import { tubeType } from "../../enum";
 import { deg2rad, in2mm, rad2deg, xAxis, yAxis, zAxis } from "../../util";
 import Plate from "../Plate";
 import SplineNode from "../SplineNode";
-import VectorHelper from "../../helpers/VectorHelper";
 
 class SeatPlate extends Plate {
   /**
@@ -18,7 +17,7 @@ class SeatPlate extends Plate {
   constructor(frameNodes, seatAngle, app) {
     super("seat_plate", app);
     this.cornerRadius = in2mm(0.5);
-    this.thickenss = 4;
+    this.thickness = 4;
 
     // create one side of the seat plate (along the frame).
 
@@ -32,7 +31,9 @@ class SeatPlate extends Plate {
     );
     this.nodes.push(adjustToTube(adjust(origin, originOffset)));
 
-    origin.controlAfter = origin.knot.clone().add(xAxis());
+    origin.controlAfter = origin.knot.clone().add(xAxis().multiplyScalar(5));
+    //origin.controlBefore = origin.knot.clone().add(xAxis().multiplyScalar(5));
+    origin.mirrorBefore();
 
     // corner
     this.arc("back corner", this.cornerRadius, deg2rad(90), new THREE.Vector3(0, 0, 1));

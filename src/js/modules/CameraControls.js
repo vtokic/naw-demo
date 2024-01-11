@@ -20,10 +20,18 @@ class CameraControls {
   }
 
   tempFocus(target) {
+    if (
+      this.nextCameraPosition == config.cameraPositions[target].camera &&
+      this.nextTargetPosition == config.cameraPositions[target].target
+    ) {
+      // we're already running this camera move, do nothing
+      return;
+    }
+
     clearTimeout(this.delay);
     if (!this.currentCameraPosition && this.cursor === 1) {
-      this.currentCameraPosition = this.camera.position.clone();
-      this.currentTargetPosition = this.controls.target.clone();
+      // this.currentCameraPosition = this.camera.position.clone();
+      // this.currentTargetPosition = this.controls.target.clone();
     }
     this.lastCameraPosition = this.camera.position.clone();
     this.lastTargetPosition = this.controls.target.clone();
@@ -53,14 +61,14 @@ class CameraControls {
     this.lastTargetPosition = this.controls.target.clone();
     this.nextCameraPosition = config.cameraPositions[target].camera;
     this.nextTargetPosition = config.cameraPositions[target].target;
-    this.currentCameraPosition = undefined;
-    this.currentTargetPosition = undefined;
+    this.currentCameraPosition = config.cameraPositions[target].camera;
+    this.currentTargetPosition = config.cameraPositions[target].target;
 
     this.applyFocus();
   }
 
   applyFocus() {
-    // return;
+    return;
     cancelAnimationFrame(this.animationFrame);
     this.cursor = 0;
 

@@ -2,7 +2,7 @@ import("../../typedef");
 import * as THREE from "three";
 import Decoration from "../Decoration";
 import { tubeType } from "../../enum";
-import { in2mm, xAxis, yAxis } from "../../util";
+import { deg2rad, in2mm, xAxis, yAxis, zAxis } from "../../util";
 
 class Brake extends Decoration {
   /**
@@ -22,28 +22,34 @@ class Brake extends Decoration {
         object3D.receiveShadow = true;
       }
 
-      const fixedRotation = 1; // this should be replaced with a calcultaion based on wheel offset and camber
+      const min = app.parameters.rearWheelSpacing.min;
+      const max = app.parameters.rearWheelSpacing.max;
+      const step = app.parameters.rearWheelSpacing.step;
+      const count = app.parameters.rearWheelSpacing.labels.length - 1;
+      const n = app.parameters.rearWheelSpacing.imperial;
+      const rotationMin = deg2rad(0);
+      const rotationMax = deg2rad(60);
+      const int = (n - min) / step / count;
+
+      const rotation = int * (rotationMax - rotationMin) + rotationMin;
+
+      const pos = zAxis()
+        .multiplyScalar(in2mm(1.75))
+        .add(yAxis(-1).applyAxisAngle(zAxis(), rotation).multiplyScalar(35))
+        .add(yAxis().multiplyScalar(35));
 
       if (object3D.name && object3D.name === "brakeBolts") {
         object3D.material = app.assetLibrary.getMaterial("bolts");
-        object3D.position.set(
-          Math.sin(fixedRotation) * 35,
-          Math.cos(fixedRotation) * 35,
-          in2mm(1.75)
-        );
+        object3D.position.set(pos.x, pos.y, pos.z);
       } else if (object3D.name && object3D.name === "brake") {
         object3D.material = app.assetLibrary.getMaterial("blackmetal");
-        object3D.position.set(
-          Math.sin(fixedRotation) * 35,
-          Math.cos(fixedRotation) * 35,
-          in2mm(1.75)
-        );
+        object3D.position.set(pos.x, pos.y, pos.z);
       } else if (object3D.name && object3D.name === "clampBolts") {
         object3D.material = app.assetLibrary.getMaterial("bolts");
-        object3D.rotateZ(fixedRotation);
+        object3D.rotateZ(rotation);
       } else if (object3D.name && object3D.name === "clamp") {
         object3D.material = app.assetLibrary.getMaterial("blackmetal");
-        object3D.rotateZ(fixedRotation);
+        object3D.rotateZ(rotation);
       }
     });
 

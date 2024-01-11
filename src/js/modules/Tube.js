@@ -1,7 +1,7 @@
 import("../typedef");
 import * as THREE from "three";
 import SplineNode from "./SplineNode";
-import VectorHelper from "../helpers/VectorHelper.js";
+import VectorHelper from "./helpers/VectorHelper.js";
 import { in2mm, mirror } from "../util";
 import { tubeType } from "../enum";
 
@@ -334,6 +334,7 @@ class Tube {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
+    mesh.name = "tube";
     group.add(mesh);
 
     // close the start of the tube

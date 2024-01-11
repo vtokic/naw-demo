@@ -109,6 +109,20 @@
               <div data-cfg-input="frontSeatWidth"></div>
               <hr />
               <div data-cfg-input="seatDepth"></div>
+              <div>
+                <label for="camberRiserClampType" class="form-label"> Clothes Guard: </label>
+                <select id="camberRiserClampType" class="form-select">
+                  <option value="0">No</option>
+                  <option value="1" selected>Yes</option>
+                </select>
+              </div>
+              <div>
+                <label for="seatPillow" class="form-label"> Pillow: </label>
+                <select id="seatPillow" class="form-select">
+                  <option value="0">No</option>
+                  <option value="1" selected>Yes</option>
+                </select>
+              </div>
 
               <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
             </div>
@@ -127,6 +141,13 @@
               <div data-cfg-input="seatToFootrest"></div>
               <div data-cfg-input="footrestAngle"></div>
               <div data-cfg-input="footrestWidth"></div>
+              <div>
+                <label for="footrestType" class="form-label"> Footrest Type: </label>
+                <select id="footrestType" class="form-select">
+                  <option value="0" selected>Plate</option>
+                  <option value="1">Open Loop</option>
+                </select>
+              </div>
 
               <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
             </div>
@@ -147,15 +168,10 @@
               <hr />
               <div data-cfg-input="rearWheelDiameter"></div>
               <div>
-                <label for="camberRiserClampType" class="form-label"
-                  >Clothes Guard:
-                  <span class="current-value text-primary"></span>
-                  <span class="next-value" style="color: #aaaaaa"></span>
-                  <span class="caution-value text-warning"></span>
-                </label>
-                <select id="camberRiserClampType" class="form-select">
-                  <option value="0">No</option>
-                  <option value="1" selected>Yes</option>
+                <label for="handrimType" class="form-label"> Handrim Type: </label>
+                <select id="handrimType" class="form-select">
+                  <option value="0" selected>Round</option>
+                  <option value="1">Oblong</option>
                 </select>
               </div>
 
@@ -169,6 +185,8 @@
     <div class="fixed-bottom p-1">
       <button id="toggleModel" class="btn btn-sm btn-dark float-start m-1">Toggle Model</button>
       <button id="toggleDebug" class="btn btn-sm btn-dark float-start m-1">Toggle Helpers</button>
+      <button id="unicorn" class="btn btn-sm btn-dark float-start m-1">Unicorn Vomit</button>
+      <button id="regenerate" class="btn btn-sm btn-dark float-start m-1">Restore</button>
       <a class="btn btn-sm btn-dark float-end m-1" href="jsdoc/" target="_blank" role="button"
         >jsDoc</a
       >

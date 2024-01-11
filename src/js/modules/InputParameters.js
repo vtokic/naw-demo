@@ -86,6 +86,7 @@ class InputParameters {
     this.frontSeatWidth.imperial = inputs.frontSeatWidth;
     this.seatDepth.imperial = inputs.seatDepth;
     this.seatType = +inputs.seatType;
+    this.seatPillow = +inputs.seatPillow;
 
     // frame
     this.rearSeatHeight.imperial = inputs.rearSeatHeight;
@@ -101,7 +102,8 @@ class InputParameters {
     // footrest
     this.seatToFootrest.imperial = inputs.seatToFootrest;
     this.footrestAngle.imperial = inputs.footrestAngle;
-    this.footrestWidth = this.sanitizeFootrestWidth(inputs.footrestWidth, this.frontSeatWidth); // ???
+    this.footrestWidth = 0; // ???
+    this.footrestType = +inputs.footrestType;
 
     // wheels
     this.centerOfGravity.imperial = inputs.centerOfGravity;
@@ -109,6 +111,7 @@ class InputParameters {
     this.rearWheelSpacing.imperial = inputs.rearWheelSpacing;
     this.rearWheelDiameter.imperial = inputs.rearWheelDiameter;
     this.camberRiserClampType = +inputs.camberRiserClampType;
+    this.handrimType = +inputs.handrimType;
   }
 
   /**
@@ -123,6 +126,7 @@ class InputParameters {
       frontSeatWidth: this.frontSeatWidth.imperial,
       seatDepth: this.seatDepth.imperial,
       seatType: this.seatType,
+      seatPillow: this.seatPillow,
 
       // frame
       rearSeatHeight: this.rearSeatHeight.imperial,
@@ -139,6 +143,7 @@ class InputParameters {
       seatToFootrest: this.seatToFootrest.imperial,
       footrestAngle: this.footrestAngle.imperial,
       footrestWidth: mm2in(this.footrestWidth), // ???
+      footrestType: this.footrestType,
 
       // wheels
       centerOfGravity: this.centerOfGravity.imperial,
@@ -146,25 +151,8 @@ class InputParameters {
       rearWheelCamber: this.rearWheelCamber.imperial,
       rearWheelDiameter: this.rearWheelDiameter.imperial,
       camberRiserClampType: this.camberRiserClampType,
+      handrimType: this.handrimType,
     };
-  }
-
-  /**
-   * For the existing "square frame" variant, simply constrain to 2.5" less than `frontSeatWidth`.
-   *
-   * @todo The definition is false, and the logic is wrong. This input is unused for now and instead derived from model.
-   * - note: It will become relevant in "V frame" and "Y frame" models.
-   *
-   * @param {Number} footrestWidth `Number` input width in inches.
-   * @param {Number} frontSeatWidth `Number` sanitized front seat width.
-   * @returns {Number} `Number` sanitized footrest width in milimeters.
-   */
-  sanitizeFootrestWidth(footrestWidth, frontSeatWidth) {
-    let sanitizedFootrestWidth = in2mm(footrestWidth);
-    const footrestWidthConstraint = in2mm(2.5);
-
-    sanitizedFootrestWidth = frontSeatWidth - footrestWidthConstraint;
-    return sanitizedFootrestWidth;
   }
 }
 

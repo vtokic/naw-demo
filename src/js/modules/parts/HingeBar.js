@@ -4,7 +4,6 @@ import { deg2rad, xAxis, zAxis, origin, in2mm } from "../../util.js";
 import Tube from "../Tube";
 import * as THREE from "three";
 import { pinOrigin } from "../decorations/Hinge.js";
-import VectorHelper from "../../helpers/VectorHelper.js";
 
 class HingeBar extends Tube {
   /**

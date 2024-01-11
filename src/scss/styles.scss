@@ -77,6 +77,15 @@ body {
   & > * {
     pointer-events: auto;
   }
+  .marker {
+    display: none;
+    &.focus {
+      display: block;
+      &.hidden {
+        display: none;
+      }
+    }
+  }
 }
 
 .marker {

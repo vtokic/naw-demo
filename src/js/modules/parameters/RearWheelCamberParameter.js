@@ -1,7 +1,7 @@
 import("../../typedef.js");
 import { config } from "../../config.js";
 import Parameter from "../Parameter.js";
-import { deg2rad, rad2deg } from "../../util.js";
+import { deg2rad, in2mm, mm2in, rad2deg } from "../../util.js";
 
 class RearWheelCamberParameter extends Parameter {
   /**
@@ -31,7 +31,20 @@ class RearWheelCamberParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = [];
+    this.dependents = ["rearWheelSpacing"];
+  }
+
+  constrain(value, from) {
+    if (from === "rearWheelSpacing") {
+      if (+this.inputParameters.rearWheelSpacing.imperial === 0.5) {
+        value = 0;
+      } else if (+this.inputParameters.rearWheelSpacing.imperial === 0.75) {
+        value = Math.min(deg2rad(2), value);
+      }
+    }
+
+    value = super.constrain(value);
+    return value;
   }
 }
 

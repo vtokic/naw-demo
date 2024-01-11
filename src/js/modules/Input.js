@@ -111,6 +111,14 @@ class Input {
       });
 
       this.garbageCollectorAll.addListener({
+        target: this.target,
+        event: "mouseup",
+        listener: (e) => {
+          this.upListener(e);
+        },
+      });
+
+      this.garbageCollectorAll.addListener({
         target: this.inputContainer,
         event: "mouseenter",
         listener: (e) => {
@@ -204,6 +212,10 @@ class Input {
       this.app.inputHelpers[e.target.id].show().focus().set(e.target.value);
       this.app.stage.render();
     }
+
+    if (config.cameraPositions[inputGroup[e.target.id]]) {
+      this.app.controls.tempFocus(inputGroup[e.target.id]);
+    }
   }
 
   /**
@@ -237,6 +249,10 @@ class Input {
       0
     );
     this.app.build();
+    // this.app.controls.restoreFocus();
+    if (this.app.inputHelpers[e.target.id] && this.focus) {
+      this.app.inputHelpers[e.target.id].show().focus();
+    }
   }
 
   /**
@@ -251,7 +267,7 @@ class Input {
       if (config.cameraPositions[inputGroup[e.target.id]]) {
         this.app.controls.tempFocus(inputGroup[e.target.id]);
       }
-      this.app.inputHelpers[e.target.id].show();
+      this.app.inputHelpers[e.target.id].show().focus();
       this.app.stage.render();
     }
   }
@@ -265,10 +281,8 @@ class Input {
     if (typeof this.app.inputHelpers[e.target.id] !== "undefined") {
       this.focus = false;
       this.app.focus = undefined;
-      if (config.cameraPositions[inputGroup[e.target.id]]) {
-        this.app.controls.restoreFocus();
-      }
-      this.app.inputHelpers[e.target.id].hide();
+      this.app.controls.restoreFocus();
+      this.app.inputHelpers[e.target.id].hide().blur();
       this.app.stage.render();
     }
   }
@@ -283,9 +297,11 @@ class Input {
     const targetInput = e.target.querySelector("input");
     if (!this.focus) {
       if (targetInput && typeof this.app.inputHelpers[targetInput.id] !== "undefined") {
+        /*
         if (config.cameraPositions[inputGroup[targetInput.id]]) {
-          this.app.controls.tempFocus(inputGroup[targetInput.id]);
+          // this.app.controls.tempFocus(inputGroup[targetInput.id]);
         }
+        */
         this.app.inputHelpers[targetInput.id].show();
         this.app.stage.render();
       }
@@ -302,12 +318,25 @@ class Input {
     const targetInput = e.target.querySelector("input");
     if (!this.focus) {
       if (targetInput && typeof this.app.inputHelpers[targetInput.id] !== "undefined") {
+        /*
         if (config.cameraPositions[inputGroup[targetInput.id]]) {
-          this.app.controls.restoreFocus();
+           this.app.controls.restoreFocus();
         }
+        */
         this.app.inputHelpers[targetInput.id].hide();
         this.app.stage.render();
       }
+    }
+  }
+
+  /**
+   *  happens when mouse is released while dragging input
+   *
+   * @param {*} e
+   */
+  upListener(e) {
+    if (this.focus) {
+      // this.target.blur();
     }
   }
 }

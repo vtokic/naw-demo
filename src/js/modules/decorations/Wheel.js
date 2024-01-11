@@ -22,10 +22,50 @@ class Wheel extends Decoration {
         object3D.receiveShadow = true;
       }
 
+      /*
       if (object3D.name && object3D.name === "wheel") {
         object3D.material = app.assetLibrary.getMaterial("blackmetal");
       } else if (object3D.name && object3D.name === "tire") {
         object3D.material = app.assetLibrary.getMaterial("silicone");
+      } else if (object3D.name && object3D.name === "brackets") {
+        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+      } else if (object3D.name && object3D.name === "handrim") {
+        object3D.material = app.assetLibrary.getMaterial("tube");
+      } else if (object3D.name && object3D.name === "bolts") {
+        object3D.material = app.assetLibrary.getMaterial("bolts");
+      }
+      */
+
+      if (object3D.name && object3D.name === "axle") {
+        object3D.material = app.assetLibrary.getMaterial("bolts");
+      } else if (object3D.name && object3D.name === "bearing") {
+        object3D.material = app.assetLibrary.getMaterial("bolts");
+      } else if (object3D.name && object3D.name === "bolts") {
+        object3D.material = app.assetLibrary.getMaterial("bolts");
+      } else if (object3D.name && object3D.name === "brackets") {
+        object3D.material = app.assetLibrary.getMaterial("steel");
+      } else if (object3D.name && object3D.name === "handrim_oblong") {
+        object3D.material = app.assetLibrary.getMaterial("tube");
+        object3D.visible = !!+app.parameters.handrimType;
+      } else if (object3D.name && object3D.name === "handrim_round") {
+        object3D.material = app.assetLibrary.getMaterial("tube");
+        object3D.visible = !+app.parameters.handrimType;
+      } else if (object3D.name && object3D.name === "hub") {
+        object3D.material = app.assetLibrary.getMaterial("tube");
+      } else if (object3D.name && object3D.name === "hubcap") {
+        object3D.material = app.assetLibrary.getMaterial("sanded");
+      } else if (object3D.name && object3D.name === "nipples") {
+        object3D.material = app.assetLibrary.getMaterial("bolts");
+      } else if (object3D.name && object3D.name === "rim") {
+        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+      } else if (object3D.name && object3D.name === "spokes") {
+        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+      } else if (object3D.name && object3D.name === "tire") {
+        object3D.material = app.assetLibrary.getMaterial("silicone");
+        object3D.visible = true;
+      } else if (object3D.name && object3D.name === "tire2") {
+        object3D.material = app.assetLibrary.getMaterial("silicone");
+        object3D.visible = false;
       }
     });
 
@@ -36,7 +76,7 @@ class Wheel extends Decoration {
 
     const hubWidth = in2mm(3);
     const axle = new THREE.Vector3(
-      (+app.parameters.rearSeatWidth + hubWidth) / 2 + app.parameters.rearWheelSpacing,
+      (+app.parameters.rearSeatWidth + hubWidth) / 2 + app.parameters.rearWheelSpacing - 20,
       -(app.parameters.rearSeatHeight - tubeType.THICK / 2) + app.parameters.rearWheelDiameter / 2,
       app.parameters.centerOfGravity
     );

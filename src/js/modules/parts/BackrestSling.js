@@ -2,8 +2,8 @@ import("../../typedef.js");
 import { tubeType } from "../../enum.js";
 import { deg2rad, in2mm, xAxis, yAxis, zAxis } from "../../util.js";
 import Tube from "../Tube";
-import VectorHelper from "../../helpers/VectorHelper.js";
-import DistanceHelper from "../../helpers/DistanceHelper.js";
+import VectorHelper from "../helpers/VectorHelper.js";
+import DistanceHelper from "../helpers/DistanceHelper.js";
 import SplineNode from "../SplineNode.js";
 import Backrest from "../decorations/Backrest.js";
 

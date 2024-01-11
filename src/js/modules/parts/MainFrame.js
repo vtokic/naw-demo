@@ -1,7 +1,6 @@
 import("../../typedef.js");
 import { assert, in2mm, origin, rad2deg, xAxis, yAxis, zAxis } from "../../util";
-import DistanceHelper from "../../helpers/DistanceHelper.js";
-import VectorHelper from "../../helpers/VectorHelper.js";
+import DistanceHelper from "../helpers/DistanceHelper.js";
 import Tube from "../Tube";
 import * as THREE from "three";
 import Hinge from "../decorations/Hinge.js";

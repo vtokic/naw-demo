@@ -28,7 +28,7 @@ class RearSeatWidthParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = ["frontSeatWidth"];
+    this.dependents = ["frontSeatWidth", "seatTaper"];
   }
 
   constrain(value, name) {

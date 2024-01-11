@@ -1,7 +1,7 @@
-import("../typedef.js");
+import("../../typedef.js");
 import * as THREE from "three";
-import { deg2rad, xAxis, zAxis } from "../util.js";
-import { config } from "../config.js";
+import { deg2rad, xAxis, zAxis } from "../../util.js";
+import { config } from "../../config.js";
 
 class InputDistanceHelper {
   /**
@@ -108,8 +108,8 @@ class InputDistanceHelper {
   }
 
   blur() {
-    this.material.color = new THREE.Color(0x0d6efd);
-    //this.material.color = new THREE.Color(0xffffff);
+    // this.material.color = new THREE.Color(0x0d6efd);
+    this.material.color = new THREE.Color(0xffffff);
     return this;
   }
 

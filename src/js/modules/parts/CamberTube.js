@@ -28,9 +28,12 @@ class CamberTube extends Tube {
     }
 
     const origin = new THREE.Vector3(
-      app.parameters.rearSeatWidth / 2 + app.parameters.rearWheelSpacing - camberOffset,
+      +app.parameters.rearSeatWidth / 2 -
+        tubeType.THICK / 2 +
+        app.parameters.rearWheelSpacing -
+        camberOffset,
       -(app.parameters.rearSeatHeight - tubeType.THICK / 2) + app.parameters.rearWheelDiameter / 2,
-      app.parameters.centerOfGravity
+      +app.parameters.centerOfGravity
     );
 
     // rear wheel angle causes some offset

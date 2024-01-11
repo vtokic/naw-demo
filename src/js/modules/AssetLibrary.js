@@ -3,6 +3,7 @@ import { assetType } from "../enum.js";
 import * as THREE from "three";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 
 class AssetLibrary extends EventTarget {
   /**
@@ -42,6 +43,10 @@ class AssetLibrary extends EventTarget {
 
     this.remaining = 0;
     this.size = 0;
+
+    // initiate draco decoder for compressed gltf files
+    this.dracoLoader = new DRACOLoader();
+    this.dracoLoader.setDecoderPath("draco/");
   }
 
   addEventListener(ev, fn) {
@@ -117,7 +122,7 @@ class AssetLibrary extends EventTarget {
         },
       });
 
-      if (asset.type === assetType.GLTF) {
+      if (asset.type === assetType.GLTF || asset.type === assetType.DRACO) {
         this.dispatchEvent(assetAdded);
         this.loadGLTF(asset);
       } else if (asset.type === assetType.HDRI) {
@@ -143,6 +148,11 @@ class AssetLibrary extends EventTarget {
   async loadGLTF(asset) {
     try {
       const loader = new GLTFLoader();
+
+      if (asset.type === assetType.DRACO) {
+        loader.setDRACOLoader(this.dracoLoader);
+      }
+
       this.gltfs[asset.name] = await new Promise((resolve, reject) => {
         loader.load(asset.url, resolve, undefined, () => {
           throw `Failed to load GLTF file "${asset.url}" to the library.`;
@@ -155,13 +165,15 @@ class AssetLibrary extends EventTarget {
        *
        * @event AssetLibrary#assetLoaded
        * @type {CustomEvent}
-       * @property {Number} detail.name - asset name.
+       * @property {String} detail.name - asset name.
+       * @property {Number} detail.type - asset type.
        * @property {Number} detail.remaining - `Number` of items left to be loaded.
        * @property {Number} detail.size - `Number` of all items in the library.
        */
       const assetLoaded = new CustomEvent("assetLoaded", {
         detail: {
           name: asset.name,
+          type: asset.type,
           remaining: this.remaining,
           size: this.size,
         },
@@ -215,6 +227,7 @@ class AssetLibrary extends EventTarget {
       const assetLoaded = new CustomEvent("assetLoaded", {
         detail: {
           name: asset.name,
+          type: asset.type,
           remaining: this.remaining,
           size: this.size,
         },
@@ -264,6 +277,7 @@ class AssetLibrary extends EventTarget {
       const assetLoaded = new CustomEvent("assetLoaded", {
         detail: {
           name: asset.name,
+          type: asset.type,
           remaining: this.remaining,
           size: this.size,
         },
@@ -279,7 +293,7 @@ class AssetLibrary extends EventTarget {
    * @param {String} name `String` name of the Texture asset in the library.
    * @returns {THREE.DataTexture} the loaded Texture.
    */
-  getTexture(name) {
+  getTexture(name, wrapT = 1, wrapS = 1) {
     if (this.remaining > 0) {
       throw new Error(
         "Could not retreive texture. - Assets are still loading. Library should not be invoked before it's ready."
@@ -290,7 +304,13 @@ class AssetLibrary extends EventTarget {
       );
     }
 
-    return this.textures[name].clone();
+    const texture = this.textures[name].clone();
+
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.repeat.set(wrapT, wrapS);
+
+    return texture;
   }
 
   /**
@@ -311,31 +331,37 @@ class AssetLibrary extends EventTarget {
   /**
    * Retrieves a copy of the Material asset from the library.
    * @param {String} name `String` name of the Material asset in the library.
+   * @param {*} color if you don't want the default color.
    * @returns {THREE.Material} a clone of the stored Material.
    */
-  getMaterial(name) {
+  getMaterial(name, color = false) {
     if (!this.materials.hasOwnProperty(name)) {
       throw new Error(
         `Could not retreive material. - No entry with the name "${name}" in the material library.`
       );
     }
 
-    return this.materials[name].clone();
+    const material = this.materials[name].clone();
+    if (color !== false) {
+      material.color.set(color);
+    }
+
+    return material;
   }
 
   /**
    * Once all the textures have been loaded, call this to generate material presets
    */
   generatePresetMaterials() {
-    const surfaceImperfectionsRoughness = this.getTexture("surface_imperfections_roughness");
-    surfaceImperfectionsRoughness.wrapT = THREE.RepeatWrapping;
-    surfaceImperfectionsRoughness.wrapS = THREE.RepeatWrapping;
-    surfaceImperfectionsRoughness.repeat.set(10, 10);
+    const surfaceImperfectionsRoughness = this.getTexture(
+      "surface_imperfections_roughness",
+      13,
+      13
+    );
 
-    const surfaceImperfectionsNormals = this.getTexture("surface_imperfections_normals");
-    surfaceImperfectionsNormals.wrapT = THREE.RepeatWrapping;
-    surfaceImperfectionsNormals.wrapS = THREE.RepeatWrapping;
-    surfaceImperfectionsNormals.repeat.set(10, 10);
+    const surfaceImperfectionsNormals = this.getTexture("surface_imperfections_normals", 10, 10);
+
+    const fabricNormals = this.getTexture("fabric_normals", 4, 4);
 
     const tubeMaterial = new THREE.MeshPhysicalMaterial({
       // color: 0x99a4a6,
@@ -414,6 +440,30 @@ class AssetLibrary extends EventTarget {
     siliconeMaterial.envMapIntensity = 1;
     siliconeMaterial.needsUpdate = true;
     this.storeMaterial("silicone", siliconeMaterial);
+
+    const rubberMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      side: 0,
+      metalness: 0.2,
+      roughness: 1,
+      roughnessMap: surfaceImperfectionsRoughness,
+      normalMap: surfaceImperfectionsNormals,
+    });
+    siliconeMaterial.envMapIntensity = 1;
+    siliconeMaterial.needsUpdate = true;
+    this.storeMaterial("rubber", rubberMaterial);
+
+    const fabricMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      // color: 0x550000,
+      side: 0,
+      metalness: 0.2,
+      roughness: 1,
+      normalMap: fabricNormals,
+    });
+    siliconeMaterial.envMapIntensity = 1;
+    siliconeMaterial.needsUpdate = true;
+    this.storeMaterial("fabric", fabricMaterial);
 
     const plasticMaterial = new THREE.MeshPhysicalMaterial({
       color: 0x000000,

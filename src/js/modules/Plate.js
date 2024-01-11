@@ -1,8 +1,10 @@
 import("../typedef");
 import * as THREE from "three";
+import { LoopSubdivision } from "three-subdivide";
 import SplineNode from "./SplineNode";
-import VectorHelper from "../helpers/VectorHelper.js";
-import { deg2rad, in2mm } from "../util.js";
+import VectorHelper from "./helpers/VectorHelper.js";
+import { deg2rad, in2mm, yAxis, zAxis } from "../util.js";
+import * as BufferGeometryUtils from "three/addons/utils/BufferGeometryUtils.js";
 
 class Plate {
   /**
@@ -25,7 +27,7 @@ class Plate {
      * plate thickness in mm
      * @type {Number}
      */
-    this.thickenss = 3;
+    this.thickness = 3;
 
     /**
      * Array of `SplineNode`s that compose the spline.
@@ -46,6 +48,16 @@ class Plate {
      * @type {THREE.Material}
      */
     this.plateMaterial = this.assetLibrary.getMaterial("steel");
+
+    this.plateOptions = {
+      steps: 1,
+      depth: this.thickness - 1,
+      bevelEnabled: true,
+      bevelThickness: 0.5,
+      bevelSize: 0.5,
+      bevelOffset: -0.5,
+      bevelSegments: 1,
+    };
 
     /**
      * Flag that determines if spline and node helpers are added to the output.
@@ -93,7 +105,7 @@ class Plate {
    *
    * @returns {THREE.Shape} `THREE.CurvePath` collection of curves.
    */
-  createShape() {
+  createShape(pointcount) {
     const plateShape = new THREE.Shape();
     plateShape.moveTo(this.nodes[0].knot.x, this.nodes[0].knot.z);
     for (let n = 1; n < this.nodes.length; n++) {
@@ -107,7 +119,7 @@ class Plate {
       );
     }
     plateShape.autoClose = true;
-    return plateShape;
+    return new THREE.Shape(plateShape.extractPoints(pointcount).shape);
   }
 
   /**
@@ -270,28 +282,37 @@ class Plate {
    * @param {THREE.Material} [material] `THREE.Material` used on the generated meshes (decorations and helpers should have their own materials already).
    * @returns {THREE.Group} `THREE.Group` a constructed group of tubes, decorations and helpers.
    */
-  generate() {
+  generate(smooth = false, pointcount = 50) {
     const group = new THREE.Group();
     group.name = this.name;
 
     // generate the tube mesh
-    const shape = this.createShape();
+    const shape = this.createShape(pointcount);
 
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      steps: 1,
-      depth: this.thickenss - 1,
-      bevelEnabled: true,
-      bevelThickness: 0.5,
-      bevelSize: 0.5,
-      bevelOffset: -0.5,
-      bevelSegments: 1,
-    });
+    const split_geometry = new THREE.ExtrudeGeometry(shape, this.plateOptions);
+    split_geometry.deleteAttribute("normal");
+    let geometry = BufferGeometryUtils.mergeVertices(split_geometry);
+    if (smooth) {
+      const smooth_geometry = LoopSubdivision.modify(geometry, 3, {
+        split: true,
+        uvSmooth: true,
+        preserveEdges: false,
+        flatOnly: false,
+        flatShading: false,
+        textured: true,
+        wireframe: false,
+      });
+      geometry = smooth_geometry;
+    }
 
+    geometry.computeVertexNormals();
+    resetUVs(geometry);
     geometry.rotateX(deg2rad(90));
 
     const mesh = new THREE.Mesh(geometry, this.plateMaterial);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
+    mesh.name = "plate";
     group.add(mesh);
 
     // attach decorations
@@ -304,7 +325,9 @@ class Plate {
       if (this.splineHelper) {
         // debug spline
         const curveMaterial = this.assetLibrary.getMaterial("splineLine");
-        const curveGeometry = new THREE.BufferGeometry().setFromPoints(shape.getPoints(50));
+        const curveGeometry = new THREE.BufferGeometry().setFromPoints(
+          shape.extractPoints(50).shape
+        );
         curveGeometry.rotateX(deg2rad(90));
         const curveMesh = new THREE.LineSegments(curveGeometry, curveMaterial);
         curveMesh.computeLineDistances();
@@ -325,3 +348,38 @@ class Plate {
 }
 
 export default Plate;
+
+function resetUVs(geometry) {
+  var pos = geometry.getAttribute("position"),
+    nor = geometry.getAttribute("normal"),
+    uvs = geometry.getAttribute("uv");
+
+  for (var i = 0; i < pos.count; i++) {
+    var x = 0,
+      y = 0;
+
+    var nx = Math.abs(nor.getX(i)),
+      ny = Math.abs(nor.getY(i)),
+      nz = Math.abs(nor.getZ(i));
+
+    // if facing X
+    if (nx >= ny && nx >= nz) {
+      x = pos.getZ(i);
+      y = pos.getY(i);
+    }
+
+    // if facing Y
+    if (ny >= nx && ny >= nz) {
+      x = pos.getX(i);
+      y = pos.getZ(i);
+    }
+
+    // if facing Z
+    if (nz >= nx && nz >= ny) {
+      x = pos.getX(i);
+      y = pos.getY(i);
+    }
+
+    uvs.setXY(i, x, y);
+  }
+}
