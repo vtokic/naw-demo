@@ -26,7 +26,7 @@ class BackrestSling extends Tube {
     this.softAngle = deg2rad(60);
     this.softDepth = in2mm(4);
 
-    this.material = app.assetLibrary.getMaterial("tube");
+    this.material = app.assetLibrary.getMaterial("aluSatin");
 
     this.setOrigin(slingNode.knot, slingNode.knot.clone().add(xAxis(-1)));
 

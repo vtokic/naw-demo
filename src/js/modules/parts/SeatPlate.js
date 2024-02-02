@@ -4,6 +4,7 @@ import { tubeType } from "../../enum";
 import { deg2rad, in2mm, rad2deg, xAxis, yAxis, zAxis } from "../../util";
 import Plate from "../Plate";
 import SplineNode from "../SplineNode";
+import Bolt from "../decorations/Bolt";
 
 class SeatPlate extends Plate {
   /**
@@ -16,6 +17,7 @@ class SeatPlate extends Plate {
    */
   constructor(frameNodes, seatAngle, app) {
     super("seat_plate", app);
+    this.plateMaterial = app.assetLibrary.getMaterial("zincSteel");
     this.cornerRadius = in2mm(0.5);
     this.thickness = 4;
 
@@ -90,6 +92,8 @@ class SeatPlate extends Plate {
 
     this.nodes = this.nodes.concat(rightSideNodes);
 
+    this.attachBolts(this.nodes, rightSideNodes.length);
+
     // helper functions
     /**
      * Adapt mainframe nodes by pushing them up and to the outer side of the tube.
@@ -117,6 +121,42 @@ class SeatPlate extends Plate {
       node.knot.add(offset);
       node.controlAfter.add(offset);
       return node;
+    }
+  }
+
+  attachBolts(nodes, n) {
+    for (let i = this.nodes.length - 1; i >= 0; i--) {
+      if (i % n == 1) {
+        if (i < n) {
+          this.attach(
+            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(-8, 0.5, 9)))
+          );
+        } else {
+          this.attach(
+            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(8, 0.5, -9)))
+          );
+        }
+      } else if (i % n == n - 2) {
+        if (i < n) {
+          this.attach(
+            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(-8, 0.5, -9)))
+          );
+        } else {
+          this.attach(
+            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(8, 0.5, 9)))
+          );
+        }
+      } else if (i % n == Math.floor(n / 2)) {
+        if (i < n) {
+          this.attach(
+            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(-8, 0.5, 0)))
+          );
+        } else {
+          this.attach(
+            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(8, 0.5, 0)))
+          );
+        }
+      }
     }
   }
 

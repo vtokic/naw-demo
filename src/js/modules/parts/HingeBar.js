@@ -15,7 +15,7 @@ class HingeBar extends Tube {
   constructor(app, seatAngle) {
     super("hinge_bar", app, tubeType.BAR);
 
-    this.tubeMaterial = app.assetLibrary.getMaterial("bolts");
+    this.tubeMaterial = app.assetLibrary.getMaterial("aluSatin");
 
     const localPinOrigin = pinOrigin.clone().applyAxisAngle(xAxis(-1), seatAngle);
     const barOffset = new THREE.Vector3(0, -in2mm(0.79), -in2mm(2.35)).applyAxisAngle(

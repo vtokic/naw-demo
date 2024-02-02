@@ -2,6 +2,12 @@ import { config } from "../config";
 import { inputGroup } from "../enum";
 
 class CameraControls {
+  /**
+   * Used for animating between camera positions
+   * @param {THREE.PerspectiveCamera} camera The camera property of the `SceneController` instance
+   * @param {OrbitControls} controls The controls property of the `SceneController` instance
+   * @param {Configurator} app refderence to the main application and state
+   */
   constructor(camera, controls, app) {
     this.stage = app.stage;
     this.camera = camera;

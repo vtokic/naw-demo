@@ -20,19 +20,21 @@ class Caster extends Decoration {
       }
 
       if (object3D.name && object3D.name === "bolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "bolt") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "fork") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.material = app.assetLibrary.getMaterial("aluRough");
       } else if (object3D.name && object3D.name === "hub") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.material = app.assetLibrary.getMaterial("aluGloss");
       } else if (object3D.name && object3D.name === "wing") {
-        object3D.material = app.assetLibrary.getMaterial("tube");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
       } else if (object3D.name && object3D.name === "tire") {
-        object3D.material = app.assetLibrary.getMaterial("silicone");
+        object3D.material = app.assetLibrary.getMaterial("rubberGloss");
       } else if (object3D.name && object3D.name === "endcap") {
-        object3D.material = app.assetLibrary.getMaterial("plastic");
+        object3D.material = app.assetLibrary.getMaterial("plasticSatin");
+      } else if (object3D.name && object3D.name === "plug") {
+        object3D.material = app.assetLibrary.getMaterial("plasticRough");
       }
     });
 

@@ -28,26 +28,104 @@ const garbageCollectorBuild = new GarbageCollector();
 /**
  * Asset library loads all the models and textures before the 3D stage is set up.
  * It's events control the loading screen.
- * @todo Implement Loading screen.
  * @type {assetLibrary}
  */
 const assetLibrary = new AssetLibrary();
 
 class Configurator {
+  /**
+   * Reference to the main app cofiguration
+   * @type {configuration}
+   */
   config;
-  assetLibrary;
-  garbageCollector;
-  parameters;
-  stage;
-  controls;
-  materialControls;
-  inputHelpers;
-  markers;
-  constructor(options = {}) {
-    const app = this;
-    this.ready = false;
-    this.config = Object.assign(config, options);
 
+  /**
+   * Reference to the `assetLibrary` object
+   * @type {AssetLibrary}
+   */
+  assetLibrary = assetLibrary;
+
+  /**
+   * Reference to the `garbageCollector` object used to destroy and reset the state between model builds.
+   * i.e. - the `garbageCollectorBuild` variable
+   * @type {GarbageCollector}
+   */
+  garbageCollector = garbageCollectorBuild;
+
+  /**
+   * State variable for processing and keeping track of input values
+   * @type {InputParameters}
+   */
+  parameters;
+
+  /**
+   * Reference to the three.js stage (scene, camera, renderer...)
+   * @type {SceneController}
+   */
+  stage;
+
+  /**
+   * Camera position controller
+   * @type {CameraControls}
+   */
+  controls;
+
+  /**
+   * Material swapper
+   * @type {MaterialControls}
+   */
+  materialControls;
+  /**
+   * Material state
+   * @type {Object}
+   */
+  materialMemo = {};
+
+  /**
+   * collection of all input helpers (per input) indexed by `inputGroup`
+   * @type {Object}
+   */
+  inputHelpers = {};
+
+  /**
+   * collection of all on-screen markers
+   * @type {Array}
+   */
+  markers = [];
+
+  /**
+   * flag that will be set to true once everything is ready to start building and rendering
+   * @type {Boolean}
+   */
+  ready = false;
+
+  /**
+   * flag that toggles pillow generation
+   * @type {Boolean}
+   */
+  pillow = true;
+
+  /**
+   * Top level application controller and state reference.
+   * Creates, generates and regenerates everything and is passed
+   * as a reference (usually named 'app') to pretty much everything.
+   *
+   * @param {configuration} options "sparse" `configuration` object whose defined properties will be merged into the default config
+   */
+  constructor(options = {}) {
+    /**
+     * self reference to keep code consistency with the rest of the codbase which will be referencig this instance as `app`
+     * @type {Configurator}
+     */
+    const app = this;
+
+    // merge predefined config with the sparse config passed when instantiated
+    app.config = Object.assign(config, options);
+
+    /**
+     * Update the progress bar whenever something is loaded in the `assetLibrary`
+     * @param {CustomEvent} e
+     */
     const libraryProgress = (e) => {
       const n = Math.round(((e.detail.size - e.detail.remaining) / e.detail.size) * 100);
       const progressbar = document.querySelector("[data-cfg-loading-progress]");
@@ -55,10 +133,12 @@ class Configurator {
     };
     assetLibrary.addEventListener("assetLoaded", libraryProgress);
 
-    // once everything is loaded
-    // - populate the material library
-    // - make the assetLibrary immutable
-    // - and finally run `init()`
+    /**
+     * once everything is loaded
+     * - populate the material library
+     * - make the assetLibrary immutable
+     * - and finally run `init()`
+     */
     const libraryReady = () => {
       assetLibrary.removeEventListener("ready", libraryReady);
       assetLibrary.generatePresetMaterials();
@@ -66,40 +146,43 @@ class Configurator {
       // close the draco webworker
       assetLibrary.dracoLoader.dispose();
 
+      // make the asset library immutable
       assetLibrary.freeze();
 
+      // hide the loading screen
       const loading = document.querySelector("[data-cfg-loading]");
       if (loading) loading.style.display = "none";
 
+      // fade in the page components
       const screen = document.querySelector("[data-cfg-screen]");
       if (screen) screen.style.opacity = "1";
-
       const sidebar = document.querySelector("[data-cfg-sidebar]");
       if (sidebar) sidebar.style.opacity = "1";
 
-      this.ready = true;
-      this.init();
+      // set the application to ready state and initialize it
+      app.ready = true;
+      app.init();
     };
     assetLibrary.addEventListener("ready", libraryReady);
+
+    // load all the assets defined in the config
     assetLibrary.load(config.assets);
   }
 
   /**
    * Build the stage and the wheelchair
+   * @param {ImperialInputOptions} input default input values
    */
   init(input = config.defaultInput) {
-    // apply initial parameters
-    const parameters = new InputParameters(input);
-    garbageCollectorAll.rememberDisposable(parameters);
+    /**
+     * self reference to keep code consistency with the rest of the codbase which will be referencig this instance as `app`
+     * @type {Configurator}
+     */
+    const app = this;
 
-    this.assetLibrary = assetLibrary;
-    this.garbageCollector = garbageCollectorBuild;
-    this.parameters = parameters;
-    this.stage = undefined;
-    this.controls = undefined;
-    this.materialControls = undefined;
-    this.inputHelpers = {};
-    this.markers = [];
+    // apply initial parameters
+    app.parameters = new InputParameters(input);
+    garbageCollectorAll.rememberDisposable(app.parameters);
 
     // set up the 3D environment
     const canvasContainer = document.querySelector("[data-cfg-screen]");
@@ -108,52 +191,85 @@ class Configurator {
         "Could not initiate the configurator. No DOM element has attribute `data-cfg-screen`. There is nothing to output the render to."
       );
     }
-    const stage = new SceneController(canvasContainer, this, garbageCollectorAll);
-    this.stage = stage;
-    this.controls = new CameraControls(stage.camera, stage.controls, this);
-    garbageCollectorAll.rememberDisposable(stage);
+    app.stage = new SceneController(canvasContainer, this, garbageCollectorAll);
+    garbageCollectorAll.rememberDisposable(app.stage);
 
+    // set up camera controls
+    app.controls = new CameraControls(app.stage.camera, app.stage.controls, this);
+
+    // add axes helper if we're in debug mode
     if (config.debug) {
       const axesHelper = new THREE.AxesHelper(100);
-      stage.debug.add(axesHelper);
+      app.stage.debug.add(axesHelper);
     }
 
+    // build the chair
     this.build();
 
-    this.bindMarkers(this);
-    this.bind(this);
+    // create and bind HTML inputs for the input properties and markers for input groups
+    this.bind();
   }
 
+  /**
+   * Clears out everything from the previous build and sets up a new one.
+   *
+   * @param {Boolean} uv the flag that will give each mesh a random color
+   */
   build(uv = false) {
-    this.buildApply(this, uv);
-  }
+    /**
+     * self reference to keep code consistency with the rest of the codbase which will be referencig this instance as `app`
+     * @type {Configurator}
+     */
+    const app = this;
 
-  buildApply(app, uv) {
+    // destroy the previous build
     app.garbageCollector.dispose();
-    const wheelChair = new WheelChair(app);
 
+    // new build
+    const wheelChair = new WheelChair(app);
     const wheelChairModel = wheelChair.getModel();
-    app.materialControls = new MaterialControls(wheelChairModel);
+
+    // bind material controller to the new model
+    app.materialControls = new MaterialControls(wheelChairModel, app);
     if (uv) {
       app.materialControls.rainbow();
     }
 
+    // restore the existing view if there is an active group marker
     if (app.activeMarker) {
       app.activeMarker.suppressed = true;
       app.activeMarker.DOMElement.click(false);
       app.activeMarker.suppressed = false;
     }
 
+    // add wheelchare model to the scene
     app.stage.add(wheelChairModel);
+
+    // add debug models (if any) to the debug scene
     app.stage.debug.add(wheelChair.getDebug());
+
+    // make sure we render everything on the next frame
     requestAnimationFrame(() => {
       app.stage.render();
     });
   }
 
-  // mock marker binding
-  bindMarkers(app) {
-    // backrest
+  /**
+   * Bind HTML markers and group buttons to the relevant model groups
+   * and bind all inputs that have the data-cfg-input-container attribute
+   * mapped to `ImperialInputOptions` properties
+   */
+  bind() {
+    /**
+     * self reference to keep code consistency with the rest of the codbase which will be referencig this instance as `app`
+     * @type {Configurator}
+     */
+    const app = this;
+
+    /**
+     * Marker bound to the backrest
+     * @type {Marker}
+     */
     new Marker(
       "backrest",
       new THREE.Vector3(0, 300, 0),
@@ -162,7 +278,10 @@ class Configurator {
       inputGroup.BACKREST
     );
 
-    // frame
+    /**
+     * Marker bound to the frame
+     * @type {Marker}
+     */
     new Marker(
       "frame",
       new THREE.Vector3(-200, 0, 450),
@@ -171,10 +290,16 @@ class Configurator {
       inputGroup.FRAME
     );
 
-    // seat
+    /**
+     * Marker bound to the seat
+     * @type {Marker}
+     */
     new Marker("seat", new THREE.Vector3(0, 100, 300), app, garbageCollectorAll, inputGroup.SEAT);
 
-    // wheels
+    /**
+     * Marker bound to the wheels
+     * @type {Marker}
+     */
     new Marker(
       "wheels",
       new THREE.Vector3(-300, -100, 0),
@@ -183,7 +308,10 @@ class Configurator {
       inputGroup.WHEELS
     );
 
-    // footrest
+    /**
+     * Marker bound to the footrest
+     * @type {Marker}
+     */
     new Marker(
       "footrest",
       new THREE.Vector3(0, -300, 600),
@@ -192,7 +320,19 @@ class Configurator {
       inputGroup.FOOTREST
     );
 
-    // reset
+    /**
+     * bind all inputs that have the data-cfg-input-container attribute
+     * mapped to `ImperialInputOptions` properties
+     */
+    for (let propName in config.defaultInput) {
+      if (config.defaultInput.hasOwnProperty(propName)) {
+        new Input(app.parameters[propName], propName, app, garbageCollectorAll);
+      }
+    }
+
+    /**
+     * Bind click event that will reset the camera to the default view and reset the HTML interface
+     */
     garbageCollectorAll.addListener({
       target: Array.from(document.querySelectorAll("[data-cfg-resetcamera]")),
       event: "click",
@@ -220,7 +360,8 @@ class Configurator {
       },
     });
 
-    // regenerate
+    // DEBUG BUTTONS
+    //// regenerate
     garbageCollectorAll.addListener({
       target: Array.from(document.querySelectorAll("#regenerate")),
       event: "click",
@@ -228,7 +369,8 @@ class Configurator {
         this.build();
       },
     });
-    // unicorn vomit
+
+    //// unicorn vomit
     garbageCollectorAll.addListener({
       target: Array.from(document.querySelectorAll("#unicorn")),
       event: "click",
@@ -236,16 +378,23 @@ class Configurator {
         this.build(true);
       },
     });
-  }
 
-  // input binding
-  bind(app) {
-    // bind all inputs that have the id same as ImperialInputOptions properties
-    for (let propName in config.defaultInput) {
-      if (config.defaultInput.hasOwnProperty(propName)) {
-        new Input(app.parameters[propName], propName, app, garbageCollectorAll);
-      }
-    }
+    garbageCollectorAll.addListener({
+      target: Array.from(document.querySelectorAll('[data-cfg-pillow="true"]')),
+      event: "click",
+      listener: (e) => {
+        this.pillow = true;
+        this.build();
+      },
+    });
+    garbageCollectorAll.addListener({
+      target: Array.from(document.querySelectorAll('[data-cfg-pillow="false"]')),
+      event: "click",
+      listener: (e) => {
+        this.pillow = false;
+        this.build();
+      },
+    });
   }
 }
 

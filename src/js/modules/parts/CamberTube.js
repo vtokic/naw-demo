@@ -16,15 +16,15 @@ class CamberTube extends Tube {
   constructor(app, seatAngle) {
     super("camber_tube", app);
 
-    this.tubeMaterial = app.assetLibrary.getMaterial("steel");
+    this.tubeMaterial = app.assetLibrary.getMaterial("aluSatin");
 
     let camberOffset;
     if (+app.parameters.rearWheelCamber === 0) {
-      camberOffset = 5;
+      camberOffset = 5 - 5;
     } else if (+app.parameters.rearWheelCamber === deg2rad(2)) {
-      camberOffset = 12;
+      camberOffset = 12 - 5;
     } else if (+app.parameters.rearWheelCamber === deg2rad(4)) {
-      camberOffset = 12;
+      camberOffset = 12 - 5;
     }
 
     const origin = new THREE.Vector3(

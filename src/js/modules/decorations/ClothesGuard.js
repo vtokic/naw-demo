@@ -26,15 +26,17 @@ class ClothesGuard extends Decoration {
       }
 
       if (object3D.name && object3D.name === "bolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "lining") {
-        object3D.material = app.assetLibrary.getMaterial("plastic");
+        object3D.material = app.assetLibrary.getMaterial("rubberLining");
       } else if (object3D.name && object3D.name === "guard") {
-        object3D.material = app.assetLibrary.getMaterial("plate");
+        object3D.material = app.assetLibrary.getMaterial("shinyABS");
       } else if (object3D.name && object3D.name === "popsicle") {
-        object3D.material = app.assetLibrary.getMaterial("plate");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
       } else if (object3D.name && object3D.name === "riser") {
-        object3D.material = app.assetLibrary.getMaterial("tube");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
+      } else if (object3D.name && object3D.name === "textured") {
+        object3D.material = app.assetLibrary.getMaterial("roughABS");
       }
     });
 

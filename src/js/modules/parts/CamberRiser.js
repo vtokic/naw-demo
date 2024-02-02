@@ -95,7 +95,7 @@ class CamberRiser extends Tube {
     this.extend("end", this.length);
 
     this.attach(new CamberTubeClamp(app, seatAngle));
-    this.attach(new Wheel(app, seatAngle));
+    // this.attach(new Wheel(app, seatAngle));
     this.attach(new Endcap(app, this.getNode(), this.tubeRadius));
   }
 }

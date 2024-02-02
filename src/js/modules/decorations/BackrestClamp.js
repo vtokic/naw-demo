@@ -1,4 +1,5 @@
 import("../../typedef");
+import { color } from "../../enum";
 import { deg2rad, origin, xAxis, yAxis, zAxis } from "../../util";
 import Decoration from "../Decoration";
 
@@ -21,20 +22,22 @@ class BackrestClamp extends Decoration {
       }
 
       if (object3D.name && object3D.name === "bolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "bracketbolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
         object3D.rotateX(deg2rad(90) - app.parameters.backrestAngle);
       } else if (object3D.name && object3D.name === "clamp") {
-        object3D.material = app.assetLibrary.getMaterial("steel", 0x111111);
+        object3D.material = app.assetLibrary.getMaterial("aluRough");
       } else if (object3D.name && object3D.name === "bearing") {
-        object3D.material = app.assetLibrary.getMaterial("sanded");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
       } else if (object3D.name && object3D.name === "tab") {
-        object3D.material = app.assetLibrary.getMaterial("steel", 0xaa1111);
+        object3D.material = app.assetLibrary.getMaterial("aluRough", color.ANODIZED_RED);
       } else if (object3D.name && object3D.name === "clip") {
-        object3D.material = app.assetLibrary.getMaterial("steel", 0x111111);
+        object3D.material = app.assetLibrary.getMaterial("aluRough");
+      } else if (object3D.name && object3D.name === "connectors") {
+        object3D.material = app.assetLibrary.getMaterial("plasticSatin");
       } else if (object3D.name && object3D.name === "bracket") {
-        object3D.material = app.assetLibrary.getMaterial("steel", 0x111111);
+        object3D.material = app.assetLibrary.getMaterial("aluRough");
         object3D.rotateX(deg2rad(90) - app.parameters.backrestAngle);
       }
     });

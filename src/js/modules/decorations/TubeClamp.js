@@ -1,4 +1,5 @@
 import("../../typedef");
+import { color } from "../../enum";
 import Decoration from "../Decoration";
 
 class TubeClamp extends Decoration {
@@ -20,9 +21,9 @@ class TubeClamp extends Decoration {
       }
 
       if (object3D.name && object3D.name === "bolt") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "clamp") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.material = app.assetLibrary.getMaterial("powderCoat", color.POWDER_BLACK);
       }
     });
 

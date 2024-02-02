@@ -1,5 +1,5 @@
 import("../typedef");
-import { assetType } from "../enum.js";
+import { assetType, color } from "../enum.js";
 import * as THREE from "three";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -358,133 +358,257 @@ class AssetLibrary extends EventTarget {
       13,
       13
     );
-
     const surfaceImperfectionsNormals = this.getTexture("surface_imperfections_normals", 10, 10);
 
-    const fabricNormals = this.getTexture("fabric_normals", 4, 4);
-
-    const tubeMaterial = new THREE.MeshPhysicalMaterial({
-      // color: 0x99a4a6,
-      // color: 0x111618,
-      color: 0x440611,
-      // color: 0x114499,
-      side: 0,
-      metalness: 0.85,
-      // roughness: 0.7,
-      // roughness: 0.4,
+    // powderCoat
+    const powderCoat = new THREE.MeshPhysicalMaterial({
+      color: color.POWDER_BLUE,
+      side: THREE.FrontSide,
+      metalness: 0.3,
+      roughness: 0.8,
+      clearcoat: 0.2,
+      // clearcoatRoughness: 0.2,
       roughnessMap: surfaceImperfectionsRoughness,
       normalMap: surfaceImperfectionsNormals,
     });
-    tubeMaterial.envMapIntensity = 1;
-    tubeMaterial.needsUpdate = true;
-    this.storeMaterial("tube", tubeMaterial);
+    powderCoat.envMapIntensity = 1;
+    powderCoat.needsUpdate = true;
+    this.storeMaterial("powderCoat", powderCoat);
 
-    const sandedSteel = new THREE.MeshPhysicalMaterial({
+    // aluRough
+    const aluRough = new THREE.MeshPhysicalMaterial({
+      color: color.ANODIZED_BLACK,
+      side: THREE.FrontSide,
+      metalness: 0.85,
+      roughness: 0.7,
+      roughnessMap: surfaceImperfectionsRoughness,
+      normalMap: this.getTexture("rough_normals", 10, 10),
+    });
+    aluRough.envMapIntensity = 1;
+    aluRough.needsUpdate = true;
+    this.storeMaterial("aluRough", aluRough);
+
+    // aluSatin
+    const aluSatin = new THREE.MeshPhysicalMaterial({
+      color: color.ALUMINUM,
+      side: THREE.FrontSide,
+      metalness: 0.9,
+      roughness: 0.6,
+      clearcoat: 0.4,
+      clearcoatRoughness: 0.3,
+      roughnessMap: surfaceImperfectionsRoughness,
+    });
+    aluSatin.envMapIntensity = 1;
+    aluSatin.needsUpdate = true;
+    this.storeMaterial("aluSatin", aluSatin);
+
+    // aluGloss
+    const aluGloss = new THREE.MeshPhysicalMaterial({
+      color: color.ANODIZED_BLACK,
+      side: THREE.FrontSide,
+      metalness: 0.85,
+      roughness: 0.7,
+      clearcoat: 1,
+      clearcoatRoughness: 0.1,
+      roughnessMap: surfaceImperfectionsRoughness,
+    });
+    aluGloss.envMapIntensity = 1;
+    aluGloss.needsUpdate = true;
+    this.storeMaterial("aluGloss", aluGloss);
+
+    // aluEtched
+    const aluEtched = new THREE.MeshPhysicalMaterial({
+      color: color.ALUMINUM,
+      side: THREE.FrontSide,
+      metalness: 0.8,
+      roughness: 0.7,
+      clearcoat: 0.4,
+      clearcoatRoughness: 0.3,
+      roughnessMap: surfaceImperfectionsRoughness,
+      // normalMap: this.getTexture("etched_normals", 16, 16),
+    });
+    aluEtched.envMapIntensity = 1;
+    aluEtched.needsUpdate = true;
+    this.storeMaterial("aluEtched", aluEtched);
+
+    // rubberMatte
+    const rubberMatte = new THREE.MeshPhysicalMaterial({
+      color: color.RUBBER,
+      side: THREE.FrontSide,
+      metalness: 0,
+      roughness: 1,
+      roughnessMap: surfaceImperfectionsRoughness,
+      normalMap: surfaceImperfectionsNormals,
+    });
+    rubberMatte.envMapIntensity = 1;
+    rubberMatte.needsUpdate = true;
+    this.storeMaterial("rubberMatte", rubberMatte);
+
+    // rubberGloss
+    const rubberGloss = new THREE.MeshPhysicalMaterial({
+      color: color.RUBBER,
+      side: THREE.FrontSide,
+      metalness: 0,
+      roughness: 0.8,
+      roughnessMap: surfaceImperfectionsRoughness,
+      normalMap: surfaceImperfectionsNormals,
+    });
+    rubberGloss.envMapIntensity = 1;
+    rubberGloss.needsUpdate = true;
+    this.storeMaterial("rubberGloss", rubberGloss);
+
+    // rubberLining
+    const rubberLining = new THREE.MeshPhysicalMaterial({
+      color: color.RUBBER,
+      side: THREE.FrontSide,
+      metalness: 0,
+      roughness: 0.8,
+      roughnessMap: surfaceImperfectionsRoughness,
+      normalMap: this.getTexture("lining_normals", 150, 150),
+    });
+    rubberLining.envMapIntensity = 1;
+    rubberLining.needsUpdate = true;
+    this.storeMaterial("rubberLining", rubberLining);
+
+    // zincSteel
+    const zincSteel = new THREE.MeshPhysicalMaterial({
       color: 0x99a4a6,
-      side: 0,
-      metalness: 0.85,
-      roughness: 0.5,
-      roughnessMap: surfaceImperfectionsRoughness,
-      //normalMap: surfaceImperfectionsNormals,
-    });
-    sandedSteel.envMapIntensity = 1;
-    sandedSteel.needsUpdate = true;
-    this.storeMaterial("sanded", sandedSteel);
-
-    const steelMaterial = new THREE.MeshPhysicalMaterial({
-      // color: 0x99a4a6,
-      color: 0x111111,
-      side: 0,
-      metalness: 0.85,
-      roughness: 0.4,
-      roughnessMap: surfaceImperfectionsRoughness,
-      //normalMap: surfaceImperfectionsNormals,
-    });
-    steelMaterial.envMapIntensity = 1;
-    steelMaterial.needsUpdate = true;
-    this.storeMaterial("steel", steelMaterial);
-
-    const blackMetalMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x111111,
-      // color: 0x997000,
-      side: 0,
-      metalness: 1,
-      // roughness: 0.2,
-      roughness: 0,
-    });
-    blackMetalMaterial.envMapIntensity = 1;
-    blackMetalMaterial.needsUpdate = true;
-    this.storeMaterial("blackmetal", blackMetalMaterial);
-
-    const plateMaterial = new THREE.MeshPhysicalMaterial({
-      // color: 0x817c72,
-      color: 0x111111,
-      side: 0,
-      metalness: 0.6,
-      roughness: 1,
-      roughnessMap: surfaceImperfectionsRoughness,
-      normalMap: surfaceImperfectionsNormals,
-    });
-    plateMaterial.envMapIntensity = 1;
-    plateMaterial.needsUpdate = true;
-    this.storeMaterial("plate", plateMaterial);
-
-    const siliconeMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x111111,
-      side: 0,
-      metalness: 0.2,
-      roughness: 1,
-      roughnessMap: surfaceImperfectionsRoughness,
-      normalMap: surfaceImperfectionsNormals,
-    });
-    siliconeMaterial.envMapIntensity = 1;
-    siliconeMaterial.needsUpdate = true;
-    this.storeMaterial("silicone", siliconeMaterial);
-
-    const rubberMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x111111,
-      side: 0,
-      metalness: 0.2,
-      roughness: 1,
-      roughnessMap: surfaceImperfectionsRoughness,
-      normalMap: surfaceImperfectionsNormals,
-    });
-    siliconeMaterial.envMapIntensity = 1;
-    siliconeMaterial.needsUpdate = true;
-    this.storeMaterial("rubber", rubberMaterial);
-
-    const fabricMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x111111,
-      // color: 0x550000,
-      side: 0,
-      metalness: 0.2,
-      roughness: 1,
-      normalMap: fabricNormals,
-    });
-    siliconeMaterial.envMapIntensity = 1;
-    siliconeMaterial.needsUpdate = true;
-    this.storeMaterial("fabric", fabricMaterial);
-
-    const plasticMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x000000,
-      side: 0,
-      metalness: 0.85,
-      roughnessMap: surfaceImperfectionsRoughness,
-    });
-    plasticMaterial.envMapIntensity = 1;
-    plasticMaterial.needsUpdate = true;
-    this.storeMaterial("plastic", plasticMaterial);
-
-    const boltMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x99a4a6,
-      side: 0,
+      side: THREE.FrontSide,
       metalness: 1,
       roughness: 0.15,
     });
-    boltMaterial.envMapIntensity = 1;
-    boltMaterial.needsUpdate = true;
-    this.storeMaterial("bolts", boltMaterial);
+    zincSteel.envMapIntensity = 1;
+    zincSteel.needsUpdate = true;
+    this.storeMaterial("zincSteel", zincSteel);
 
+    // fabricPerforated
+    const fabricPerforated = new THREE.MeshPhysicalMaterial({
+      color: 0x333333,
+      map: this.getTexture("fabric_color", 5.4, 5.4),
+      side: THREE.FrontSide,
+      metalness: 1,
+      roughness: 1,
+      normalMap: this.getTexture("fabric_normals", 5.4, 5.4),
+    });
+    fabricPerforated.envMapIntensity = 1;
+    fabricPerforated.needsUpdate = true;
+    this.storeMaterial("fabricPerforated", fabricPerforated);
+
+    // fabricCloth
+    const fabricCloth = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      side: THREE.FrontSide,
+      metalness: 0.2,
+      roughness: 1,
+      normalMap: this.getTexture("cloth_normals", 4, 4),
+    });
+    fabricCloth.envMapIntensity = 1;
+    fabricCloth.needsUpdate = true;
+    this.storeMaterial("fabricCloth", fabricCloth);
+
+    // fabricBumps
+    const fabricBumps = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      side: THREE.FrontSide,
+      metalness: 0.2,
+      roughness: 1,
+      roughnessMap: surfaceImperfectionsRoughness,
+      normalMap: this.getTexture("bump_normals", 25, 25),
+    });
+    fabricBumps.envMapIntensity = 1;
+    fabricBumps.needsUpdate = true;
+    this.storeMaterial("fabricBumps", fabricBumps);
+
+    // plasticSatin
+    const plasticSatin = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      side: THREE.FrontSide,
+      metalness: 0,
+      roughness: 0.3,
+      roughnessMap: surfaceImperfectionsRoughness,
+    });
+    plasticSatin.envMapIntensity = 1;
+    plasticSatin.needsUpdate = true;
+    this.storeMaterial("plasticSatin", plasticSatin);
+
+    // plasticMatte
+    const plasticMatte = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      side: THREE.FrontSide,
+      metalness: 0,
+      roughness: 0.5,
+      roughnessMap: surfaceImperfectionsRoughness,
+    });
+    plasticMatte.envMapIntensity = 1;
+    plasticMatte.needsUpdate = true;
+    this.storeMaterial("plasticMatte", plasticMatte);
+
+    // plasticRough
+    const plasticRough = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      side: THREE.FrontSide,
+      metalness: 0,
+      roughness: 0.3,
+      normalMap: this.getTexture("rough_normals", 6, 6),
+      roughnessMap: surfaceImperfectionsRoughness,
+    });
+    plasticRough.envMapIntensity = 1;
+    plasticRough.needsUpdate = true;
+    this.storeMaterial("plasticRough", plasticRough);
+
+    // nylon
+    const nylon = new THREE.MeshPhysicalMaterial({
+      color: color.NYLON,
+      side: THREE.FrontSide,
+      metalness: 0,
+      roughness: 0.3,
+      roughnessMap: surfaceImperfectionsRoughness,
+    });
+    nylon.envMapIntensity = 1;
+    nylon.needsUpdate = true;
+    this.storeMaterial("nylon", nylon);
+
+    // wood
+    const wood = new THREE.MeshPhysicalMaterial({
+      color: color.WOOD_NATURAL,
+      side: THREE.FrontSide,
+      metalness: 0.1,
+      roughness: 0.8,
+      normalMap: this.getTexture("wood_normals", 16, 16),
+    });
+    wood.envMapIntensity = 1;
+    wood.needsUpdate = true;
+    this.storeMaterial("wood", wood);
+
+    // shinyABS
+    const shinyABS = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      side: THREE.FrontSide,
+      metalness: 0.5,
+      roughness: 0.3,
+      roughnessMap: surfaceImperfectionsRoughness,
+    });
+    shinyABS.envMapIntensity = 1;
+    shinyABS.needsUpdate = true;
+    this.storeMaterial("shinyABS", shinyABS);
+
+    // roughABS
+    const roughABS = new THREE.MeshPhysicalMaterial({
+      color: 0x111111,
+      side: THREE.FrontSide,
+      metalness: 0.5,
+      roughness: 0,
+      normalMap: this.getTexture("rough_normals", 3, 6),
+      roughnessMap: surfaceImperfectionsRoughness,
+    });
+    roughABS.envMapIntensity = 1;
+    roughABS.needsUpdate = true;
+    this.storeMaterial("roughABS", roughABS);
+
+    this.generateHelperMaterials();
+  }
+
+  generateHelperMaterials() {
     const splineLineMaterial = new THREE.LineBasicMaterial({
       color: 0x330088,
       linewidth: 1,
@@ -494,9 +618,8 @@ class AssetLibrary extends EventTarget {
 
     const splineNodeMaterial = new THREE.MeshPhysicalMaterial({
       color: 0x333333,
-      side: 0,
+      side: THREE.FrontSide,
       metalness: 0.85 / 2,
-      roughnessMap: surfaceImperfectionsRoughness,
       depthTest: false,
       transparent: true,
       opacity: 0.5,
@@ -521,7 +644,7 @@ class AssetLibrary extends EventTarget {
 
     const inputMaterial = new THREE.MeshBasicMaterial({
       color: 0x0d6efd,
-      side: 2,
+      side: THREE.DoubleSide,
     });
     this.storeMaterial("input", inputMaterial);
   }

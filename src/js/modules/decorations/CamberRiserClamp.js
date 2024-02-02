@@ -27,14 +27,14 @@ class CamberRiserClamp extends Decoration {
       }
 
       if (object3D.name && object3D.name === "bolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "clamp") {
-        object3D.material = app.assetLibrary.getMaterial("tube");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
       } else if (object3D.name && object3D.name === "mount") {
-        object3D.material = app.assetLibrary.getMaterial("plate");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
         object3D.visible = !!+app.parameters.camberRiserClampType;
       } else if (object3D.name && object3D.name === "mountbolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
         object3D.visible = !!+app.parameters.camberRiserClampType;
       }
     });

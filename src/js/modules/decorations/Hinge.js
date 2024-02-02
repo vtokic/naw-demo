@@ -2,7 +2,7 @@ import("../../typedef");
 import * as THREE from "three";
 import Decoration from "../Decoration";
 import { deg2rad } from "../../util";
-import { tubeType } from "../../enum";
+import { color, tubeType } from "../../enum";
 
 export const pinOrigin = new THREE.Vector3(0, 76.252, -12.539);
 
@@ -16,9 +16,6 @@ class Hinge extends Decoration {
   constructor(app, frameAngle) {
     super("hinge", app);
 
-    this.material = app.assetLibrary.getMaterial("tube");
-    // this.useGeometry(this.material);
-
     this.useModel();
 
     this.model.traverse((object3D) => {
@@ -28,17 +25,17 @@ class Hinge extends Decoration {
       }
 
       if (object3D.name && object3D.name === "bolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "spacers") {
-        object3D.material = app.assetLibrary.getMaterial("plastic");
+        object3D.material = app.assetLibrary.getMaterial("nylon");
       } else if (object3D.name && object3D.name === "frame") {
-        object3D.material = app.assetLibrary.getMaterial("plate");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
+      } else if (object3D.name && object3D.name === "lock") {
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
       } else if (object3D.name && object3D.name === "post") {
-        object3D.material = app.assetLibrary.getMaterial("steel");
-        // object3D.rotateX(-1 * app.parameters.backrestAngle + deg2rad(90));
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
       } else if (object3D.name && object3D.name === "pin") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
-        // object3D.rotateX(-1 * app.parameters.backrestAngle + deg2rad(90));
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       }
     });
 

@@ -1,7 +1,7 @@
 import("../../typedef");
 import * as THREE from "three";
 import Decoration from "../Decoration";
-import { tubeType } from "../../enum";
+import { color, tubeType } from "../../enum";
 import { deg2rad, in2mm, xAxis, yAxis, zAxis } from "../../util";
 
 class Brake extends Decoration {
@@ -39,17 +39,20 @@ class Brake extends Decoration {
         .add(yAxis().multiplyScalar(35));
 
       if (object3D.name && object3D.name === "brakeBolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
         object3D.position.set(pos.x, pos.y, pos.z);
       } else if (object3D.name && object3D.name === "brake") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.material = app.assetLibrary.getMaterial("plasticMatte");
         object3D.position.set(pos.x, pos.y, pos.z);
       } else if (object3D.name && object3D.name === "clampBolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
         object3D.rotateZ(rotation);
       } else if (object3D.name && object3D.name === "clamp") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
         object3D.rotateZ(rotation);
+      } else if (object3D.name && object3D.name === "shaft") {
+        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+        object3D.position.set(pos.x, pos.y, pos.z);
       }
     });
 

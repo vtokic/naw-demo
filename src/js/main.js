@@ -1,5 +1,5 @@
 import "../scss/styles.scss";
-
 import Configurator from "./modules/Configurator";
+import { Tab } from "bootstrap"; // controls the sidebar tabs in the dev environment
 
 new Configurator();

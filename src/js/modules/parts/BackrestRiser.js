@@ -14,6 +14,8 @@ class BackrestRiser extends Tube {
     const pinOffset = new THREE.Vector3(0, in2mm(0.42), 0);
     const pinPosition = pinOrigin.clone().add(pinOffset).applyAxisAngle(xAxis(-1), seatAngle);
 
+    const upperBound = in2mm(12.75);
+    /*
     let lowerBound, upperBound, increment;
     // heights
     if (+app.parameters.backrestType === backrestType.SHORT) {
@@ -29,6 +31,7 @@ class BackrestRiser extends Tube {
       upperBound = in2mm(20.5);
       increment = in2mm(0.5);
     }
+    */
 
     this.setOrigin(
       yAxis()
@@ -48,7 +51,7 @@ class BackrestRiser extends Tube {
     const hingeSize = pinPosition.length() - in2mm(0.5);
 
     this.attach(new BackrestClamp(app, this.getNode(), seatAngle));
-    this.extend("crossbar", in2mm(1));
+    this.extend("crossbar", in2mm(2.25));
 
     this.crossBarNode = this.getNode();
     this.crossBarAngle = seatAngle + Math.PI / 2;

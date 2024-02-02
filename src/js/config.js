@@ -11,32 +11,32 @@ import {
   seatPillow,
 } from "./enum.js";
 
+/**
+ * Main application config
+ * @type {configuration}
+ */
 export const config = {
-  debug: true,
+  debug: false,
   startWithHelpers: false,
   splineNodeHelpers: true,
   splineHelper: true,
   loudAsserts: false,
   helperThickness: 4,
-  /**
-   * settings for the initial build
-   * @type {ImperialInputOptions}
-   */
   defaultInput: {
     rearSeatWidth: 16,
     seatTaper: 0,
     frontSeatWidth: 13.5,
     seatDepth: 16.5,
     seatType: seatType.HARD,
-    seatPillow: seatPillow.YES,
+    //seatPillow: seatPillow.YES,
 
     rearSeatHeight: 16,
     frontSeatHeight: 18.5,
     frameDepthExtension: 1,
-    frontAngle: 90,
+    frontAngle: 85,
 
     backrestType: backrestType.MEDIUM,
-    backrestHeight: 14,
+    backrestHeight: 16, // 14,
     backrestAngle: 90,
 
     seatToFootrest: 15.5,
@@ -152,10 +152,6 @@ export const config = {
     },
   },
 
-  /**
-   * Assets that need to be loaded before setting up the scene
-   * @type {assetConfig[]}
-   */
   assets: [
     {
       name: "backrest",
@@ -164,8 +160,20 @@ export const config = {
       options: {},
     },
     {
+      name: "backrest2",
+      url: "gltf/backrest2.draco.glb",
+      type: assetType.DRACO,
+      options: {},
+    },
+    {
       name: "backrest_clamp",
       url: "gltf/backrest_clamp.draco.glb",
+      type: assetType.DRACO,
+      options: {},
+    },
+    {
+      name: "bolthead",
+      url: "gltf/bolthead.draco.glb",
       type: assetType.DRACO,
       options: {},
     },
@@ -237,7 +245,7 @@ export const config = {
     },
     {
       name: "wheel",
-      url: "gltf/vapor-wheel.draco.glb",
+      url: "gltf/wheel.draco.glb",
       type: assetType.DRACO,
       options: {},
     },
@@ -267,8 +275,49 @@ export const config = {
     },
     {
       name: "fabric_normals",
-      //url: "textures/fabric_normals.jpg",
+      url: "textures/fabric_normal.png",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "fabric_color",
+      url: "textures/fabric_color.png",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "lining_normals",
+      url: "textures/lining_normal.png",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "etched_normals",
+      url: "textures/etched_normals.jpg",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "cloth_normals",
       url: "textures/cloth_normal.jpg",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "bump_normals",
+      url: "textures/bump_normals.jpg",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "rough_normals",
+      url: "textures/rough_normals.jpg",
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "wood_normals",
+      url: "textures/wood_normals.jpg",
       type: assetType.TEXTURE,
       options: {},
     },

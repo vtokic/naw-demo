@@ -23,9 +23,9 @@ class CamberTubeClamp extends Decoration {
       }
 
       if (object3D.name && object3D.name === "bolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "riser") {
-        object3D.material = app.assetLibrary.getMaterial("steel");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
       } else if (object3D.name && object3D.name === "clamp") {
         object3D.material = app.assetLibrary.getMaterial("bolt");
       }

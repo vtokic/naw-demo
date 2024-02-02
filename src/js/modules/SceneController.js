@@ -170,6 +170,8 @@ class SceneController extends EventTarget {
       alpha: true,
       antialias: true,
     });
+    renderer.toneMapping = THREE.ReinhardToneMapping;
+    renderer.toneMappingExposure = 0.5;
     renderer.autoClear = false;
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(this.container.offsetWidth, this.container.offsetHeight);
@@ -341,31 +343,31 @@ class SceneController extends EventTarget {
     const lights = [];
     // lights.push(new THREE.AmbientLight(0xffffff, 0.4));
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 5);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 10);
     // dirLight.position.set(1000, 700, 1000);
-    dirLight.position.set(300, 1000, 500);
+    dirLight.position.set(-300, 1000, 500);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 4096;
     dirLight.shadow.mapSize.height = 4096;
     dirLight.shadow.camera.far = 2000;
-    dirLight.shadow.camera.top = 300;
-    dirLight.shadow.camera.right = 400;
-    dirLight.shadow.camera.bottom = -850;
-    dirLight.shadow.camera.left = -400;
+    dirLight.shadow.camera.top = 450;
+    dirLight.shadow.camera.right = 500;
+    dirLight.shadow.camera.bottom = -950;
+    dirLight.shadow.camera.left = -650;
 
     lights.push(dirLight);
 
     lights.forEach((light) => {
       this.scene.add(light);
     });
+    /*
     if (config.debug) {
-      /*
       this.shadowHelper = new THREE.CameraHelper(dirLight.shadow.camera);
       this.scene.add(this.shadowHelper);
       this.lightHelper = new THREE.DirectionalLightHelper(dirLight);
       this.scene.add(this.lightHelper);
-      */
     }
+    */
 
     return lights;
   }

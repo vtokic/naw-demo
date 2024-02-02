@@ -25,8 +25,9 @@ class Endcap extends Decoration {
       }
 
       if (object3D.name && object3D.name === "endcap") {
-        object3D.material = app.assetLibrary.getMaterial("plastic");
-        //object3D.scale.set(radiusRatio, radiusRatio, 1);
+        object3D.material = app.assetLibrary.getMaterial("plasticSatin");
+      } else if (object3D.name && object3D.name === "plug") {
+        object3D.material = app.assetLibrary.getMaterial("plasticRough");
       }
     });
 

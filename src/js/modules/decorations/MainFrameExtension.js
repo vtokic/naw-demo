@@ -20,12 +20,12 @@ class MainFrameExtension extends Decoration {
         object3D.receiveShadow = true;
       }
 
-      if (object3D.name && object3D.name === "bolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
-      } else if (object3D.name && object3D.name === "pipe") {
-        object3D.material = app.assetLibrary.getMaterial("tube");
+      if (object3D.name && object3D.name === "pipe") {
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
       } else if (object3D.name && object3D.name === "endcap") {
-        object3D.material = app.assetLibrary.getMaterial("plastic");
+        object3D.material = app.assetLibrary.getMaterial("plasticSatin");
+      } else if (object3D.name && object3D.name === "plug") {
+        object3D.material = app.assetLibrary.getMaterial("plasticRough");
       }
     });
 

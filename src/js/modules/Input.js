@@ -27,7 +27,7 @@ class Input {
    *
    */
   render() {
-    this.inputContainer = document.querySelector(`[data-cfg-input="${this.name}"]`);
+    this.inputContainer = document.querySelector(`[data-cfg-input-container="${this.name}"]`);
     if (this.inputContainer) {
       if (this.parameter.inputType === "range") {
         this.inputContainer.innerHTML = `
@@ -39,6 +39,7 @@ class Input {
             type="range"
             class="form-range"
             id="${this.name}"
+            data-cfg-input="${this.name}"
             name="${this.name}"
             min="${this.parameter.min}"
             max="${this.parameter.max}"
@@ -56,7 +57,8 @@ class Input {
    * bind input that has id same as this.name
    */
   bind() {
-    this.target = document.getElementById(this.name);
+    // this.target = document.getElementById(this.name);
+    this.target = document.querySelector(`[data-cfg-input="${this.name}"]`);
     if (this.target) {
       if (this.parameter.bind) {
         this.parameter.bind(this);
@@ -141,9 +143,8 @@ class Input {
    * @param {*} value
    */
   set(value) {
-    const target = document.getElementById(this.name);
-    target.value = value;
-    this.rangeTicks(target);
+    this.target.value = value;
+    this.rangeTicks(this.target);
 
     const currentValueOutput = document.querySelector(`[data-cfg-value-output="${this.name}"]`);
     if (currentValueOutput) {

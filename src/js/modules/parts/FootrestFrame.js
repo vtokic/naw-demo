@@ -19,7 +19,7 @@ class FootrestFrame extends Tube {
    */
   constructor(app, legNode, legExtensionNode, seatAngle) {
     super("footrest_frame", app, tubeType.THIN);
-    this.tubeMaterial = app.assetLibrary.getMaterial("steel");
+    this.tubeMaterial = app.assetLibrary.getMaterial("aluSatin");
 
     this.frontAngle = app.parameters.frontAngle;
     this.slingNode = legNode;

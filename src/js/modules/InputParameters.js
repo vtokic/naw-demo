@@ -86,7 +86,7 @@ class InputParameters {
     this.frontSeatWidth.imperial = inputs.frontSeatWidth;
     this.seatDepth.imperial = inputs.seatDepth;
     this.seatType = +inputs.seatType;
-    this.seatPillow = +inputs.seatPillow;
+    // this.seatPillow = +inputs.seatPillow;
 
     // frame
     this.rearSeatHeight.imperial = inputs.rearSeatHeight;
@@ -126,7 +126,7 @@ class InputParameters {
       frontSeatWidth: this.frontSeatWidth.imperial,
       seatDepth: this.seatDepth.imperial,
       seatType: this.seatType,
-      seatPillow: this.seatPillow,
+      // seatPillow: this.seatPillow,
 
       // frame
       rearSeatHeight: this.rearSeatHeight.imperial,

@@ -47,7 +47,7 @@ class Plate {
      * Material used on tubes;
      * @type {THREE.Material}
      */
-    this.plateMaterial = this.assetLibrary.getMaterial("steel");
+    this.plateMaterial = this.assetLibrary.getMaterial("zincSteel");
 
     this.plateOptions = {
       steps: 1,

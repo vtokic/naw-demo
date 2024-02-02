@@ -7,7 +7,6 @@
  * @property {Boolean} seatTaper `Boolean` flag indicating whether the seat has back to front taper (unused for now)
  * @property {Number} frontSeatWidth `Number` front seat width in inches (inner).
  * @property {Number} seatDepth `Number` length of the seat plate in inches.
- * @property {seatPillow} seatPillow `Number` does the seat have a pillow
  *
  * @property {Number} rearSeatHeight `Number` distance from ground to rear edge of the seat in inches.
  * @property {Number} frontSeatHeight `Number` distance from ground to front edge of the seat in inches.
@@ -69,4 +68,25 @@
  * @property {GarbageCollector} garbageCollector
  * @property {InputParameters} parameters
  * @property {SceneController} [stage]
+ */
+
+/**
+ * For keeping track of camera positions, primarily used by `cameraControls` to place the camera when showing off a certain view
+ * @typedef {Object} cameraPosition
+ * @property {THREE.Vector3} camera coordinates where the camera will be placed
+ * @property {THREE.Vector3} target coordinates where the cmaera will be looking at
+ */
+
+/**
+ * Main application config
+ * @typedef {Object} configuration
+ * @property {Boolean} debug defines if various development tools are activated
+ * @property {Boolean} startWithHelpers defines whether threejs helpers are added to the scene
+ * @property {Boolean} splineNodeHelpers defines whether bezier nodes helpers are added to the scene
+ * @property {Boolean} splineHelper defines whether the bezier curve is added to the scene
+ * @property {Boolean} loudAsserts asserts output error messages to console if a condition is failed, loud asserts also output successes
+ * @property {Number} helperThickness how thick (in milimeters) the dimension and angle helpers are (this refers to the helpers for user input)
+ * @property {ImperialInputOptions} defaultInput settings for the initial build
+ * @property {Object} cameraPositions object whose members are instances of `cameraPosition` indexed by `inputGroup` enum
+ * @property {assetConfig[]} assets Assets that need to be loaded before setting up the scene
  */

@@ -23,7 +23,7 @@ class Camber extends Decoration {
           (+app.parameters.rearWheelCamber === deg2rad(4) && object3D.name === "camber4")
         ) {
           object3D.visible = true;
-          object3D.material = app.assetLibrary.getMaterial("bolts");
+          object3D.material = app.assetLibrary.getMaterial("zincSteel");
           object3D.castShadow = true;
           object3D.receiveShadow = true;
         }

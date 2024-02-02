@@ -150,4 +150,66 @@ export const paintGroup = {
   PLATES: 1,
   RIMS: 2,
 };
+
 Object.freeze(paintGroup);
+
+/**
+ * input materials
+ * @readonly
+ * @enum {Number}
+ */
+export const inputMaterial = {
+  ANODIZED: 0,
+  POWDER: 1,
+  OTHER: 2,
+};
+
+Object.freeze(paintGroup);
+
+/**
+ * input colors
+ * @readonly
+ * @enum {Number}
+ */
+export const inputColor = {
+  FRAMES: 0,
+  PLATES: 1,
+  RIMS: 2,
+};
+
+Object.freeze(inputColor);
+
+/**
+ * colors
+ * @readonly
+ * @enum {Number}
+ */
+export const color = {
+  ANODIZED_BLACK: 0x000000,
+  ANODIZED_RED: 0xcc0000,
+  ALUMINUM: 0xa8a4a6,
+  ZINK: 0x99a4a6,
+  RUBBER: 0x111111,
+  FABRIC_BLACK: 0x111111,
+  FABRIC_GRAY: 0x555555,
+  PLASTIC_BLACK: 0x111111,
+  NYLON: 0xeeeeee,
+  POWDER_BLACK: 0x000000,
+  POWDER_PEARL: 0xcccccc,
+  POWDER_RED: 0xaa0000,
+  POWDER_ORANGE: 0xcc6600,
+  POWDER_GREEN: 0xaec27e,
+  POWDER_BLUE: 0x55b4d3,
+  POWDER_PINK: 0xf66f9f,
+  POWDER_PURPLE: 0x833cd6,
+  WOOD_NATURAL: 0xdcae5b,
+  WOOD_STRIP: 0x966636,
+  WOOD_RED: 0xeb4548,
+  WOOD_RED_STRIP: 0xe72126,
+  WOOD_GREEN: 0x65c342,
+  WOOD_GREEN_STRIP: 0x59b138,
+  WOOD_BLUE: 0x1aa0eb,
+  WOOD_BLUE_STRIP: 0x1397dd,
+};
+
+Object.freeze(color);

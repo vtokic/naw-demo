@@ -64,7 +64,7 @@ class Tube {
      * Material used on tubes;
      * @type {THREE.Material}
      */
-    this.tubeMaterial = this.assetLibrary.getMaterial("tube");
+    this.tubeMaterial = this.assetLibrary.getMaterial("aluSatin");
 
     /**
      * Flag that determines if spline and node helpers are added to the output.

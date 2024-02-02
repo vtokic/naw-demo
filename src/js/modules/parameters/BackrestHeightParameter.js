@@ -14,8 +14,8 @@ class BackrestHeightParameter extends Parameter {
     this.inputParameters = inputParameters;
     this.name = "backrestHeight";
     this.unit = '"';
-    this.min = 9;
-    this.max = 20;
+    this.min = 12;
+    this.max = 16;
     this.step = 0.5;
     this.default = config.defaultInput.backrestHeight;
     this.labels = (() => {
@@ -34,7 +34,10 @@ class BackrestHeightParameter extends Parameter {
 
   constrain(value, name) {
     let lowerBound, upperBound;
+    lowerBound = in2mm(12);
+    upperBound = in2mm(16);
 
+    /*
     if (+this.inputParameters.backrestType === backrestType.SHORT) {
       lowerBound = in2mm(9);
       upperBound = in2mm(12);
@@ -45,6 +48,7 @@ class BackrestHeightParameter extends Parameter {
       lowerBound = in2mm(16);
       upperBound = in2mm(20);
     }
+    */
 
     if (value < lowerBound) {
       value = lowerBound;

@@ -1,7 +1,7 @@
 import("../../typedef");
 import * as THREE from "three";
 import Decoration from "../Decoration";
-import { tubeType } from "../../enum";
+import { color, tubeType } from "../../enum";
 import { deg2rad, in2mm, xAxis, zAxis } from "../../util";
 
 class Wheel extends Decoration {
@@ -11,7 +11,7 @@ class Wheel extends Decoration {
    * @todo rewrite copypasta
    * @param {App} app Application infrastructure.
    */
-  constructor(app) {
+  constructor(app, dir) {
     super("wheel", app);
 
     this.useModel();
@@ -20,63 +20,66 @@ class Wheel extends Decoration {
       if (object3D.isMesh) {
         object3D.castShadow = true;
         object3D.receiveShadow = true;
+        object3D.material.side = THREE.FrontSide;
       }
-
-      /*
-      if (object3D.name && object3D.name === "wheel") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
-      } else if (object3D.name && object3D.name === "tire") {
-        object3D.material = app.assetLibrary.getMaterial("silicone");
-      } else if (object3D.name && object3D.name === "brackets") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
-      } else if (object3D.name && object3D.name === "handrim") {
-        object3D.material = app.assetLibrary.getMaterial("tube");
-      } else if (object3D.name && object3D.name === "bolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
-      }
-      */
 
       if (object3D.name && object3D.name === "axle") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "bearing") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "bolts") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "brackets") {
-        object3D.material = app.assetLibrary.getMaterial("steel");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
       } else if (object3D.name && object3D.name === "handrim_oblong") {
-        object3D.material = app.assetLibrary.getMaterial("tube");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+        object3D.visible = !!+app.parameters.handrimType;
+      } else if (object3D.name && object3D.name === "handrim_oblong_strips") {
+        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
         object3D.visible = !!+app.parameters.handrimType;
       } else if (object3D.name && object3D.name === "handrim_round") {
-        object3D.material = app.assetLibrary.getMaterial("tube");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+        object3D.visible = !+app.parameters.handrimType;
+      } else if (object3D.name && object3D.name === "handrim_round_strips") {
+        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
         object3D.visible = !+app.parameters.handrimType;
       } else if (object3D.name && object3D.name === "hub") {
-        object3D.material = app.assetLibrary.getMaterial("tube");
+        object3D.material = app.assetLibrary.getMaterial("aluGloss");
       } else if (object3D.name && object3D.name === "hubcap") {
-        object3D.material = app.assetLibrary.getMaterial("sanded");
+        object3D.material = app.assetLibrary.getMaterial("aluGloss");
       } else if (object3D.name && object3D.name === "nipples") {
-        object3D.material = app.assetLibrary.getMaterial("bolts");
+        object3D.material = app.assetLibrary.getMaterial("aluGloss");
       } else if (object3D.name && object3D.name === "rim") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
       } else if (object3D.name && object3D.name === "spokes") {
-        object3D.material = app.assetLibrary.getMaterial("blackmetal");
+        object3D.material = app.assetLibrary.getMaterial("aluGloss");
       } else if (object3D.name && object3D.name === "tire") {
-        object3D.material = app.assetLibrary.getMaterial("silicone");
-        object3D.visible = true;
-      } else if (object3D.name && object3D.name === "tire2") {
-        object3D.material = app.assetLibrary.getMaterial("silicone");
+        object3D.material = app.assetLibrary.getMaterial("rubberMatte");
         object3D.visible = false;
+        object3D.visible = true;
+        if (dir === -1) {
+          object3D.rotateY(deg2rad(180));
+          object3D.position.x -= 0.0005;
+        }
+      } else if (object3D.name && object3D.name === "tire2") {
+        object3D.material = app.assetLibrary.getMaterial("rubberMatte");
+        object3D.visible = true;
+        object3D.visible = false;
+        if (dir === -1) {
+          object3D.rotateY(deg2rad(180));
+          object3D.position.x += 0.002;
+        }
       }
     });
 
     const wheelsize = (975 / in2mm(24)) * app.parameters.rearWheelDiameter;
     this.model.scale.set(975, wheelsize, wheelsize);
 
-    this.model.rotateZ(app.parameters.rearWheelCamber + deg2rad(180));
+    this.model.rotateZ((app.parameters.rearWheelCamber + deg2rad(180)) * dir);
 
     const hubWidth = in2mm(3);
     const axle = new THREE.Vector3(
-      (+app.parameters.rearSeatWidth + hubWidth) / 2 + app.parameters.rearWheelSpacing - 20,
+      (+app.parameters.rearSeatWidth + hubWidth) / 2 + app.parameters.rearWheelSpacing - 10,
       -(app.parameters.rearSeatHeight - tubeType.THICK / 2) + app.parameters.rearWheelDiameter / 2,
       app.parameters.centerOfGravity
     );
