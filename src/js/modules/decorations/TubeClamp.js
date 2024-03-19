@@ -1,5 +1,6 @@
 import("../../typedef");
 import { color } from "../../enum";
+import { yAxis, zAxis } from "../../util";
 import Decoration from "../Decoration";
 
 class TubeClamp extends Decoration {
@@ -9,7 +10,7 @@ class TubeClamp extends Decoration {
    * @param {App} app Application infrastructure.
    * @param {SplineNode} node node at which the caster will be attached.
    */
-  constructor(app, node) {
+  constructor(app, node, taperAngle) {
     super("tubeclamp", app);
 
     this.useModel();
@@ -28,7 +29,15 @@ class TubeClamp extends Decoration {
     });
 
     this.attachAt(node.knot);
-    this.lookAt(node.getLookAt());
+
+    const yOffset = yAxis(-1).angleTo(node.getLookAt());
+
+    //this.lookAt(node.getLookAt());
+    //this.model.rotateZ(yOffset);
+    this.model.rotateX(app.parameters.frontAngle);
+    if (taperAngle > 0.01) {
+      this.model.rotateY(-taperAngle);
+    }
   }
 }
 export default TubeClamp;

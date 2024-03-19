@@ -1,4 +1,5 @@
 import("../../typedef");
+import { deg2rad } from "../../util";
 import Decoration from "../Decoration";
 
 class Caster extends Decoration {
@@ -23,18 +24,18 @@ class Caster extends Decoration {
         object3D.material = app.assetLibrary.getMaterial("zincSteel");
       } else if (object3D.name && object3D.name === "bolt") {
         object3D.material = app.assetLibrary.getMaterial("zincSteel");
-      } else if (object3D.name && object3D.name === "fork") {
-        object3D.material = app.assetLibrary.getMaterial("aluRough");
-      } else if (object3D.name && object3D.name === "hub") {
-        object3D.material = app.assetLibrary.getMaterial("aluGloss");
-      } else if (object3D.name && object3D.name === "wing") {
-        object3D.material = app.assetLibrary.getMaterial("aluSatin");
-      } else if (object3D.name && object3D.name === "tire") {
-        object3D.material = app.assetLibrary.getMaterial("rubberGloss");
       } else if (object3D.name && object3D.name === "endcap") {
         object3D.material = app.assetLibrary.getMaterial("plasticSatin");
       } else if (object3D.name && object3D.name === "plug") {
         object3D.material = app.assetLibrary.getMaterial("plasticRough");
+      } else if (object3D.name && object3D.name === "wing") {
+        object3D.material = app.assetLibrary.getMaterial("aluSatin");
+      } else if (object3D.name && object3D.name === "fork") {
+        object3D.material = app.assetLibrary.getMaterial("aluRough");
+      } else if (object3D.name && object3D.name === "hub") {
+        object3D.material = app.assetLibrary.getMaterial("aluGloss");
+      } else if (object3D.name && object3D.name === "tire") {
+        object3D.material = app.assetLibrary.getMaterial("rubberGloss");
       }
     });
 

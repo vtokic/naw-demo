@@ -1,6 +1,6 @@
 import("../../typedef.js");
 import { config } from "../../config.js";
-import { tubeType } from "../../enum.js";
+import { frameType, seatType, tubeType } from "../../enum.js";
 import { in2mm, mm2in } from "../../util.js";
 import Parameter from "../Parameter.js";
 
@@ -16,7 +16,7 @@ class SeatTaperParameter extends Parameter {
     this.unit = '"';
     this.min = 0;
     this.max = 1.5;
-    this.step = 0.25;
+    this.step = 1.5;
     this.default = config.defaultInput.seatTaper;
     this.labels = (() => {
       const array = [];
@@ -43,11 +43,18 @@ class SeatTaperParameter extends Parameter {
     if (from === "rearSeatWidth") {
       const threshold = in2mm(this.inputParameters.rearSeatWidth.min + this.max);
       if (+this.inputParameters.rearSeatWidth < threshold) {
+        /*
+        console.log("rearSeatWidth threshold triggered");
         value = Math.min(
           value,
           in2mm(this.max) - (threshold - +this.inputParameters.rearSeatWidth)
         );
+        */
       }
+    }
+
+    if (+this.inputParameters.frameType === frameType.YTAPER) {
+      value = 0;
     }
 
     value = super.constrain(value);

@@ -18,6 +18,7 @@ import SeatDepthParameter from "./parameters/SeatDepthParameter";
 import SeatTaperParameter from "./parameters/SeatTaperParameter";
 import SeatToFootrestParameter from "./parameters/SeatToFootrestParameter";
 import { deg2rad, in2mm, mm2in, rad2deg, roundToIncrement } from "../util";
+import FrameTaperParameter from "./parameters/FrameTaperParameter";
 
 class InputParameters {
   /**
@@ -38,6 +39,7 @@ class InputParameters {
     this.frontSeatHeight = new FrontSeatHeightParameter(this);
     this.frameDepthExtension = new FrameDepthExtensionParameter(this);
     this.frontAngle = new FrontAngleParameter(this);
+    this.frameTaper = new FrameTaperParameter(this);
 
     // backrest
     this.backrestType = new BackrestTypeParameter(this);
@@ -89,10 +91,12 @@ class InputParameters {
     // this.seatPillow = +inputs.seatPillow;
 
     // frame
+    this.frameType = +inputs.frameType;
     this.rearSeatHeight.imperial = inputs.rearSeatHeight;
     this.frontSeatHeight.imperial = inputs.frontSeatHeight;
     this.frameDepthExtension.imperial = inputs.frameDepthExtension;
     this.frontAngle.imperial = inputs.frontAngle;
+    this.frameTaper.imperial = inputs.frameTaper;
 
     // backrest
     this.backrestType.imperial = inputs.backrestType;
@@ -129,10 +133,12 @@ class InputParameters {
       // seatPillow: this.seatPillow,
 
       // frame
+      frameType: this.frameType,
       rearSeatHeight: this.rearSeatHeight.imperial,
       frontSeatHeight: this.frontSeatHeight.imperial,
       frameDepthExtension: this.frameDepthExtension.imperial,
       frontAngle: this.frontAngle.imperial,
+      frameTaper: this.frameTaper.imperial,
 
       // backrest
       backrestType: this.backrestType,

@@ -1,5 +1,7 @@
 import("../../typedef.js");
 import { config } from "../../config.js";
+import { frameType } from "../../enum.js";
+import { in2mm } from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class RearSeatWidthParameter extends Parameter {
@@ -33,9 +35,43 @@ class RearSeatWidthParameter extends Parameter {
 
   constrain(value, name) {
     if (name === "seatTaper") {
+      /*
       const min = this.fromImperial(this.min);
       if (value - +this.inputParameters.seatTaper < min) {
         value = min + +this.inputParameters.seatTaper;
+      }
+      */
+    }
+
+    // constrain based on frame and seat taper
+    if (
+      +this.inputParameters.seatTaper > 0 &&
+      +this.inputParameters.frameType == frameType.VTAPER
+    ) {
+      console.log("vtaper + seat taper triggered");
+      if (+this.inputParameters.frameTaper == in2mm(1.5)) {
+        console.log("vtaper (1.5) + seat taper triggered");
+        const min = this.fromImperial(15);
+        if (value < min) {
+          value = min;
+        }
+      } else if (+this.inputParameters.frameTaper == in2mm(3.5)) {
+        console.log("vtaper (3.5) + seat taper triggered");
+        const min = this.fromImperial(17);
+        if (value < min) {
+          value = min;
+        }
+      }
+    } else if (
+      +this.inputParameters.seatTaper == 0 &&
+      +this.inputParameters.frameTaper == in2mm(3.5) &&
+      +this.inputParameters.frameType !== frameType.SQUARE
+    ) {
+      console.log("frame taper (3.5) + NO seat taper triggered");
+
+      const min = this.fromImperial(15.5);
+      if (value < min) {
+        value = min;
       }
     }
 

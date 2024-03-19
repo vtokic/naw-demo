@@ -2,6 +2,7 @@ import("../../typedef.js");
 import * as THREE from "three";
 import { deg2rad, xAxis, zAxis } from "../../util.js";
 import { config } from "../../config.js";
+import { color } from "../../enum.js";
 
 class InputDistanceHelper {
   /**
@@ -103,13 +104,12 @@ class InputDistanceHelper {
   }
 
   focus() {
-    this.material.color = new THREE.Color(0x0d6efd);
+    this.material.color = new THREE.Color(color.HELPER_ACTIVE);
     return this;
   }
 
   blur() {
-    // this.material.color = new THREE.Color(0x0d6efd);
-    this.material.color = new THREE.Color(0xffffff);
+    this.material.color = new THREE.Color(color.HELPER_INACTIVE);
     return this;
   }
 

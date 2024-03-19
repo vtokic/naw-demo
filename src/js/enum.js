@@ -13,6 +13,18 @@ export const backrestType = {
 Object.freeze(backrestType);
 
 /**
+ * frame type.
+ * @readonly
+ * @enum {Number}
+ */
+export const frameType = {
+  SQUARE: 0,
+  VTAPER: 1,
+  YTAPER: 2,
+};
+Object.freeze(frameType);
+
+/**
  * types of `ImperialInputOptions.seatBackPostHeight`.
  * @readonly
  * @enum {Number}
@@ -137,6 +149,8 @@ export const inputGroup = {
   rearWheelSpacing: 23,
   rearWheelCamber: 24,
   rearWheelDiameter: 25,
+  frameType: 26,
+  frameTaper: 27,
 };
 Object.freeze(inputGroup);
 
@@ -185,6 +199,9 @@ Object.freeze(inputColor);
  * @enum {Number}
  */
 export const color = {
+  // HELPER_ACTIVE: 0x49c7fd,
+  HELPER_ACTIVE: 0x3a8edc,
+  HELPER_INACTIVE: 0x3a8edc,
   ANODIZED_BLACK: 0x000000,
   ANODIZED_RED: 0xcc0000,
   ALUMINUM: 0xa8a4a6,
@@ -210,6 +227,8 @@ export const color = {
   WOOD_GREEN_STRIP: 0x59b138,
   WOOD_BLUE: 0x1aa0eb,
   WOOD_BLUE_STRIP: 0x1397dd,
+  SILLOUETTE: 0xbbbbbb,
+  PLANE_SHADOW: 0xb0b0b0,
 };
 
 Object.freeze(color);

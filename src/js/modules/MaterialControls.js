@@ -28,7 +28,7 @@ class MaterialControls {
         exclude: [],
       },
       [inputGroup.WHEELS]: {
-        include: ["tube_camber_riser", "tube_camber_tube", "decoration_brake"],
+        include: ["tube_camber_riser", "tube_camber_tube", "decoration_brake", "decoration_wheel"],
         exclude: ["decoration_clothesguard"],
       },
     };
@@ -171,7 +171,7 @@ class MaterialControls {
           color: new THREE.Color(color.ANODIZED_BLACK),
         },
       },
-      "color-handrim": {
+      colorHandrim: {
         alublack: {
           materialName: "aluSatin",
           color: new THREE.Color(color.ANODIZED_BLACK),
@@ -217,19 +217,17 @@ class MaterialControls {
       event: "click",
       listener: (e) => {
         e.preventDefault();
-        const group = e.currentTarget.getAttribute("data-cfg-button").toLowerCase();
-        const value = e.currentTarget.getAttribute("data-cfg-value").toLowerCase();
-        console.log(group, value);
+        const group = e.currentTarget.getAttribute("data-cfg-button");
+        const value = e.currentTarget.getAttribute("data-cfg-value");
 
         let paintgroup;
         if (group === "color1") {
           paintgroup = paintGroup.FRAMES;
         } else if (group === "color2") {
           paintgroup = paintGroup.PLATES;
-        } else if (group === "color-handrim") {
+        } else if (group === "colorHandrim") {
           paintgroup = paintGroup.RIMS;
         }
-        console.log(paintgroup, group, value);
 
         if (this.groupOptions[group].hasOwnProperty(value)) {
           this.app.materialMemo[paintgroup] = this.groupOptions[group][value];
@@ -244,24 +242,26 @@ class MaterialControls {
   silouette(app, groupId) {
     // return;
     const group = this.groups[groupId];
-    this.wheelchair.traverse((object3D) => {
-      if (object3D.isMesh) {
-        let filter = true;
-        let excluded = false;
-        object3D.traverseAncestors((ancestor) => {
-          if (ancestor.isGroup && group.exclude.indexOf(ancestor.name) > -1) {
-            filter = true;
-            excluded = true;
-          } else if (ancestor.isGroup && !excluded && group.include.indexOf(ancestor.name) > -1) {
-            filter = false;
+    if (group) {
+      this.wheelchair.traverse((object3D) => {
+        if (object3D.isMesh) {
+          let filter = true;
+          let excluded = false;
+          object3D.traverseAncestors((ancestor) => {
+            if (ancestor.isGroup && group.exclude.indexOf(ancestor.name) > -1) {
+              filter = true;
+              excluded = true;
+            } else if (ancestor.isGroup && !excluded && group.include.indexOf(ancestor.name) > -1) {
+              filter = false;
+            }
+          });
+          if (filter) {
+            object3D.oldMaterial = object3D.material;
+            object3D.material = app.assetLibrary.getMaterial("silouette");
           }
-        });
-        if (filter) {
-          object3D.oldMaterial = object3D.material;
-          object3D.material = app.assetLibrary.getMaterial("silouette");
         }
-      }
-    });
+      });
+    }
   }
 
   restoreMaterial() {
@@ -318,7 +318,6 @@ class MaterialControls {
                 alt ? options.color2 : options.color
               );
             }
-            console.log("oldmaterial set", object3D.oldMaterial);
           } else {
             if (options.materialName) {
               object3D.material = this.app.assetLibrary.getMaterial(
@@ -326,7 +325,6 @@ class MaterialControls {
                 alt ? options.color2 : options.color
               );
             }
-            console.log("material set", object3D.material);
           }
         }
       }
@@ -368,7 +366,6 @@ class MaterialControls {
         object3D.material.color = col;
       }
     });
-    console.warn(n);
   }
 }
 export default MaterialControls;

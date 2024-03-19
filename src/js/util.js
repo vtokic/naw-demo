@@ -141,16 +141,30 @@ export function assert(name, test, expectedResult, tolerance = 0, unit = "", for
  * @param {*} increment
  * @returns {*}
  */
-export function roundToIncrement(value, increment) {
-  const dist = value % increment;
+export function roundToIncrement(value, increment, offset = 0) {
+  const dist = (value - offset) % increment;
   let ret;
   if (dist < increment / 2) {
-    ret = value - dist;
+    ret = value - offset - dist;
   } else {
-    ret = value + (increment - dist);
+    ret = value - offset + (increment - dist);
   }
 
-  return ret;
+  return ret + offset;
+}
+
+/**
+ * @todo document this
+ * @param {*} value
+ * @param {*} increment
+ * @returns {*}
+ */
+export function floorToIncrement(value, increment, offset = 0) {
+  const dist = (value - offset) % increment;
+  let ret;
+  ret = value - offset - dist;
+
+  return ret + offset;
 }
 
 export const origin = () => new THREE.Vector3(0, 0, 0);

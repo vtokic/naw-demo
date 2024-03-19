@@ -1,5 +1,6 @@
 import("../../typedef.js");
 import { config } from "../../config.js";
+import { deg2rad, floorToIncrement, mm2in, rad2deg, roundToIncrement } from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class FrontSeatHeightParameter extends Parameter {
@@ -31,6 +32,19 @@ class FrontSeatHeightParameter extends Parameter {
   }
 
   constrain(value, name) {
+    const seatAngle = Math.asin(
+      (value - this.inputParameters.rearSeatHeight.value) / this.inputParameters.seatDepth.value
+    );
+
+    if (seatAngle > deg2rad(config.seatAngleHardLimit)) {
+      value = floorToIncrement(
+        Math.sin(deg2rad(config.seatAngleHardLimit)) * this.inputParameters.seatDepth.value +
+          this.inputParameters.rearSeatHeight.value,
+        this.step,
+        this.min
+      );
+    }
+
     if (value < +this.inputParameters.rearSeatHeight) {
       value = +this.inputParameters.rearSeatHeight;
     }

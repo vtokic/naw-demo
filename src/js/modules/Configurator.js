@@ -360,38 +360,65 @@ class Configurator {
       },
     });
 
-    // DEBUG BUTTONS
-    //// regenerate
     garbageCollectorAll.addListener({
-      target: Array.from(document.querySelectorAll("#regenerate")),
+      target: Array.from(document.querySelectorAll('[data-cfg-section="options"]')),
       event: "click",
       listener: (e) => {
-        this.build();
-      },
-    });
-
-    //// unicorn vomit
-    garbageCollectorAll.addListener({
-      target: Array.from(document.querySelectorAll("#unicorn")),
-      event: "click",
-      listener: (e) => {
-        this.build(true);
-      },
-    });
-
-    garbageCollectorAll.addListener({
-      target: Array.from(document.querySelectorAll('[data-cfg-pillow="true"]')),
-      event: "click",
-      listener: (e) => {
+        this.state = "options";
+        this.activeMarker = undefined;
         this.pillow = true;
+        this.controls.focus(inputGroup.ALL);
+        this.materialControls.restoreMaterial();
+        document.querySelectorAll("[data-cfg-projected-marker]").forEach((el) => {
+          el.style.display = "none";
+        });
         this.build();
       },
     });
+
     garbageCollectorAll.addListener({
-      target: Array.from(document.querySelectorAll('[data-cfg-pillow="false"]')),
+      target: Array.from(document.querySelectorAll('[data-cfg-section="measurements"]')),
       event: "click",
       listener: (e) => {
+        this.state = "measurements";
+        this.activeMarker = undefined;
         this.pillow = false;
+        this.controls.focus(inputGroup.ALL);
+        this.materialControls.restoreMaterial();
+        document.querySelectorAll("[data-cfg-projected-marker]").forEach((el) => {
+          el.style.display = "block";
+        });
+        document
+          .querySelectorAll(`[data-cfg-marker][data-cfg-projected-marker]`)
+          .forEach((DOMElement) => {
+            DOMElement.classList.remove("hidden");
+          });
+        document.querySelectorAll(`[data-cfg-marker]`).forEach((DOMElement) => {
+          DOMElement.classList.remove("active");
+          DOMElement.classList.remove("focus");
+        });
+        document.querySelectorAll(`[data-cfg-input-group]`).forEach((DOMElement) => {
+          DOMElement.classList.remove("active");
+        });
+        document.querySelectorAll(`[data-cfg-input-group="all"]`).forEach((DOMElement) => {
+          DOMElement.classList.add("active");
+        });
+        this.build();
+      },
+    });
+
+    garbageCollectorAll.addListener({
+      target: Array.from(document.querySelectorAll('[data-cfg-section="summary"]')),
+      event: "click",
+      listener: (e) => {
+        this.state = "summary";
+        this.activeMarker = undefined;
+        this.pillow = true;
+        this.controls.focus(inputGroup.ALL);
+        this.materialControls.restoreMaterial();
+        document.querySelectorAll("[data-cfg-projected-marker]").forEach((el) => {
+          el.style.display = "none";
+        });
         this.build();
       },
     });

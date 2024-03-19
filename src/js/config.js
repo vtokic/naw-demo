@@ -9,6 +9,7 @@ import {
   handrimType,
   footrestType,
   seatPillow,
+  frameType,
 } from "./enum.js";
 
 /**
@@ -16,12 +17,14 @@ import {
  * @type {configuration}
  */
 export const config = {
-  debug: false,
+  debug: true,
   startWithHelpers: false,
   splineNodeHelpers: true,
   splineHelper: true,
   loudAsserts: false,
   helperThickness: 4,
+  seatAngleSoftLimit: 10,
+  seatAngleHardLimit: 20,
   defaultInput: {
     rearSeatWidth: 16,
     seatTaper: 0,
@@ -30,10 +33,12 @@ export const config = {
     seatType: seatType.HARD,
     //seatPillow: seatPillow.YES,
 
+    frameType: frameType.SQUARE,
     rearSeatHeight: 16,
     frontSeatHeight: 18.5,
     frameDepthExtension: 1,
     frontAngle: 85,
+    frameTaper: 1.5,
 
     backrestType: backrestType.MEDIUM,
     backrestHeight: 16, // 14,
@@ -79,64 +84,10 @@ export const config = {
     },
 
     // input camera positions
-    [inputGroup.rearSeatWidth]: {
-      camera: new THREE.Vector3(0, 1420, 320),
-      target: new THREE.Vector3(0, 30, 230),
-    },
-    [inputGroup.seatTaper]: {
-      camera: new THREE.Vector3(0, 770, 1010),
-      target: new THREE.Vector3(0, 30, 230),
-    },
-    [inputGroup.frontSeatWidth]: {
-      camera: new THREE.Vector3(0, 1210, 970),
-      target: new THREE.Vector3(0, 30, 230),
-    },
-    [inputGroup.seatDepth]: {
-      camera: new THREE.Vector3(-950, 1060, 270),
-      target: new THREE.Vector3(0, 30, 230),
-    },
-    [inputGroup.frameDepthExtension]: {
-      camera: new THREE.Vector3(-950, 1060, 270),
-      target: new THREE.Vector3(0, 30, 230),
-    },
-    [inputGroup.rearSeatHeight]: {
-      camera: new THREE.Vector3(-1300, 10, -230),
-      target: new THREE.Vector3(0, -70, 250),
-    },
-    [inputGroup.frontSeatHeight]: {
-      camera: new THREE.Vector3(-1150, 400, 850),
-      target: new THREE.Vector3(0, -90, 370),
-    },
-    [inputGroup.frontAngle]: {
-      camera: new THREE.Vector3(-1400, -180, 440),
-      target: new THREE.Vector3(0, -230, 430),
-    },
-    // camberRiserClampType
-    // seatType
-    [inputGroup.seatToFootrest]: {
-      camera: new THREE.Vector3(-920, 50, 1060),
-      target: new THREE.Vector3(0, -40, 350),
-    },
-    [inputGroup.footrestAngle]: {
-      camera: new THREE.Vector3(-1200, -280, 510),
-      target: new THREE.Vector3(0, -330, 440),
-    },
-    // footrestWidth
-    [inputGroup.backrestType]: {
-      camera: new THREE.Vector3(-1170, 410, 0),
-      target: new THREE.Vector3(0, 250, 0),
-    },
-    [inputGroup.backrestHeight]: {
-      camera: new THREE.Vector3(0, 400, 960),
-      target: new THREE.Vector3(0, 250, 0),
-    },
-    [inputGroup.backrestAngle]: {
-      camera: new THREE.Vector3(-1170, 410, 0),
-      target: new THREE.Vector3(0, 250, 0),
-    },
+
     [inputGroup.centerOfGravity]: {
-      camera: new THREE.Vector3(-1170, -100, 60),
-      target: new THREE.Vector3(0, -170, 70),
+      camera: new THREE.Vector3(-1120, 10, 250),
+      target: new THREE.Vector3(0, -170, -60),
     },
     [inputGroup.rearWheelCamber]: {
       camera: new THREE.Vector3(0, -150, -1250),
@@ -147,8 +98,8 @@ export const config = {
       target: new THREE.Vector3(0, -170, 60),
     },
     [inputGroup.rearWheelDiameter]: {
-      camera: new THREE.Vector3(-1350, -50, 0),
-      target: new THREE.Vector3(10, -130, 10),
+      camera: new THREE.Vector3(-1120, 10, 250),
+      target: new THREE.Vector3(0, -170, -60),
     },
   },
 

@@ -82,7 +82,7 @@ class Parameter {
       value = upperBound;
     }
 
-    value = roundToIncrement(value, increment);
+    value = roundToIncrement(value, increment, lowerBound);
     return value;
   }
 

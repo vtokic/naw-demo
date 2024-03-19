@@ -429,21 +429,8 @@ class SceneController extends EventTarget {
   addWorldPlane(app) {
     // ground plane
     const geometry = new THREE.CircleGeometry(5000, 120);
-    /*
-    const material = new THREE.MeshPhysicalMaterial({
-      color: 0x666666,
-      side: 1,
-      metalness: 0,
-      roughness: 0.9,
-    });
-    */
-    const material = new THREE.ShadowMaterial({
-      side: 1,
-      color: 0xaaaaaa,
-      opacity: 1,
-    });
 
-    const plane = new THREE.Mesh(geometry, material);
+    const plane = new THREE.Mesh(geometry, this.assetLibrary.getMaterial("planeShadow"));
     plane.rotateX(deg2rad(90));
     plane.rotateZ(deg2rad(45));
     plane.receiveShadow = true;

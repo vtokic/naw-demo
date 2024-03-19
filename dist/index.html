@@ -70,13 +70,13 @@
                 <button
                   class="nav-link active"
                   data-bs-toggle="tab"
-                  data-bs-target="#cfg-customization"
+                  data-bs-target="#cfg-options"
                   type="button"
                   role="tab"
                   aria-selected="true"
-                  data-cfg-pillow="true"
+                  data-cfg-section="options"
                 >
-                  Customization
+                  Options
                 </button>
               </li>
               <li class="nav-item" role="presentation">
@@ -87,9 +87,23 @@
                   type="button"
                   role="tab"
                   aria-selected="false"
-                  data-cfg-pillow="false"
+                  data-cfg-section="measurements"
                 >
                   Measurements
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link"
+                  data-bs-toggle="tab"
+                  data-bs-target="#cfg-summary"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-cfg-section="summary"
+                  onclick="collectData();"
+                >
+                  Summary
                 </button>
               </li>
             </ul>
@@ -99,7 +113,7 @@
               <!-- ---------- -->
               <!-- ---------- -->
               <!-- ---------- -->
-              <div class="tab-pane fade show active" id="cfg-customization" tabindex="0">
+              <div class="tab-pane fade show active" id="cfg-options" tabindex="0">
                 <ul class="nav nav-pills justify-content-between" role="tablist">
                   <li class="nav-item" role="presentation">
                     <button
@@ -158,7 +172,12 @@
                   <div id="cfg-accessories" class="tab-pane fade show active">
                     <div class="mb-2" data-cfg-input-container="footrestType">
                       <label for="footrestType" class="form-label"> Footrest Type: </label>
-                      <select id="footrestType" data-cfg-input="footrestType" class="form-select">
+                      <select
+                        name="footrestType"
+                        id="footrestType"
+                        data-cfg-input="footrestType"
+                        class="form-select"
+                      >
                         <option value="0" selected>Plate</option>
                         <option value="1">Open Loop</option>
                       </select>
@@ -177,7 +196,12 @@
                     </div>
                     <div class="mb-2" data-cfg-input="frameType">
                       <label for="frameType" class="form-label"> Frame type: </label>
-                      <select id="frameType" data-cfg-input="frameType" class="form-select">
+                      <select
+                        name="frameType"
+                        id="frameType"
+                        data-cfg-input="frameType"
+                        class="form-select"
+                      >
                         <option value="0" selected>Square frame</option>
                         <option value="1">V-taper</option>
                         <option value="2">Y-taper</option>
@@ -185,7 +209,12 @@
                     </div>
                     <div class="mb-2" data-cfg-input="seatType">
                       <label for="seatType" class="form-label"> Seat type: </label>
-                      <select id="seatType" data-cfg-input="seatType" class="form-select">
+                      <select
+                        name="seatType"
+                        id="seatType"
+                        data-cfg-input="seatType"
+                        class="form-select"
+                      >
                         <option value="0" selected>Hard Seat</option>
                         <option value="1">Soft Seat</option>
                       </select>
@@ -195,6 +224,7 @@
                   <div id="cfg-colors" class="tab-pane fade">
                     <div class="mb-2">
                       <h4>Color 1</h4>
+                      <input type="hidden" name="color1" value="clear" />
                       <div class="">
                         <h5>Anodized Aluminum</h5>
                         <div class="row">
@@ -327,6 +357,7 @@
                     </div>
                     <div class="mb-2">
                       <h4>Color 2</h4>
+                      <input type="hidden" name="color2" value="clear" />
                       <div class="">
                         <h5>Anodized Aluminum</h5>
                         <div class="row">
@@ -357,13 +388,14 @@
                     </div>
                     <div class="mb-2">
                       <h4>Handrim color</h4>
+                      <input type="hidden" name="colorHandrim" value="alublack" />
                       <div class="">
                         <h5>Anodized Aluminum</h5>
                         <div class="row">
                           <div class="col-4">
                             <button
                               class="btn btn-lg w-100 btn-light p-0"
-                              data-cfg-button="color-handrim"
+                              data-cfg-button="colorHandrim"
                               data-cfg-value="alublack"
                               type="button"
                               style="overflow: hidden"
@@ -377,7 +409,7 @@
                           <div class="col-4">
                             <button
                               class="btn btn-lg w-100 btn-light p-0"
-                              data-cfg-button="color-handrim"
+                              data-cfg-button="colorHandrim"
                               data-cfg-value="natural"
                               type="button"
                               style="overflow: hidden"
@@ -388,7 +420,7 @@
                           <div class="col-4">
                             <button
                               class="btn btn-lg w-100 btn-light p-0"
-                              data-cfg-button="color-handrim"
+                              data-cfg-button="colorHandrim"
                               data-cfg-value="red"
                               type="button"
                               style="overflow: hidden"
@@ -399,7 +431,7 @@
                           <div class="col-4">
                             <button
                               class="btn btn-lg w-100 btn-light p-0"
-                              data-cfg-button="color-handrim"
+                              data-cfg-button="colorHandrim"
                               data-cfg-value="green"
                               type="button"
                               style="overflow: hidden"
@@ -410,7 +442,7 @@
                           <div class="col-4">
                             <button
                               class="btn btn-lg w-100 btn-light p-0"
-                              data-cfg-button="color-handrim"
+                              data-cfg-button="colorHandrim"
                               data-cfg-value="blue"
                               type="button"
                               style="overflow: hidden"
@@ -426,7 +458,12 @@
                   <div id="cfg-wheels-customization" class="tab-pane fade">
                     <div class="mb-2" data-cfg-input="handrimType">
                       <label for="handrimType" class="form-label"> Handrim Type: </label>
-                      <select id="handrimType" data-cfg-input="handrimType" class="form-select">
+                      <select
+                        name="handrimType"
+                        id="handrimType"
+                        data-cfg-input="handrimType"
+                        class="form-select"
+                      >
                         <option value="0" selected>Round</option>
                         <option value="1">Oblong</option>
                       </select>
@@ -499,20 +536,29 @@
                     turpis egestas. Morbi purus quam, semper quis urna eu, placerat lacinia augue.
                     Etiam interdum viverra molestie.
                   </p>
-                  <button class="btn btn-lg btn-light float-end" type="submit">
+                  <button
+                    class="btn btn-lg btn-light float-end"
+                    type="button"
+                    onclick="collectData();"
+                  >
                     Accept Measurements 🡪
                   </button>
                 </div>
 
                 <div class="inputs-group" data-cfg-input-group="seat">
                   <div data-cfg-input-container="rearSeatWidth"></div>
-                  <div class="d-none">
-                    <div data-cfg-input-container="seatTaper"></div>
+                  <div data-cfg-input-container="seatTaper"></div>
+                  <!--div class="d-none">
                     <div data-cfg-input-container="frontSeatWidth"></div>
-                  </div>
+                  </div-->
                   <div class="form-check form-switch form-check-reverse text-start">
-                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckReverse" />
-                    <label class="form-check-label" for="flexSwitchCheckReverse">Seat Taper</label>
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      id="seatTaper"
+                      name="seatTaper"
+                    />
+                    <label class="form-check-label" for="seatTaper">Seat Taper</label>
                   </div>
                   <hr />
                   <div data-cfg-input-container="seatDepth"></div>
@@ -525,6 +571,7 @@
                   <hr />
                   <div data-cfg-input-container="frameDepthExtension"></div>
                   <div data-cfg-input-container="frontAngle"></div>
+                  <div data-cfg-input-container="frameTaper">foo</div>
 
                   <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
                 </div>
@@ -538,7 +585,7 @@
                 </div>
 
                 <div class="inputs-group" data-cfg-input-group="backrest">
-                  <div data-cfg-input-container="backrestType"></div>
+                  <!--div data-cfg-input-container="backrestType"></div-->
                   <div data-cfg-input-container="backrestHeight"></div>
                   <div data-cfg-input-container="backrestAngle"></div>
 
@@ -556,16 +603,25 @@
                   <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
                 </div>
               </div>
+              <div
+                class="tab-pane fade"
+                id="cfg-summary"
+                role="tabpanel"
+                aria-labelledby="disabled-tab"
+                tabindex="0"
+              >
+                FOO
+              </div>
             </div>
           </form>
         </div>
       </div>
     </div>
 
-    <div class="fixed-bottom p-1 d-none">
+    <div class="fixed-bottom p-1">
       <button id="toggleModel" class="btn btn-sm btn-dark float-start m-1">Toggle Model</button>
       <button id="toggleDebug" class="btn btn-sm btn-dark float-start m-1">Toggle Helpers</button>
-      <button id="unicorn" class="btn btn-sm btn-dark float-start m-1">Unicorn Vomit</button>
+      <!-- button id="unicorn" class="btn btn-sm btn-dark float-start m-1">Unicorn Vomit</button -->
       <button id="regenerate" class="btn btn-sm btn-dark float-start m-1">Restore</button>
       <a class="btn btn-sm btn-dark float-end m-1" href="jsdoc/" target="_blank" role="button"
         >jsDoc</a
@@ -573,16 +629,25 @@
     </div>
     <script src="./main.js"></script>
     <script>
-      const form = document.getElementById("configForm");
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
+      function collectData() {
+        const form = document.getElementById("configForm");
+        const summary = document.getElementById("cfg-summary");
         const formData = new FormData(form);
         const data = {};
+        let output = "";
         for (const [name, value] of formData.entries()) {
           data[name] = value;
+          output += `
+          <div class="row">
+            <div class="col text-start">${name}</div>
+            <div class="col text-end">${value}</div>
+          </div>
+          `;
         }
+        summary.innerHTML = output;
+
         console.log(data);
-      });
+      }
     </script>
   </body>
 </html>

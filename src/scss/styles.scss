@@ -1,4 +1,6 @@
+$primary: #3a8edc;
 @import "~bootstrap/scss/bootstrap";
+
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@200&display=swap");
 
 body {
@@ -30,8 +32,14 @@ body {
   bottom: 0;
   left: 0;
   background-color: #cccccc;
+
   opacity: 0;
   transition: opacity 800ms;
+
+  @media (max-width: 992px) {
+    width: 100vw;
+    height: 50vh;
+  }
 }
 
 .sidebar {
@@ -41,9 +49,16 @@ body {
   right: 0;
   width: 500px;
   background-color: #cccccc;
-  padding: 0.5rem 0.5rem 3rem 0;
+  padding: 0.5rem 0.5rem 0.5rem 0;
   opacity: 0;
   transition: opacity 800ms;
+
+  @media (max-width: 992px) {
+    width: 100vw;
+    height: 50vh;
+    top: 50vh;
+    padding: 0;
+  }
 }
 
 .sidebar-container {
@@ -70,15 +85,25 @@ body {
   position: fixed;
   z-index: 10000;
   isolation: isolate;
-  width: 75vw;
+  right: 500px;
+  top: 0;
+  bottom: 0;
+  left: 0;
   height: 100vw;
   overflow: hidden;
   pointer-events: none;
+
+  @media (max-width: 992px) {
+    width: 100vw;
+    height: 50vh;
+  }
+
   & > * {
     pointer-events: auto;
   }
+
   .marker {
-    display: none;
+    display: block;
     &.focus {
       display: block;
       &.hidden {

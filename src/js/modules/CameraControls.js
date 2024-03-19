@@ -20,7 +20,7 @@ class CameraControls {
     this.currentCameraPosition = undefined;
     this.currentTargetPosition = undefined;
     this.cursor = 1;
-    this.speed = 0.05;
+    this.speed = 0.03;
     this.animationFrame;
     this.delay;
   }
@@ -74,7 +74,7 @@ class CameraControls {
   }
 
   applyFocus() {
-    return;
+    // return;
     cancelAnimationFrame(this.animationFrame);
     this.cursor = 0;
 

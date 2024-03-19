@@ -13,7 +13,6 @@ let camera, scene, renderer, controls, surf_imp;
 const splinedebug = true;
 
 const pipe = new Tube();
-console.log(pipe);
 
 init();
 animate();
@@ -40,7 +39,6 @@ function init() {
   document.getElementById("screen").appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
-  console.log(scene);
   scene.background = new THREE.Color(0x222222);
 
   camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 1500);
@@ -70,7 +68,6 @@ function init() {
   );
   const env = hdrMap.load();
   env.then((environment) => {
-    console.log("env", environment);
     scene.background = environment;
     scene.environment = environment;
     ready();
@@ -303,8 +300,6 @@ function ready() {
       gltf.cameras; // Array<THREE.Camera>
       gltf.asset; // Object
 
-      console.log(gltf);
-
       const geometry = gltf.scene.children[0].geometry.clone();
       //const geometry = BufferGeometryUtils.mergeVertices(gltf.scene.children[0].geometry, 0.5);
       // geometry.computeVertexNormals();
@@ -332,17 +327,11 @@ function ready() {
 
       const box = new THREE.Box3();
       box.setFromObject(mesh);
-      console.log(mesh);
-      console.log(box);
     },
     // called while loading is progressing
-    function (xhr) {
-      console.log((xhr.loaded / xhr.total) * 100 + "% loaded");
-    },
+    function (xhr) {},
     // called when loading has errors
-    function (error) {
-      console.log("An error happened");
-    }
+    function (error) {}
   );
 }
 function animate() {

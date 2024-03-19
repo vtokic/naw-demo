@@ -73,7 +73,6 @@ class WheelChair {
       seatPlateModel.rotateX(-mainFrame.seatAngle);
 
       this.model.add(seatPlateModel);
-      console.log(seatPlateModel);
 
       if (seatPlateDebug) {
         seatPlateDebug.position.add(
@@ -241,7 +240,8 @@ class WheelChair {
       app,
       mainFrame.legNode,
       mainFrame.legExtensionNode,
-      mainFrame.seatAngle
+      mainFrame.seatAngle,
+      mainFrame.frameTaperAngle
     );
 
     app.garbageCollector.rememberDisposable(footrestFrame);
@@ -268,6 +268,7 @@ class WheelChair {
       .blur()
       .hide();
 
+    /*
     new InputDistanceHelper(
       "seatTaper",
       zAxis()
@@ -289,9 +290,10 @@ class WheelChair {
       .set(mm2in(app.parameters.seatTaper))
       .blur()
       .hide();
+      */
 
     new InputDistanceHelper(
-      "frontSeatWidth",
+      "seatTaper",
       zAxis()
         .multiplyScalar(app.parameters.seatDepth)
         .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
@@ -299,12 +301,12 @@ class WheelChair {
       xAxis(),
       0.5,
       app,
-      (n) => in2mm(n) - config.helperThickness,
+      (n) => app.parameters.rearSeatWidth - in2mm(n) - config.helperThickness,
       false
     )
       .addStartBracket(50, zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle))
       .addEndBracket(50, zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle))
-      .set(mm2in(app.parameters.frontSeatWidth))
+      .set(mm2in(app.parameters.seatTaper))
       .blur()
       .hide();
 

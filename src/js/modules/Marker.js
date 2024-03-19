@@ -8,6 +8,7 @@ class Marker {
    * @param {*} position3D
    */
   constructor(DOMid, position3D, app, garbageCollector, groupId) {
+    this.app = app;
     this.garbageCollector = garbageCollector;
     this.stage = app.stage;
     this.DOMid = DOMid;
@@ -29,7 +30,7 @@ class Marker {
             app.controls.focus(groupId);
           }
           app.materialControls.restoreMaterial();
-          //app.materialControls.silouette(app, groupId);
+          app.materialControls.silouette(app, groupId);
           document.querySelectorAll(`[data-cfg-marker]`).forEach((DOMElement) => {
             DOMElement.classList.remove("active");
           });
@@ -63,6 +64,7 @@ class Marker {
             DOMElement.classList.add("focus");
           });
           if (app.controls.target !== inputGroup.ALL) {
+            /*
             app.controls.tempFocus(inputGroup.ALL);
             document
               .querySelectorAll(`[data-cfg-marker][data-cfg-projected-marker]`)
@@ -70,6 +72,7 @@ class Marker {
                 DOMElement.classList.remove("hidden");
               });
             app.materialControls.restoreMaterial();
+            */
           }
         },
       });
@@ -89,7 +92,7 @@ class Marker {
                   DOMElement.classList.add("hidden");
                 });
               app.materialControls.restoreMaterial();
-              //app.materialControls.silouette(app, app.controls.target);
+              app.materialControls.silouette(app, app.controls.target);
             }, 600);
           }
         },
@@ -127,7 +130,7 @@ class Marker {
           screenPosition.y = Math.round((0.5 - position3D.y / 2) * (height / pixelRatio));
           this.DOMElement.style.top = `${screenPosition.y}px`;
           this.DOMElement.style.left = `${screenPosition.x}px`;
-          if (frustum.containsPoint(this.position3D)) {
+          if (frustum.containsPoint(this.position3D) && this.app.state === "measurements") {
             this.DOMElement.style.display = "";
             this.DOMElement.style.zIndex = `-${Math.round(position3D.z / 1000 + 10000)}`;
           } else {

@@ -27,7 +27,7 @@ class SeatDepthParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = [];
+    this.dependents = ["frontSeatHeight"];
   }
 }
 

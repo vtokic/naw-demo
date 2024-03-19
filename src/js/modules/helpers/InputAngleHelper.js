@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { deg2rad, origin, rad2deg, xAxis, yAxis, zAxis } from "../../util.js";
 import { config } from "../../config.js";
 import VectorHelper from "./VectorHelper.js";
+import { color } from "../../enum.js";
 
 class InputAngleHelper {
   /**
@@ -70,7 +71,6 @@ class InputAngleHelper {
 
       const mirrorBase = new THREE.Vector3(-base.x, base.y, base.z);
       this.mirrorArcMesh.lookAt(mirrorPosition.clone().add(mirrorBase));
-      // this.mirrorArcMesh.rotateOnAxis(mirrorBase, -orientation);
       this.mirrorArcMesh.rotateOnWorldAxis(mirrorBase, -orientation);
 
       this.group.add(this.mirrorArcMesh);
@@ -163,14 +163,12 @@ class InputAngleHelper {
   }
 
   focus() {
-    // this.material.color = new THREE.Color(0x0d6efd);
-    this.material.color = new THREE.Color(0x0d6efd);
+    this.material.color = new THREE.Color(color.HELPER_ACTIVE);
     return this;
   }
 
   blur() {
-    this.material.color = new THREE.Color(0xffffff);
-    // this.material.color = new THREE.Color(0x0d6efd);
+    this.material.color = new THREE.Color(color.HELPER_INACTIVE);
     return this;
   }
 }

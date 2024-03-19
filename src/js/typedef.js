@@ -8,10 +8,12 @@
  * @property {Number} frontSeatWidth `Number` front seat width in inches (inner).
  * @property {Number} seatDepth `Number` length of the seat plate in inches.
  *
+ * @property {Number} frameType `Number` frame type by front taper.
  * @property {Number} rearSeatHeight `Number` distance from ground to rear edge of the seat in inches.
  * @property {Number} frontSeatHeight `Number` distance from ground to front edge of the seat in inches.
  * @property {Number} frameDepthExtension `Number` length of the seat plate in inches.
  * @property {Number} frontAngle `Number` angle between frame legs and ground in degrees.
+ * @property {Number} frameTaper `Number`.
  *
  * @property {backrestType} backrestType `backrestType` height of the posts that carry the backrest in inches.
  * @property {Number} backrestHeight `Number` height at which the backrest is attached in inches.

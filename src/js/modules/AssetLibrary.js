@@ -582,7 +582,7 @@ class AssetLibrary extends EventTarget {
 
     // shinyABS
     const shinyABS = new THREE.MeshPhysicalMaterial({
-      color: 0x111111,
+      color: color.PLASTIC_BLACK,
       side: THREE.FrontSide,
       metalness: 0.5,
       roughness: 0.3,
@@ -594,7 +594,7 @@ class AssetLibrary extends EventTarget {
 
     // roughABS
     const roughABS = new THREE.MeshPhysicalMaterial({
-      color: 0x111111,
+      color: color.PLASTIC_BLACK,
       side: THREE.FrontSide,
       metalness: 0.5,
       roughness: 0,
@@ -609,14 +609,35 @@ class AssetLibrary extends EventTarget {
   }
 
   generateHelperMaterials() {
-    const splineLineMaterial = new THREE.LineBasicMaterial({
+    const planeShadow = new THREE.ShadowMaterial({
+      side: 1,
+      color: color.PLANE_SHADOW,
+      opacity: 1,
+    });
+    planeShadow.toneMapped = false;
+    this.storeMaterial("planeShadow", planeShadow);
+
+    const silouette = new THREE.MeshBasicMaterial({
+      color: color.SILLOUETTE,
+    });
+    silouette.toneMapped = false;
+    this.storeMaterial("silouette", silouette);
+
+    const input = new THREE.MeshBasicMaterial({
+      color: color.HELPER_INACTIVE,
+      side: THREE.DoubleSide,
+    });
+    input.toneMapped = false;
+    this.storeMaterial("input", input);
+
+    const splineLine = new THREE.LineBasicMaterial({
       color: 0x330088,
       linewidth: 1,
       depthTest: false,
     });
-    this.storeMaterial("splineLine", splineLineMaterial);
+    this.storeMaterial("splineLine", splineLine);
 
-    const splineNodeMaterial = new THREE.MeshPhysicalMaterial({
+    const splineNode = new THREE.MeshPhysicalMaterial({
       color: 0x333333,
       side: THREE.FrontSide,
       metalness: 0.85 / 2,
@@ -624,29 +645,18 @@ class AssetLibrary extends EventTarget {
       transparent: true,
       opacity: 0.5,
     });
-    splineNodeMaterial.envMapIntensity = 1;
-    splineNodeMaterial.needsUpdate = true;
-    this.storeMaterial("splineNode", splineNodeMaterial);
+    splineNode.envMapIntensity = 1;
+    splineNode.needsUpdate = true;
+    this.storeMaterial("splineNode", splineNode);
 
-    const splineNodeLineMaterial = new THREE.LineDashedMaterial({
+    const splineNodeLine = new THREE.LineDashedMaterial({
       color: 0x111111,
       linewidth: 1,
       dashSize: 2,
       gapSize: 2,
       depthTest: false,
     });
-    this.storeMaterial("splineNodeLine", splineNodeLineMaterial);
-
-    const silouetteMaterial = new THREE.MeshBasicMaterial({
-      color: 0xbbbbbb,
-    });
-    this.storeMaterial("silouette", silouetteMaterial);
-
-    const inputMaterial = new THREE.MeshBasicMaterial({
-      color: 0x0d6efd,
-      side: THREE.DoubleSide,
-    });
-    this.storeMaterial("input", inputMaterial);
+    this.storeMaterial("splineNodeLine", splineNodeLine);
   }
 }
 

@@ -215,7 +215,8 @@ class Input {
     }
 
     if (config.cameraPositions[inputGroup[e.target.id]]) {
-      this.app.controls.tempFocus(inputGroup[e.target.id]);
+      //this.app.controls.tempFocus(inputGroup[e.target.id]);
+      this.app.controls.focus(inputGroup[e.target.id]);
     }
   }
 
@@ -235,7 +236,6 @@ class Input {
       this.app.parameters.applyImperial(input);
     }
 
-    // const currentValueOutput = document.querySelector(`[for="${e.target.id}"] > .current-value`);
     const currentValueOutput = document.querySelector(`[data-cfg-value-output="${e.target.id}"]`);
     if (currentValueOutput) {
       if (this.parameter.valueMap) {
@@ -337,7 +337,7 @@ class Input {
    */
   upListener(e) {
     if (this.focus) {
-      // this.target.blur();
+      this.target.blur();
     }
   }
 }
