@@ -1,7 +1,6 @@
 import("../typedef.js");
 
-import { config } from "../config";
-import { inputGroup, tubeType } from "../enum.js";
+import { handrimType, inputGroup, paintGroup, tubeType } from "../enum.js";
 
 class Input {
   /**
@@ -214,7 +213,7 @@ class Input {
       this.app.stage.render();
     }
 
-    if (config.cameraPositions[inputGroup[e.target.id]]) {
+    if (this.app.config.cameraPositions[inputGroup[e.target.id]]) {
       //this.app.controls.tempFocus(inputGroup[e.target.id]);
       this.app.controls.focus(inputGroup[e.target.id]);
     }
@@ -231,9 +230,27 @@ class Input {
     if (typeof this.app.parameters[e.target.id].imperial !== "undefined") {
       this.app.parameters[e.target.id].imperial = +e.target.value;
     } else {
+      console.log(e.target.id, e.target.value);
+
+      // oblong rims only come in black
+      if (e.target.id === "handrimType" && +e.target.value === handrimType.OBLONG) {
+        // set material to black
+        this.app.materialMemo[paintGroup.RIMS] =
+          this.app.materialControls.groupOptions["colorHandrim"]["alublack"];
+        // set form value to alublack
+        document.querySelector(`input[name="colorHandrim"]`).value = "alublack";
+      }
+
       const input = this.app.parameters.getImperial();
       input[e.target.id] = +e.target.value;
       this.app.parameters.applyImperial(input);
+
+      // if frame type changes, rear seat width sohuld be recalculated
+      if (e.target.id === "frameType") {
+        console.log("frameType changed");
+        this.app.parameters.rearSeatWidth.set(this.app.parameters.rearSeatWidth.value);
+        this.app.parameters.seatTaper.set(this.app.parameters.seatTaper.value);
+      }
     }
 
     const currentValueOutput = document.querySelector(`[data-cfg-value-output="${e.target.id}"]`);
@@ -265,7 +282,7 @@ class Input {
     if (typeof this.app.inputHelpers[e.target.id] !== "undefined") {
       this.focus = true;
       this.app.focus = this;
-      if (config.cameraPositions[inputGroup[e.target.id]]) {
+      if (this.app.config.cameraPositions[inputGroup[e.target.id]]) {
         this.app.controls.tempFocus(inputGroup[e.target.id]);
       }
       this.app.inputHelpers[e.target.id].show().focus();
@@ -299,7 +316,7 @@ class Input {
     if (!this.focus) {
       if (targetInput && typeof this.app.inputHelpers[targetInput.id] !== "undefined") {
         /*
-        if (config.cameraPositions[inputGroup[targetInput.id]]) {
+        if (this.app.config.cameraPositions[inputGroup[targetInput.id]]) {
           // this.app.controls.tempFocus(inputGroup[targetInput.id]);
         }
         */
@@ -320,7 +337,7 @@ class Input {
     if (!this.focus) {
       if (targetInput && typeof this.app.inputHelpers[targetInput.id] !== "undefined") {
         /*
-        if (config.cameraPositions[inputGroup[targetInput.id]]) {
+        if (this.app.config.cameraPositions[inputGroup[targetInput.id]]) {
            this.app.controls.restoreFocus();
         }
         */

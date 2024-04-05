@@ -1,14 +1,13 @@
 import("../../typedef.js");
-import { config } from "../../config.js";
 import Parameter from "../Parameter.js";
-import { deg2rad, in2mm, mm2in, rad2deg } from "../../util.js";
+import { deg2rad, rad2deg } from "../../util.js";
 
 class RearWheelCamberParameter extends Parameter {
   /**
    *
    * @param {InputParameters} inputParameters
    */
-  constructor(inputParameters) {
+  constructor(inputParameters, app) {
     super();
     this.inputParameters = inputParameters;
     this.fromImperial = deg2rad;
@@ -19,7 +18,7 @@ class RearWheelCamberParameter extends Parameter {
     this.min = 0;
     this.max = 4;
     this.step = 2;
-    this.default = config.defaultInput.rearWheelCamber;
+    this.default = app.config.defaultInput.rearWheelCamber;
     this.labels = (() => {
       const array = [];
       for (let i = this.min; i <= this.max; i += this.step) {

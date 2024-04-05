@@ -1,5 +1,4 @@
 import("../../typedef.js");
-import { config } from "../../config.js";
 import Parameter from "../Parameter.js";
 
 class FrameDepthExtensionParameter extends Parameter {
@@ -7,7 +6,7 @@ class FrameDepthExtensionParameter extends Parameter {
    *
    * @param {InputParameters} inputParameters
    */
-  constructor(inputParameters) {
+  constructor(inputParameters, app) {
     super();
     this.inputParameters = inputParameters;
     this.name = "frameDepthExtension";
@@ -15,7 +14,7 @@ class FrameDepthExtensionParameter extends Parameter {
     this.min = 0;
     this.max = 3;
     this.step = 0.25;
-    this.default = config.defaultInput.frameDepthExtension;
+    this.default = app.config.defaultInput.frameDepthExtension;
     this.labels = (() => {
       const array = [];
       for (let i = this.min; i <= this.max; i += this.step) {
@@ -27,7 +26,7 @@ class FrameDepthExtensionParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = [];
+    this.dependents = ["seatToFootrest"];
   }
 }
 

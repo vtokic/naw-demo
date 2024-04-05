@@ -223,3 +223,17 @@ export function randomInput() {
     rearWheelDiameter: randomInRange(24, 26),
   };
 }
+
+/**
+ * deep replaces the values of the base object with the values of a sparse extension object
+ */
+export function deepExtend(base, extension) {
+  for (var key in extension) {
+    if (typeof extension[key] === "object") {
+      base[key] = deepExtend(base[key], extension[key]);
+    } else {
+      base[key] = extension[key];
+    }
+  }
+  return base;
+}

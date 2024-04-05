@@ -9,14 +9,15 @@ class CameraControls {
    * @param {Configurator} app refderence to the main application and state
    */
   constructor(camera, controls, app) {
+    this.app = app;
     this.stage = app.stage;
     this.camera = camera;
     this.controls = controls;
     this.target = inputGroup.ALL;
-    this.lastCameraPosition = config.cameraPositions[inputGroup.ALL].camera;
-    this.lastTargetPosition = config.cameraPositions[inputGroup.ALL].target;
-    this.nextCameraPosition = config.cameraPositions[inputGroup.ALL].camera;
-    this.nextTargetPosition = config.cameraPositions[inputGroup.ALL].target;
+    this.lastCameraPosition = app.config.cameraPositions[inputGroup.ALL].camera;
+    this.lastTargetPosition = app.config.cameraPositions[inputGroup.ALL].target;
+    this.nextCameraPosition = app.config.cameraPositions[inputGroup.ALL].camera;
+    this.nextTargetPosition = app.config.cameraPositions[inputGroup.ALL].target;
     this.currentCameraPosition = undefined;
     this.currentTargetPosition = undefined;
     this.cursor = 1;
@@ -26,9 +27,10 @@ class CameraControls {
   }
 
   tempFocus(target) {
+    const app = this.app;
     if (
-      this.nextCameraPosition == config.cameraPositions[target].camera &&
-      this.nextTargetPosition == config.cameraPositions[target].target
+      this.nextCameraPosition == app.config.cameraPositions[target].camera &&
+      this.nextTargetPosition == app.config.cameraPositions[target].target
     ) {
       // we're already running this camera move, do nothing
       return;
@@ -41,8 +43,8 @@ class CameraControls {
     }
     this.lastCameraPosition = this.camera.position.clone();
     this.lastTargetPosition = this.controls.target.clone();
-    this.nextCameraPosition = config.cameraPositions[target].camera;
-    this.nextTargetPosition = config.cameraPositions[target].target;
+    this.nextCameraPosition = app.config.cameraPositions[target].camera;
+    this.nextTargetPosition = app.config.cameraPositions[target].target;
 
     this.applyFocus();
   }
@@ -62,13 +64,14 @@ class CameraControls {
   }
 
   focus(target) {
+    const app = this.app;
     this.target = target;
     this.lastCameraPosition = this.camera.position.clone();
     this.lastTargetPosition = this.controls.target.clone();
-    this.nextCameraPosition = config.cameraPositions[target].camera;
-    this.nextTargetPosition = config.cameraPositions[target].target;
-    this.currentCameraPosition = config.cameraPositions[target].camera;
-    this.currentTargetPosition = config.cameraPositions[target].target;
+    this.nextCameraPosition = app.config.cameraPositions[target].camera;
+    this.nextTargetPosition = app.config.cameraPositions[target].target;
+    this.currentCameraPosition = app.config.cameraPositions[target].camera;
+    this.currentTargetPosition = app.config.cameraPositions[target].target;
 
     this.applyFocus();
   }

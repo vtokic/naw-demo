@@ -8,7 +8,7 @@ class Parameter {
   /**
    * @todo document the `Parameter` class
    */
-  constructor() {
+  constructor(app) {
     this.fromImperial = in2mm;
     this.toImperial = mm2in;
     this.unit = '"';

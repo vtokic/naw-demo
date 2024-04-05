@@ -23,8 +23,8 @@ class InputDistanceHelper {
 
     this.material = app.assetLibrary.getMaterial("input");
     const geometry = new THREE.CylinderGeometry(
-      config.helperThickness / 2,
-      config.helperThickness / 2,
+      app.config.helperThickness / 2,
+      app.config.helperThickness / 2,
       1,
       12
     );
@@ -52,7 +52,7 @@ class InputDistanceHelper {
     app.stage?.inputHelpers.add(this.group);
     app.garbageCollector.rememberObject3D(this.group);
 
-    this.addEndcaps();
+    this.addEndcaps(app);
 
     app.garbageCollector.rememberDisposable(this);
   }
@@ -113,14 +113,14 @@ class InputDistanceHelper {
     return this;
   }
 
-  addEndcaps() {
-    this.addEndcap(true);
-    this.addEndcap(false);
+  addEndcaps(app) {
+    this.addEndcap(true, app);
+    this.addEndcap(false, app);
   }
 
-  addEndcap(at) {
+  addEndcap(at, app) {
     const orientation = zAxis();
-    const geometry = new THREE.SphereGeometry(config.helperThickness / 2, 12, 12);
+    const geometry = new THREE.SphereGeometry(app.config.helperThickness / 2, 12, 12);
     const endcapSphere = new THREE.Mesh(geometry, this.material);
     this.brackets.push({ at, orientation, mesh: endcapSphere });
     this.group.add(endcapSphere);

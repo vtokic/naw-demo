@@ -11,6 +11,7 @@ import Marker from "../modules/Marker.js";
 import CameraControls from "../modules/CameraControls.js";
 import MaterialControls from "../modules/MaterialControls.js";
 import Input from "./Input.js";
+import { deepExtend } from "../util.js";
 
 /**
  * This keeps track of top level garbage here in case we need a full reset without reloading the page.
@@ -120,7 +121,8 @@ class Configurator {
     const app = this;
 
     // merge predefined config with the sparse config passed when instantiated
-    app.config = Object.assign(config, options);
+    // app.config = Object.assign(config, options);
+    app.config = deepExtend(config, options);
 
     /**
      * Update the progress bar whenever something is loaded in the `assetLibrary`
@@ -166,14 +168,14 @@ class Configurator {
     assetLibrary.addEventListener("ready", libraryReady);
 
     // load all the assets defined in the config
-    assetLibrary.load(config.assets);
+    assetLibrary.load(app.config.assets);
   }
 
   /**
    * Build the stage and the wheelchair
    * @param {ImperialInputOptions} input default input values
    */
-  init(input = config.defaultInput) {
+  init() {
     /**
      * self reference to keep code consistency with the rest of the codbase which will be referencig this instance as `app`
      * @type {Configurator}
@@ -181,7 +183,7 @@ class Configurator {
     const app = this;
 
     // apply initial parameters
-    app.parameters = new InputParameters(input);
+    app.parameters = new InputParameters(app.config.defaultInput, app);
     garbageCollectorAll.rememberDisposable(app.parameters);
 
     // set up the 3D environment
@@ -198,7 +200,7 @@ class Configurator {
     app.controls = new CameraControls(app.stage.camera, app.stage.controls, this);
 
     // add axes helper if we're in debug mode
-    if (config.debug) {
+    if (app.config.debug) {
       const axesHelper = new THREE.AxesHelper(100);
       app.stage.debug.add(axesHelper);
     }
@@ -324,8 +326,8 @@ class Configurator {
      * bind all inputs that have the data-cfg-input-container attribute
      * mapped to `ImperialInputOptions` properties
      */
-    for (let propName in config.defaultInput) {
-      if (config.defaultInput.hasOwnProperty(propName)) {
+    for (let propName in app.config.defaultInput) {
+      if (app.config.defaultInput.hasOwnProperty(propName)) {
         new Input(app.parameters[propName], propName, app, garbageCollectorAll);
       }
     }

@@ -88,13 +88,13 @@ class SceneController extends EventTarget {
      * A perspective view into the scene
      * @type {THREE.PerspectiveCamera}
      */
-    this.camera = this.setupCamera();
+    this.camera = this.setupCamera(app);
 
     /**
      * Camera mouse controls
      * @type {OrbitControls}
      */
-    this.controls = this.setupCameraControls();
+    this.controls = this.setupCameraControls(app);
 
     /* setup postprocessing */
     const [composer, renderPass, ssaoPass, helperPass, outputPass, fxaaPass] = this.setupComposer();
@@ -129,7 +129,7 @@ class SceneController extends EventTarget {
      * Array of objects that inherit from the `THREE.Light` class.
      * @type {THREE.Light[]}
      */
-    this.lights = this.setupLights();
+    this.lights = this.setupLights(app);
 
     /**
      * Keeps track of the current animation frame
@@ -147,7 +147,7 @@ class SceneController extends EventTarget {
     this.plane = this.addWorldPlane(app);
 
     this.stats = new Stats();
-    if (config.debug) {
+    if (app.config.debug) {
       this.stats.dom.style.width = "80px";
       this.stats.dom.style.maxWidth = "80px";
       this.stats.dom.style.position = "fixed";
@@ -196,7 +196,7 @@ class SceneController extends EventTarget {
    * @param {HTMLElement} canvasContainer
    * @returns {THREE.WebGLRenderer}
    */
-  setupCamera() {
+  setupCamera(app) {
     // const camera = new THREE.OrthographicCamera();
     const camera = new THREE.PerspectiveCamera(
       45,
@@ -206,13 +206,13 @@ class SceneController extends EventTarget {
     );
 
     const [posX, posY, posZ] = [
-      config.cameraPositions[inputGroup.ALL].camera.x,
-      config.cameraPositions[inputGroup.ALL].camera.y,
-      config.cameraPositions[inputGroup.ALL].camera.z,
+      app.config.cameraPositions[inputGroup.ALL].camera.x,
+      app.config.cameraPositions[inputGroup.ALL].camera.y,
+      app.config.cameraPositions[inputGroup.ALL].camera.z,
     ];
 
     camera.position.set(posX, posY, posZ);
-    camera.lookAt(config.cameraPositions[inputGroup.ALL].target);
+    camera.lookAt(app.config.cameraPositions[inputGroup.ALL].target);
 
     return camera;
   }
@@ -221,7 +221,7 @@ class SceneController extends EventTarget {
    * Sets up the mouse controls for the camera.
    * @returns {OrbitControls} `OrbitControls`
    */
-  setupCameraControls() {
+  setupCameraControls(app) {
     const controls = new OrbitControls(this.camera, this.renderer.domElement);
     /*
     controls.enablePan = false;
@@ -229,7 +229,7 @@ class SceneController extends EventTarget {
     */
     controls.minDistance = 50;
     controls.maxDistance = 3000;
-    controls.target = config.cameraPositions[inputGroup.ALL].target;
+    controls.target = app.config.cameraPositions[inputGroup.ALL].target;
     controls.update();
 
     /**
@@ -244,7 +244,7 @@ class SceneController extends EventTarget {
 
     requestAnimationFrame(() => {
       this.dispatchEvent(move);
-      if (config.debug) {
+      if (app.config.debug) {
         const debug = document.querySelector("[data-cfg-debug]");
         if (debug) {
           debug.innerHTML = `
@@ -273,7 +273,7 @@ class SceneController extends EventTarget {
           }
         }
 
-        if (config.debug) {
+        if (app.config.debug) {
           const debug = document.querySelector("[data-cfg-debug]");
           if (debug) {
             debug.innerHTML = `
@@ -361,7 +361,7 @@ class SceneController extends EventTarget {
       this.scene.add(light);
     });
     /*
-    if (config.debug) {
+    if (app.config.debug) {
       this.shadowHelper = new THREE.CameraHelper(dirLight.shadow.camera);
       this.scene.add(this.shadowHelper);
       this.lightHelper = new THREE.DirectionalLightHelper(dirLight);

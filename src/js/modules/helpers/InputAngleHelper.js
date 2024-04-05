@@ -1,7 +1,6 @@
 import("../../typedef.js");
 import * as THREE from "three";
 import { deg2rad, origin, rad2deg, xAxis, yAxis, zAxis } from "../../util.js";
-import { config } from "../../config.js";
 import VectorHelper from "./VectorHelper.js";
 import { color } from "../../enum.js";
 
@@ -31,8 +30,8 @@ class InputAngleHelper {
 
     this.material = app.assetLibrary.getMaterial("input");
     const geometry = new THREE.CylinderGeometry(
-      config.helperThickness / 2,
-      config.helperThickness / 2,
+      app.config.helperThickness / 2,
+      app.config.helperThickness / 2,
       length,
       12
     );
@@ -79,7 +78,7 @@ class InputAngleHelper {
     app.inputHelpers[name] = this;
     app.stage?.inputHelpers.add(this.group);
     app.garbageCollector.rememberObject3D(this.group);
-    this.addEndcap();
+    this.addEndcap(app);
 
     app.garbageCollector.rememberDisposable(this);
   }
@@ -133,8 +132,8 @@ class InputAngleHelper {
     return this;
   }
 
-  addEndcap() {
-    const geometry = new THREE.SphereGeometry(config.helperThickness / 2, 12, 12);
+  addEndcap(app) {
+    const geometry = new THREE.SphereGeometry(app.config.helperThickness / 2, 12, 12);
     const endcapSphere = new THREE.Mesh(geometry, this.material);
     this.group.add(endcapSphere);
     endcapSphere.position.copy(this.position);

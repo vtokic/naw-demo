@@ -86,20 +86,20 @@ class FootrestFrame extends Tube {
 
     let footrestExtension = c - legLength;
 
-    // new VectorHelper(
-    //   v0.clone().normalize().multiplyScalar(legLength).negate(),
-    //   legNode.knot,
-    //   0xff00ff,
-    //   app
-    // );
-    // new VectorHelper(
-    //   v0.clone().normalize().multiplyScalar(footrestExtension),
-    //   legNode.knot,
-    //   0xff6600,
-    //   app
-    // );
-    // new VectorHelper(v1, seatToFootrestOrigin, 0x00ff00, app);
-    // new VectorHelper(endpoint, seatToFootrestOrigin, 0x0066ff, app);
+    new VectorHelper(
+      v0.clone().normalize().multiplyScalar(legLength).negate(),
+      legNode.knot,
+      0xff00ff,
+      app
+    );
+    new VectorHelper(
+      v0.clone().normalize().multiplyScalar(footrestExtension),
+      legNode.knot,
+      0xff6600,
+      app
+    );
+    new VectorHelper(v1, seatToFootrestOrigin, 0x00ff00, app);
+    new VectorHelper(endpoint, seatToFootrestOrigin, 0x0066ff, app);
 
     this.setOrigin(legNode.knot, legExtensionNode.knot);
 
@@ -150,7 +150,6 @@ class FootrestFrame extends Tube {
 
     // calculate front width
     const frontWidth = mm2in(this.getNode(2).knot.x - this.getNode(-1).knot.x - tubeType.THICK);
-    console.log("frontWidth", frontWidth);
     new VectorHelper(
       xAxis(-1).multiplyScalar(in2mm(frontWidth)),
       legExtensionNode.knot.clone().add(xAxis(-1).multiplyScalar(tubeType.THICK / 2)),
@@ -160,7 +159,6 @@ class FootrestFrame extends Tube {
 
     // calculate rear seat width
     const rearSeatWidth = +app.parameters.rearSeatWidth;
-    console.log("rearSeatWidth", mm2in(rearSeatWidth));
     new VectorHelper(
       xAxis(-1).multiplyScalar(rearSeatWidth),
       legExtensionNode.knot

@@ -1,5 +1,5 @@
 import("../typedef");
-import { backrestType, camberRiserClampType, seatType, tubeType } from "../enum";
+import { camberRiserClampType } from "../enum";
 import BackrestAngleParameter from "./parameters/BackrestAngleParameter";
 import BackrestHeightParameter from "./parameters/BackrestHeightParameter";
 import BackrestTypeParameter from "./parameters/BackrestTypeParameter";
@@ -17,7 +17,7 @@ import RearWheelSpacingParameter from "./parameters/RearWheelSpacingParameter";
 import SeatDepthParameter from "./parameters/SeatDepthParameter";
 import SeatTaperParameter from "./parameters/SeatTaperParameter";
 import SeatToFootrestParameter from "./parameters/SeatToFootrestParameter";
-import { deg2rad, in2mm, mm2in, rad2deg, roundToIncrement } from "../util";
+import { mm2in } from "../util";
 import FrameTaperParameter from "./parameters/FrameTaperParameter";
 
 class InputParameters {
@@ -27,35 +27,35 @@ class InputParameters {
    *
    * @param {ImperialInputOptions} inputs `ImperialInputOptions` object with inputs in inches and degrees.
    */
-  constructor(inputs) {
+  constructor(inputs, app) {
     // seat
-    this.rearSeatWidth = new RearSeatWidthParameter(this);
-    this.frontSeatWidth = new FrontSeatWidthParameter(this);
-    this.seatTaper = new SeatTaperParameter(this);
-    this.seatDepth = new SeatDepthParameter(this);
+    this.rearSeatWidth = new RearSeatWidthParameter(this, app);
+    this.frontSeatWidth = new FrontSeatWidthParameter(this, app);
+    this.seatTaper = new SeatTaperParameter(this, app);
+    this.seatDepth = new SeatDepthParameter(this, app);
 
     // frame
-    this.rearSeatHeight = new RearSeatHeightParameter(this);
-    this.frontSeatHeight = new FrontSeatHeightParameter(this);
-    this.frameDepthExtension = new FrameDepthExtensionParameter(this);
-    this.frontAngle = new FrontAngleParameter(this);
-    this.frameTaper = new FrameTaperParameter(this);
+    this.rearSeatHeight = new RearSeatHeightParameter(this, app);
+    this.frontSeatHeight = new FrontSeatHeightParameter(this, app);
+    this.frameDepthExtension = new FrameDepthExtensionParameter(this, app);
+    this.frontAngle = new FrontAngleParameter(this, app);
+    this.frameTaper = new FrameTaperParameter(this, app);
 
     // backrest
-    this.backrestType = new BackrestTypeParameter(this);
-    this.backrestHeight = new BackrestHeightParameter(this);
-    this.backrestAngle = new BackrestAngleParameter(this);
+    this.backrestType = new BackrestTypeParameter(this, app);
+    this.backrestHeight = new BackrestHeightParameter(this, app);
+    this.backrestAngle = new BackrestAngleParameter(this, app);
 
     // footrest
-    this.seatToFootrest = new SeatToFootrestParameter(this);
-    this.footrestAngle = new FootrestAngleParameter(this);
+    this.seatToFootrest = new SeatToFootrestParameter(this, app);
+    this.footrestAngle = new FootrestAngleParameter(this, app);
     this.footrestWidth; // ???
 
     // wheels
-    this.centerOfGravity = new CenterOfGravityParameter(this);
-    this.rearWheelCamber = new RearWheelCamberParameter(this);
-    this.rearWheelSpacing = new RearWheelSpacingParameter(this);
-    this.rearWheelDiameter = new RearWheelDiameterParameter(this);
+    this.centerOfGravity = new CenterOfGravityParameter(this, app);
+    this.rearWheelCamber = new RearWheelCamberParameter(this, app);
+    this.rearWheelSpacing = new RearWheelSpacingParameter(this, app);
+    this.rearWheelDiameter = new RearWheelDiameterParameter(this, app);
 
     this.applyImperial(inputs);
   }

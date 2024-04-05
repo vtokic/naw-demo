@@ -1,5 +1,4 @@
 import("../../typedef.js");
-import { config } from "../../config.js";
 import Parameter from "../Parameter.js";
 
 class SeatDepthParameter extends Parameter {
@@ -7,7 +6,7 @@ class SeatDepthParameter extends Parameter {
    *
    * @param {InputParameters} inputParameters
    */
-  constructor(inputParameters) {
+  constructor(inputParameters, app) {
     super();
     this.inputParameters = inputParameters;
     this.name = "seatDepth";
@@ -15,7 +14,7 @@ class SeatDepthParameter extends Parameter {
     this.min = 10;
     this.max = 20;
     this.step = 0.5;
-    this.default = config.defaultInput.seatDepth;
+    this.default = app.config.defaultInput.seatDepth;
     this.labels = (() => {
       const array = [];
       for (let i = this.min; i <= this.max; i += this.step) {
@@ -27,7 +26,7 @@ class SeatDepthParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = ["frontSeatHeight"];
+    this.dependents = ["frontSeatHeight", "seatToFootrest"];
   }
 }
 

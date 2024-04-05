@@ -1,5 +1,4 @@
 import("../../typedef.js");
-import { config } from "../../config.js";
 import { tubeType } from "../../enum.js";
 import Parameter from "../Parameter.js";
 import { in2mm } from "../../util.js";
@@ -10,7 +9,7 @@ class FrontSeatWidthParameter extends Parameter {
    *
    * @param {InputParameters} inputParameters
    */
-  constructor(inputParameters) {
+  constructor(inputParameters, app) {
     super();
     this.inputParameters = inputParameters;
     this.name = "frontSeatWidth";
@@ -18,7 +17,7 @@ class FrontSeatWidthParameter extends Parameter {
     this.min = 10;
     this.max = 17.5;
     this.step = 0.25;
-    this.default = config.defaultInput.frontSeatWidth;
+    this.default = app.config.defaultInput.frontSeatWidth;
     this.labels = (() => {
       const array = [];
       for (let i = this.min; i <= this.max; i += this.step) {
@@ -34,16 +33,8 @@ class FrontSeatWidthParameter extends Parameter {
   }
 
   constrain(value, name) {
-    if (value < +this.inputParameters.rearSeatWidth - 2 * tubeType.THICK - in2mm(1.5)) {
-      value = +this.inputParameters.rearSeatWidth - 2 * tubeType.THICK - in2mm(1.5);
-    } else if (value > +this.inputParameters.rearSeatWidth - 2 * tubeType.THICK) {
-      value = +this.inputParameters.rearSeatWidth - 2 * tubeType.THICK;
-    }
-
-    if (name === "seatTaper" || name === "rearSeatWidth") {
-      value =
-        this.inputParameters.rearSeatWidth - 2 * tubeType.THICK - this.inputParameters.seatTaper;
-    }
+    value =
+      this.inputParameters.rearSeatWidth - 2 * tubeType.THICK - this.inputParameters.seatTaper;
 
     value = super.constrain(value);
     return value;

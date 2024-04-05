@@ -1,6 +1,4 @@
 import("../../typedef.js");
-import { config } from "../../config.js";
-import { backrestType } from "../../enum.js";
 import Parameter from "../Parameter.js";
 import { in2mm } from "../../util.js";
 
@@ -9,7 +7,7 @@ class BackrestHeightParameter extends Parameter {
    *
    * @param {InputParameters} inputParameters
    */
-  constructor(inputParameters) {
+  constructor(inputParameters, app) {
     super();
     this.inputParameters = inputParameters;
     this.name = "backrestHeight";
@@ -17,7 +15,7 @@ class BackrestHeightParameter extends Parameter {
     this.min = 12;
     this.max = 16;
     this.step = 0.5;
-    this.default = config.defaultInput.backrestHeight;
+    this.default = app.config.defaultInput.backrestHeight;
     this.labels = (() => {
       const array = [];
       for (let i = this.min; i <= this.max; i += this.step) {

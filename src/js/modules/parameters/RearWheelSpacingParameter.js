@@ -1,6 +1,5 @@
 import("../../typedef.js");
-import { config } from "../../config.js";
-import { deg2rad, in2mm, mm2in } from "../../util.js";
+import { in2mm } from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class RearWheelSpacingParameter extends Parameter {
@@ -8,7 +7,7 @@ class RearWheelSpacingParameter extends Parameter {
    *
    * @param {InputParameters} inputParameters
    */
-  constructor(inputParameters) {
+  constructor(inputParameters, app) {
     super();
     this.inputParameters = inputParameters;
     this.name = "rearWheelSpacing";
@@ -16,7 +15,7 @@ class RearWheelSpacingParameter extends Parameter {
     this.min = 0.5;
     this.max = 1.75;
     this.step = 0.25;
-    this.default = config.defaultInput.rearWheelSpacing;
+    this.default = app.config.defaultInput.rearWheelSpacing;
     this.labels = (() => {
       const array = [];
       array.push(`${this.min}${this.unit}`);

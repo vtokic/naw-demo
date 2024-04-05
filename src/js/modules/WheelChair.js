@@ -13,7 +13,6 @@ import SeatPlate from "./parts/SeatPlate.js";
 import { backrestType, seatType, tubeType } from "../enum.js";
 import InputDistanceHelper from "./helpers/InputDistanceHelper.js";
 import InputAngleHelper from "./helpers/InputAngleHelper.js";
-import { config } from "../config.js";
 import Wheel from "./decorations/Wheel.js";
 
 class WheelChair {
@@ -301,7 +300,7 @@ class WheelChair {
       xAxis(),
       0.5,
       app,
-      (n) => app.parameters.rearSeatWidth - in2mm(n) - config.helperThickness,
+      (n) => app.parameters.rearSeatWidth - in2mm(n) - app.config.helperThickness,
       false
     )
       .addStartBracket(50, zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle))
@@ -313,12 +312,12 @@ class WheelChair {
     new InputDistanceHelper(
       "seatDepth",
       origin()
-        .add(zAxis().multiplyScalar(config.helperThickness / 2))
+        .add(zAxis().multiplyScalar(app.config.helperThickness / 2))
         .add(yAxis().multiplyScalar(tubeType.THICK / 2)),
       zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       1,
       app,
-      (n) => in2mm(n) - config.helperThickness,
+      (n) => in2mm(n) - app.config.helperThickness,
       false
     )
       .addStartBracket(50, xAxis())

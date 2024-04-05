@@ -235,14 +235,11 @@ class MainFrame extends Tube {
     // derive the direction of the tangent relative to the original node direction
     const arcAngle = Math.PI / 2 - adjacentAngle - directAngle;
 
-    // account for trig imprecision and skip arc if the angle is effectively 0
-    if (arcAngle > 1e-10) {
-      this.arc("taper arc", arcAngle, xAxis(-1));
-    }
-
     if (!+app.parameters.seatTaper) {
       this.extend("taper arc fillin", in2mm(1));
       return [0, arcStart.distanceTo(target) - extentionLength - in2mm(4.5 + 1)];
+    } else {
+      this.arc("taper arc", arcAngle, xAxis(-1));
     }
 
     return [arcAngle, tangentLength];

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { color, inputGroup, paintGroup } from "../enum";
+import { color, handrimType, inputGroup, paintGroup } from "../enum";
 
 class MaterialControls {
   constructor(wheelchair, app) {
@@ -218,7 +218,7 @@ class MaterialControls {
       listener: (e) => {
         e.preventDefault();
         const group = e.currentTarget.getAttribute("data-cfg-button");
-        const value = e.currentTarget.getAttribute("data-cfg-value");
+        let value = e.currentTarget.getAttribute("data-cfg-value");
 
         let paintgroup;
         if (group === "color1") {
@@ -227,11 +227,23 @@ class MaterialControls {
           paintgroup = paintGroup.PLATES;
         } else if (group === "colorHandrim") {
           paintgroup = paintGroup.RIMS;
+
+          // force alu black for oblong handrims
+          if (app.parameters.handrimType === handrimType.OBLONG) {
+            value = "alublack";
+          }
         }
 
+        document.querySelector(`input[name="${group}"]`).value = value;
+
         if (this.groupOptions[group].hasOwnProperty(value)) {
-          this.app.materialMemo[paintgroup] = this.groupOptions[group][value];
-          this.paint(paintgroup, this.groupOptions[group][value]);
+          const options = Object.create(this.groupOptions[group][value]);
+          if (e.currentTarget.getAttribute("data-cfg-color")) {
+            options.color = new THREE.Color(e.currentTarget.getAttribute("data-cfg-color"));
+          }
+
+          this.app.materialMemo[paintgroup] = options;
+          this.paint(paintgroup, options);
         }
       },
     });

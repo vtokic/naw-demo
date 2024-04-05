@@ -1,5 +1,4 @@
 import("../../typedef.js");
-import { config } from "../../config.js";
 import Parameter from "../Parameter.js";
 
 class RearWheelDiameterParameter extends Parameter {
@@ -7,7 +6,7 @@ class RearWheelDiameterParameter extends Parameter {
    *
    * @param {InputParameters} inputParameters
    */
-  constructor(inputParameters) {
+  constructor(inputParameters, app) {
     super();
     this.inputParameters = inputParameters;
     this.name = "rearWheelDiameter";
@@ -15,7 +14,7 @@ class RearWheelDiameterParameter extends Parameter {
     this.min = 24;
     this.max = 26;
     this.step = 1;
-    this.default = config.defaultInput.rearWheelDiameter;
+    this.default = app.config.defaultInput.rearWheelDiameter;
     this.labels = (() => {
       const array = [];
       for (let i = this.min; i <= this.max; i += this.step) {

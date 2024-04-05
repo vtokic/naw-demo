@@ -1,6 +1,5 @@
 import("../../typedef.js");
-import { config } from "../../config.js";
-import { deg2rad, floorToIncrement, mm2in, rad2deg, roundToIncrement } from "../../util.js";
+import { deg2rad, floorToIncrement } from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class FrontSeatHeightParameter extends Parameter {
@@ -8,15 +7,16 @@ class FrontSeatHeightParameter extends Parameter {
    *
    * @param {InputParameters} inputParameters
    */
-  constructor(inputParameters) {
+  constructor(inputParameters, app) {
     super();
+    this.app = app;
     this.inputParameters = inputParameters;
     this.name = "frontSeatHeight";
     this.unit = '"';
     this.min = 16;
     this.max = 21;
     this.step = 0.5;
-    this.default = config.defaultInput.frontSeatHeight;
+    this.default = app.config.defaultInput.frontSeatHeight;
     this.labels = (() => {
       const array = [];
       for (let i = this.min; i <= this.max; i += this.step) {
@@ -36,9 +36,10 @@ class FrontSeatHeightParameter extends Parameter {
       (value - this.inputParameters.rearSeatHeight.value) / this.inputParameters.seatDepth.value
     );
 
-    if (seatAngle > deg2rad(config.seatAngleHardLimit)) {
+    if (seatAngle > deg2rad(this.app.config.seatAngleHardLimit)) {
       value = floorToIncrement(
-        Math.sin(deg2rad(config.seatAngleHardLimit)) * this.inputParameters.seatDepth.value +
+        Math.sin(deg2rad(this.app.config.seatAngleHardLimit)) *
+          this.inputParameters.seatDepth.value +
           this.inputParameters.rearSeatHeight.value,
         this.step,
         this.min

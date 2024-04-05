@@ -1,5 +1,4 @@
 import("../../typedef.js");
-import { config } from "../../config.js";
 import Parameter from "../Parameter.js";
 
 class CenterOfGravityParameter extends Parameter {
@@ -7,7 +6,7 @@ class CenterOfGravityParameter extends Parameter {
    *
    * @param {InputParameters} inputParameters
    */
-  constructor(inputParameters) {
+  constructor(inputParameters, app) {
     super();
     this.inputParameters = inputParameters;
     this.name = "centerOfGravity";
@@ -15,7 +14,7 @@ class CenterOfGravityParameter extends Parameter {
     this.min = 0;
     this.max = 5;
     this.step = 0.25;
-    this.default = config.defaultInput.centerOfGravity;
+    this.default = app.config.defaultInput.centerOfGravity;
     this.labels = (() => {
       const array = [];
       for (let i = this.min; i <= this.max; i += this.step) {

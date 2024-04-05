@@ -1,5 +1,4 @@
 import("../../typedef.js");
-import { config } from "../../config.js";
 import Parameter from "../Parameter.js";
 import { deg2rad, rad2deg } from "../../util.js";
 
@@ -8,8 +7,8 @@ class BackrestAngleParameter extends Parameter {
    *
    * @param {InputParameters} inputParameters
    */
-  constructor(inputParameters) {
-    super();
+  constructor(inputParameters, app) {
+    super(app);
     this.inputParameters = inputParameters;
     this.fromImperial = deg2rad;
     this.toImperial = rad2deg;
@@ -19,7 +18,7 @@ class BackrestAngleParameter extends Parameter {
     this.min = 80;
     this.max = 110;
     this.step = 5;
-    this.default = config.defaultInput.backrestAngle;
+    this.default = app.config.defaultInput.backrestAngle;
     this.labels = (() => {
       const array = [];
       for (let i = this.min; i <= this.max; i += this.step) {
