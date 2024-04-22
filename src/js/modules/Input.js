@@ -233,7 +233,7 @@ class Input {
       console.log(e.target.id, e.target.value);
 
       // oblong rims only come in black
-      if (e.target.id === "handrimType" && +e.target.value === handrimType.OBLONG) {
+      if (e.target.id === "handrimType" && +e.target.value === handrimType.ROUND) {
         // set material to black
         this.app.materialMemo[paintGroup.RIMS] =
           this.app.materialControls.groupOptions["colorHandrim"]["alublack"];

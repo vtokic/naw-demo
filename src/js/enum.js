@@ -227,6 +227,8 @@ export const color = {
   WOOD_GREEN_STRIP: 0x59b138,
   WOOD_BLUE: 0x1aa0eb,
   WOOD_BLUE_STRIP: 0x1397dd,
+  WOOD_BLACK: 0x222222,
+  WOOD_BLACK_STRIP: 0x111111,
   SILLOUETTE: 0xbbbbbb,
   PLANE_SHADOW: 0xb0b0b0,
 };

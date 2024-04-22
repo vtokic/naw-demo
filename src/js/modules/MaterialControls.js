@@ -196,6 +196,11 @@ class MaterialControls {
           color: new THREE.Color(color.WOOD_BLUE),
           color2: new THREE.Color(color.WOOD_BLUE_STRIP),
         },
+        black: {
+          materialName: "wood",
+          color: new THREE.Color(color.WOOD_BLACK),
+          color2: new THREE.Color(color.WOOD_BLACK_STRIP),
+        },
       },
     };
 
@@ -229,7 +234,7 @@ class MaterialControls {
           paintgroup = paintGroup.RIMS;
 
           // force alu black for oblong handrims
-          if (app.parameters.handrimType === handrimType.OBLONG) {
+          if (app.parameters.handrimType === handrimType.ROUND) {
             value = "alublack";
           }
         }
