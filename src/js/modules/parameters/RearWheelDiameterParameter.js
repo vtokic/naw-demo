@@ -12,7 +12,7 @@ class RearWheelDiameterParameter extends Parameter {
     this.name = "rearWheelDiameter";
     this.unit = '"';
     this.min = 24;
-    this.max = 26;
+    this.max = 25;
     this.step = 1;
     this.default = app.config.defaultInput.rearWheelDiameter;
     this.labels = (() => {

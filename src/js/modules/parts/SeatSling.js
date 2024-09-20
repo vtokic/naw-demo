@@ -24,26 +24,26 @@ class SeatSling extends Tube {
 
     this.setOrigin(slingNode.knot, slingNode.knot.clone().add(xAxis(-1)));
 
-    if (+app.parameters.seatType === seatType.SOFT) {
-      const node = this.getNode();
-      new VectorHelper(node.getOrientation().multiplyScalar(100), node.knot, 0xff0000, app);
-      node.setOrientation(
-        xAxis(-1).applyAxisAngle(zAxis(), this.softAngle).applyAxisAngle(xAxis(-1), this.seatAngle)
-      );
-      new VectorHelper(node.getOrientation().multiplyScalar(100), node.knot, 0x00ff00, app);
-      const toArc =
-        (this.softDepth - (1 - Math.cos(this.softAngle)) * this.arcRadius) /
-        Math.sin(this.softAngle);
-      this.extend("descend", toArc);
-      this.arc("arc in", this.softAngle, xAxis(-1));
-      this.extend("bar", this.getNode().knot.x * 2);
-      this.arc("arc out", this.softAngle, yAxis(1).applyAxisAngle(xAxis(-1), this.seatAngle));
-      this.extend("end", toArc);
+    //if (+app.parameters.seatType === seatType.SOFT) {
+    const node = this.getNode();
+    new VectorHelper(node.getOrientation().multiplyScalar(100), node.knot, 0xff0000, app);
+    node.setOrientation(
+      xAxis(-1).applyAxisAngle(zAxis(), this.softAngle).applyAxisAngle(xAxis(-1), this.seatAngle)
+    );
+    new VectorHelper(node.getOrientation().multiplyScalar(100), node.knot, 0x00ff00, app);
+    const toArc =
+      (this.softDepth - (1 - Math.cos(this.softAngle)) * this.arcRadius) / Math.sin(this.softAngle);
+    this.extend("descend", toArc);
+    this.arc("arc in", this.softAngle, xAxis(-1));
+    this.barNode = this.getNode();
+    this.extend("bar", this.getNode().knot.x * 2);
+    this.arc("arc out", this.softAngle, yAxis(1).applyAxisAngle(xAxis(-1), this.seatAngle));
+    this.extend("end", toArc);
 
-      this.dimensionHelpers(app);
-    } else {
-      this.extend("end", slingNode.knot.x * 2);
-    }
+    this.dimensionHelpers(app);
+    //} else {
+    //this.extend("end", slingNode.knot.x * 2);
+    //}
   }
 
   dimensionHelpers(app) {

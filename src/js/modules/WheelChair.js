@@ -14,6 +14,7 @@ import { backrestType, seatType, tubeType } from "../enum.js";
 import InputDistanceHelper from "./helpers/InputDistanceHelper.js";
 import InputAngleHelper from "./helpers/InputAngleHelper.js";
 import Wheel from "./decorations/Wheel.js";
+import SupportFrame from "./parts/SupportFrame.js";
 
 class WheelChair {
   /**
@@ -140,6 +141,27 @@ class WheelChair {
     this.model.add(slingModel);
     if (slingDebug) {
       this.debugModel.add(slingDebug);
+    }
+
+    /**
+     * SupportFrame part
+     */
+    const supportFrameLeft = new SupportFrame(app, seatSling.barNode, mainFrame.legNode);
+    app.garbageCollector.rememberDisposable(supportFrameLeft);
+    const [supportModelLeft, supportDebugLeft] = supportFrameLeft.generate();
+    this.model.add(supportModelLeft);
+    if (supportDebugLeft) {
+      this.debugModel.add(supportDebugLeft);
+    }
+
+    // then clone and mirror
+    const supportModelRight = supportModelLeft.clone();
+    supportModelRight.scale.set(-1, 1, 1);
+    this.model.add(supportModelRight);
+    if (supportDebugLeft) {
+      const supportDebugRight = supportDebugLeft.clone();
+      supportDebugRight.scale.set(-1, 1, 1);
+      this.debugModel.add(supportDebugRight);
     }
 
     /**

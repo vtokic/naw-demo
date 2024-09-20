@@ -23,8 +23,8 @@ export const config = {
   splineHelper: true,
   loudAsserts: false,
   helperThickness: 4,
-  seatAngleSoftLimit: 10,
-  seatAngleHardLimit: 20,
+  seatAngleSoftLimit: 11,
+  seatAngleHardLimit: 11,
   defaultInput: {
     rearSeatWidth: 16,
     seatTaper: 0,

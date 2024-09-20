@@ -302,7 +302,7 @@ class Tube {
     const length = curve.getCurveLengths().reduce((sum, l) => sum + l, 0);
     const geometry = new THREE.TubeGeometry(
       curve,
-      Math.round(length / 2),
+      Math.round(length / 20),
       this.tubeRadius,
       30,
       false
@@ -313,18 +313,16 @@ class Tube {
     );
     surfaceImperfectionsRoughness.wrapT = THREE.RepeatWrapping;
     surfaceImperfectionsRoughness.wrapS = THREE.RepeatWrapping;
-    //surfaceImperfectionsRoughness.repeat.set(20, length / 300);
 
-    const l = 20;
     const r = 4;
-    surfaceImperfectionsRoughness.repeat.set(length / l, this.tubeRadius / r);
+    surfaceImperfectionsRoughness.repeat.set(20, this.tubeRadius / r);
 
     const surfaceImperfectionsNormals = this.assetLibrary.getTexture(
       "surface_imperfections_normals"
     );
     surfaceImperfectionsNormals.wrapT = THREE.RepeatWrapping;
     surfaceImperfectionsNormals.wrapS = THREE.RepeatWrapping;
-    surfaceImperfectionsNormals.repeat.set(length / l, this.tubeRadius / r);
+    surfaceImperfectionsNormals.repeat.set(20, this.tubeRadius / r);
 
     const material = this.tubeMaterial.clone();
 
@@ -336,6 +334,10 @@ class Tube {
     mesh.receiveShadow = true;
     mesh.name = "tube";
     group.add(mesh);
+
+    mesh.wrapT = THREE.RepeatWrapping;
+    mesh.wrapS = THREE.RepeatWrapping;
+    mesh.repeat = new THREE.Vector2().set(20, this.tubeRadius / r);
 
     // close the start of the tube
     const firstNode = this.nodes[0];

@@ -1,4 +1,5 @@
 import("../../typedef.js");
+import { in2mm, mm2in } from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class FrameDepthExtensionParameter extends Parameter {
@@ -27,6 +28,15 @@ class FrameDepthExtensionParameter extends Parameter {
       return array;
     })();
     this.dependents = ["seatToFootrest"];
+  }
+
+  constrain(value, from) {
+    if (+this.inputParameters.seatDepth + value > in2mm(20)) {
+      value = in2mm(20 - +this.inputParameters.seatDepth.imperial);
+    }
+
+    value = super.constrain(value);
+    return value;
   }
 }
 

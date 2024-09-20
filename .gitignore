@@ -7,3 +7,6 @@
 /dist/jsdoc
 /dist/main.js
 /dist/main.js.LICENSE.txt
+
+# resources
+/resources

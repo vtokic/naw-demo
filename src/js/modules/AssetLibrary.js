@@ -319,6 +319,9 @@ class AssetLibrary extends EventTarget {
    * @param {THREE.Material} material Object that inherits the `THREE.Material` class.
    */
   storeMaterial(name, material) {
+    //material.wireframe = true;
+    // material.transparent = true;
+    // material.opacity = 0.6;
     if (this.materials[name]) {
       // library items should not mutate or be replaceable, this is a permanent storage
       throw new Error(`Cannot add material to library, the name "${name}" is already taken`);

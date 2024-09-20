@@ -42,14 +42,15 @@ class Brake extends Decoration {
         object3D.material = app.assetLibrary.getMaterial("zincSteel");
         object3D.position.set(pos.x, pos.y, pos.z);
       } else if (object3D.name && object3D.name === "brake") {
-        object3D.material = app.assetLibrary.getMaterial("plasticMatte");
+        // object3D.material = app.assetLibrary.getMaterial("plasticMatte");
+        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
         object3D.position.set(pos.x, pos.y, pos.z);
       } else if (object3D.name && object3D.name === "clampBolts") {
         object3D.material = app.assetLibrary.getMaterial("zincSteel");
-        object3D.rotateZ(rotation);
+        object3D.rotateY(-rotation);
       } else if (object3D.name && object3D.name === "clamp") {
         object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
-        object3D.rotateZ(rotation);
+        object3D.rotateY(-rotation);
       } else if (object3D.name && object3D.name === "shaft") {
         object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
         object3D.position.set(pos.x, pos.y, pos.z);

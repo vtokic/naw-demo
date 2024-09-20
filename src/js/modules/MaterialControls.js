@@ -11,8 +11,8 @@ class MaterialControls {
         exclude: [],
       },
       [inputGroup.FRAME]: {
-        include: ["tube_main_frame", "tube_seat_sling"],
-        exclude: ["tube_hinge_bar", "decoration_hinge"],
+        include: ["tube_main_frame", "tube_seat_sling", "tube_support_frame"],
+        exclude: ["tube_hinge_bar", "decoration_hinge", "tube_support_frame"],
       },
       [inputGroup.BACKREST]: {
         include: [
@@ -48,6 +48,10 @@ class MaterialControls {
         },
         {
           groupname: "tube_backrest_sling",
+          partname: "tube",
+        },
+        {
+          groupname: "tube_support_frame",
           partname: "tube",
         },
         {
@@ -334,6 +338,18 @@ class MaterialControls {
                 options.materialName,
                 alt ? options.color2 : options.color
               );
+              if (object3D.wrapT) {
+                if (object3D.oldMaterial.roughnessMap) {
+                  object3D.oldMaterial.roughnessMap.wrapT = object3D.wrapT;
+                  object3D.oldMaterial.roughnessMap.wrapS = object3D.wrapS;
+                  object3D.oldMaterial.roughnessMap.repeat = object3D.repeat;
+                }
+                if (object3D.oldMaterial.normalMap) {
+                  object3D.oldMaterial.normalMap.wrapT = object3D.wrapT;
+                  object3D.oldMaterial.normalMap.wrapS = object3D.wrapS;
+                  object3D.oldMaterial.normalMap.repeat = object3D.repeat;
+                }
+              }
             }
           } else {
             if (options.materialName) {
@@ -341,6 +357,18 @@ class MaterialControls {
                 options.materialName,
                 alt ? options.color2 : options.color
               );
+              if (object3D.wrapT) {
+                if (object3D.material.roughnessMap) {
+                  object3D.material.roughnessMap.wrapT = object3D.wrapT;
+                  object3D.material.roughnessMap.wrapS = object3D.wrapS;
+                  object3D.material.roughnessMap.repeat = object3D.repeat;
+                }
+                if (object3D.material.normalMap) {
+                  object3D.material.normalMap.wrapT = object3D.wrapT;
+                  object3D.material.normalMap.wrapS = object3D.wrapS;
+                  object3D.material.normalMap.repeat = object3D.repeat;
+                }
+              }
             }
           }
         }

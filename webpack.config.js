@@ -50,13 +50,13 @@ module.exports = {
       },
     ],
   },
-  plugins: [
-    new WebpackShellPluginNext({
-      onDoneWatch: {
-        scripts: ['echo "Generating documentation"', "npm run jsdoc"],
-        blocking: false,
-        parallel: true,
-      },
-    }),
-  ],
+  // plugins: [
+  //   new WebpackShellPluginNext({
+  //     onDoneWatch: {
+  //       scripts: ['echo "Generating documentation"', "npm run jsdoc"],
+  //       blocking: false,
+  //       parallel: true,
+  //     },
+  //   }),
+  // ],
 };
