@@ -1,4 +1,5 @@
 import("../../typedef.js");
+import { in2mm, mm2in } from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class CenterOfGravityParameter extends Parameter {
@@ -10,6 +11,7 @@ class CenterOfGravityParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "centerOfGravity";
+    this.label = "Center of Gravity";
     this.unit = '"';
     this.min = 0;
     this.max = 5;
@@ -26,7 +28,19 @@ class CenterOfGravityParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = [];
+    this.dependents = ["centerOfGravity"];
+  }
+
+  constrain(value, from) {
+    const frameDepth = +this.inputParameters.seatDepth + +this.inputParameters.frameDepthExtension;
+
+    if (value != 0 && value >= frameDepth - in2mm(10)) {
+      value = frameDepth - in2mm(10) - this.step;
+    }
+
+    value = super.constrain(value);
+
+    return value;
   }
 }
 

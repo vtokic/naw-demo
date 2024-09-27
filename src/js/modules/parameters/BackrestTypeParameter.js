@@ -13,6 +13,7 @@ class BackrestTypeParameter extends Parameter {
     this.toImperial = (n) => n;
 
     this.name = "backrestType";
+    this.label = "Backrest Type";
     this.unit = "";
     this.min = 0;
     this.max = 2;

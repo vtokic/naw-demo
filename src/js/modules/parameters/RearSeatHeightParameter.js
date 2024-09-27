@@ -10,6 +10,7 @@ class RearSeatHeightParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "rearSeatHeight";
+    this.label = "Rear Seat Height";
     this.unit = '"';
     this.min = 14.5;
     this.max = 20;
@@ -26,7 +27,7 @@ class RearSeatHeightParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = ["frontSeatHeight", "seatToFootrest"];
+    this.dependents = ["frontSeatHeight", "seatToFootrest", "rearWheelSpacing"];
   }
 }
 

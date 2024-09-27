@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { shopifyAssetsUrl } from "../config.js";
 
 class AssetLibrary extends EventTarget {
   /**
@@ -46,7 +47,7 @@ class AssetLibrary extends EventTarget {
 
     // initiate draco decoder for compressed gltf files
     this.dracoLoader = new DRACOLoader();
-    this.dracoLoader.setDecoderPath("draco/");
+    this.dracoLoader.setDecoderPath(shopifyAssetsUrl || "draco/");
   }
 
   addEventListener(ev, fn) {
@@ -319,7 +320,7 @@ class AssetLibrary extends EventTarget {
    * @param {THREE.Material} material Object that inherits the `THREE.Material` class.
    */
   storeMaterial(name, material) {
-    //material.wireframe = true;
+    // material.wireframe = true;
     // material.transparent = true;
     // material.opacity = 0.6;
     if (this.materials[name]) {

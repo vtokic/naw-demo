@@ -46,6 +46,7 @@ class Input {
             value="${this.parameter.imperial}"
           />
           <div class="datalist"></div>
+          <div class="price-output" data-cfg-price-output="${this.name}"></div>
           <div class="value-output" data-cfg-value-output="${this.name}"></div>
         `;
       }
@@ -230,7 +231,7 @@ class Input {
     if (typeof this.app.parameters[e.target.id].imperial !== "undefined") {
       this.app.parameters[e.target.id].imperial = +e.target.value;
     } else {
-      console.log(e.target.id, e.target.value);
+      // console.log(e.target.id, e.target.value);
 
       // oblong rims only come in black
       if (e.target.id === "handrimType" && +e.target.value === handrimType.ROUND) {
@@ -247,7 +248,7 @@ class Input {
 
       // if frame type changes, rear seat width sohuld be recalculated
       if (e.target.id === "frameType") {
-        console.log("frameType changed");
+        // console.log("frameType changed");
         this.app.parameters.rearSeatWidth.set(this.app.parameters.rearSeatWidth.value);
         this.app.parameters.seatTaper.set(this.app.parameters.seatTaper.value);
       }

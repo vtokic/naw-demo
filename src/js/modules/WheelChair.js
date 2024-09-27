@@ -58,79 +58,99 @@ class WheelChair {
       this.debugModel.add(rightDebug);
     }
 
-    if (app.parameters.seatType === seatType.HARD) {
-      // create seat plate
-      const seatPlate = new SeatPlate(mainFrame.nodes, mainFrame.seatAngle, app);
-      app.garbageCollector.rememberDisposable(seatPlate);
+    //if (app.parameters.seatType === seatType.HARD) {
+    // create seat plate
+    const seatPlate = new SeatPlate(mainFrame.nodes, mainFrame.seatAngle, app);
+    app.garbageCollector.rememberDisposable(seatPlate);
 
-      const [seatPlateModel, seatPlateDebug] = seatPlate.generate();
+    if (app.parameters.seatType === seatType.SOFT) {
+      seatPlate.plateMaterial = app.assetLibrary.getMaterial("fabricPerforated");
 
-      seatPlateModel.position.add(
+      seatPlate.plateMaterial.normalMap = app.assetLibrary.getTexture(
+        "cloth_normals",
+        -0.0075,
+        -0.0075
+      );
+      /*
+      seatPlate.plateMaterial.map = app.assetLibrary.getTexture("fabric_color", -0.0075, -0.0075);
+      */
+
+      seatPlate.plateOptions = {
+        steps: 1,
+        depth: 1,
+        bevelEnabled: true,
+        bevelThickness: 1,
+        bevelSize: 1,
+        bevelOffset: 0,
+        bevelSegments: 1,
+      };
+    }
+
+    const [seatPlateModel, seatPlateDebug] = seatPlate.generate();
+
+    seatPlateModel.position.add(
+      yAxis()
+        .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        .multiplyScalar(tubeType.THICK / 2 + seatPlate.thickness - 1.5)
+    );
+    seatPlateModel.rotateX(-mainFrame.seatAngle);
+
+    this.model.add(seatPlateModel);
+
+    if (seatPlateDebug) {
+      seatPlateDebug.position.add(
         yAxis()
           .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
           .multiplyScalar(tubeType.THICK / 2 + seatPlate.thickness - 1.5)
       );
-      seatPlateModel.rotateX(-mainFrame.seatAngle);
+      seatPlateDebug.rotateX(-mainFrame.seatAngle);
 
-      this.model.add(seatPlateModel);
-
-      if (seatPlateDebug) {
-        seatPlateDebug.position.add(
-          yAxis()
-            .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
-            .multiplyScalar(tubeType.THICK / 2 + seatPlate.thickness - 1.5)
-        );
-        seatPlateDebug.rotateX(-mainFrame.seatAngle);
-
-        this.debugModel.add(seatPlateDebug);
-      }
-
-      // create seat pillow
-      if (app.pillow) {
-        const seatPillow = new SeatPlate(mainFrame.nodes, mainFrame.seatAngle, app);
-        app.garbageCollector.rememberDisposable(seatPillow);
-
-        seatPillow.plateMaterial = app.assetLibrary.getMaterial("fabricPerforated");
-
-        seatPillow.plateMaterial.normalMap = app.assetLibrary.getTexture(
-          "fabric_normals",
-          -0.0075,
-          -0.0075
-        );
-        seatPillow.plateMaterial.map = app.assetLibrary.getTexture(
-          "fabric_color",
-          -0.0075,
-          -0.0075
-        );
-
-        seatPillow.thickness = in2mm(1.25);
-
-        const bevel = 10;
-        seatPillow.plateOptions = {
-          steps: 1,
-          depth: seatPillow.thickness - 1,
-          bevelEnabled: true,
-          bevelThickness: bevel,
-          bevelSize: bevel,
-          bevelOffset: 0,
-          bevelSegments: 1,
-        };
-
-        const [seatPillowModel, seatPillowDebug] = seatPillow.generate(true, 1);
-
-        seatPillowModel.position.add(
-          yAxis()
-            .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
-            .multiplyScalar(
-              tubeType.THICK / 2 + seatPlate.thickness + seatPillow.thickness + bevel - 2
-            )
-            .add(zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle).multiplyScalar(15))
-        );
-        seatPillowModel.rotateX(-mainFrame.seatAngle);
-        seatPillowModel.scale.set(1, 1, 0.95);
-        this.model.add(seatPillowModel);
-      }
+      this.debugModel.add(seatPlateDebug);
     }
+
+    // create seat pillow
+    if (app.pillow && app.parameters.seatType === seatType.HARD) {
+      const seatPillow = new SeatPlate(mainFrame.nodes, mainFrame.seatAngle, app);
+      app.garbageCollector.rememberDisposable(seatPillow);
+
+      seatPillow.plateMaterial = app.assetLibrary.getMaterial("fabricPerforated");
+
+      seatPillow.plateMaterial.normalMap = app.assetLibrary.getTexture(
+        "fabric_normals",
+        -0.0075,
+        -0.0075
+      );
+      seatPillow.plateMaterial.map = app.assetLibrary.getTexture("fabric_color", -0.0075, -0.0075);
+
+      seatPillow.thickness = in2mm(1.25);
+
+      const bevel = 10;
+      seatPillow.plateOptions = {
+        steps: 1,
+        depth: seatPillow.thickness - 1,
+        bevelEnabled: true,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelOffset: 0,
+        bevelSegments: 1,
+      };
+
+      const [seatPillowModel, seatPillowDebug] = seatPillow.generate(true, 1);
+
+      seatPillowModel.position.add(
+        yAxis()
+          .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+          .multiplyScalar(
+            tubeType.THICK / 2 + seatPlate.thickness + seatPillow.thickness + bevel - 2
+          )
+          .add(zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle).multiplyScalar(15))
+      );
+      seatPillowModel.rotateX(-mainFrame.seatAngle);
+      seatPillowModel.scale.set(1, 1, 0.95);
+      this.model.add(seatPillowModel);
+    }
+    //}
+
     /**
      * Seatsling part
      * @type {SeatSling}
@@ -150,6 +170,10 @@ class WheelChair {
     app.garbageCollector.rememberDisposable(supportFrameLeft);
     const [supportModelLeft, supportDebugLeft] = supportFrameLeft.generate();
     this.model.add(supportModelLeft);
+    supportModelLeft.visible =
+      +app.parameters.rearSeatWidth.imperial > app.config.supportThreshold ||
+      +app.parameters.seatDepth.imperial > app.config.supportThreshold ||
+      !!app.parameters.supportFrame;
     if (supportDebugLeft) {
       this.debugModel.add(supportDebugLeft);
     }
@@ -158,6 +182,10 @@ class WheelChair {
     const supportModelRight = supportModelLeft.clone();
     supportModelRight.scale.set(-1, 1, 1);
     this.model.add(supportModelRight);
+    supportModelRight.visible =
+      +app.parameters.rearSeatWidth.imperial > app.config.supportThreshold ||
+      +app.parameters.seatDepth.imperial > app.config.supportThreshold ||
+      !!app.parameters.supportFrame;
     if (supportDebugLeft) {
       const supportDebugRight = supportDebugLeft.clone();
       supportDebugRight.scale.set(-1, 1, 1);

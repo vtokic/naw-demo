@@ -13,6 +13,7 @@ class RearSeatWidthParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "rearSeatWidth";
+    this.label = "Rear Seat Width";
     this.unit = '"';
     this.min = 14;
     this.max = 20;

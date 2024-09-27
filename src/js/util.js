@@ -130,7 +130,7 @@ export function assert(name, test, expectedResult, tolerance = 0, unit = "", for
       tolerance:  ${f(tolerance)}
     `);
     } else if (config.loudAsserts) {
-      console.log(`Test "${name}" passed!`);
+      // console.log(`Test "${name}" passed!`);
     }
   }
 }

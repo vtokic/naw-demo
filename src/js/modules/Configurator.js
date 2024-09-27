@@ -256,6 +256,11 @@ class Configurator {
     });
   }
 
+  apply(inputs) {
+    this.parameters.applyImperial(inputs);
+    this.build();
+  }
+
   /**
    * Bind HTML markers and group buttons to the relevant model groups
    * and bind all inputs that have the data-cfg-input-container attribute

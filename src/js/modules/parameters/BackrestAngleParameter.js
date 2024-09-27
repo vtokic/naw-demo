@@ -14,6 +14,7 @@ class BackrestAngleParameter extends Parameter {
     this.toImperial = rad2deg;
 
     this.name = "backrestAngle";
+    this.label = "Backrest Angle";
     this.unit = "°";
     this.min = 80;
     this.max = 110;

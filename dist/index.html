@@ -170,6 +170,19 @@
                 <!-- -->
                 <div class="tab-content">
                   <div id="cfg-accessories" class="tab-pane fade show active">
+                    <div class="mb-2" data-cfg-input-container="supportFrame">
+                      <label for="supportFrame" class="form-label"> Support Frame: </label>
+                      <select
+                        name="supportFrame"
+                        id="supportFrame"
+                        data-cfg-input="supportFrame"
+                        class="form-select"
+                      >
+                        <option value="0" selected>Only if needed</option>
+                        <option value="1">Yes</option>
+                      </select>
+                    </div>
+
                     <div class="mb-2" data-cfg-input-container="footrestType">
                       <label for="footrestType" class="form-label"> Footrest Type: </label>
                       <select
@@ -555,6 +568,18 @@
                       >
                         <option value="0" selected>Round</option>
                         <option value="1">Oblong</option>
+                      </select>
+                    </div>
+                    <div class="mb-2" data-cfg-input="includeRearWheels">
+                      <label for="includeRearWheels" class="form-label"> Wheels: </label>
+                      <select
+                        name="includeRearWheels"
+                        id="includeRearWheels"
+                        data-cfg-input="includeRearWheels"
+                        class="form-select"
+                      >
+                        <option value="1" selected>Buy</option>
+                        <option value="0">I have my own</option>
                       </select>
                     </div>
                   </div>

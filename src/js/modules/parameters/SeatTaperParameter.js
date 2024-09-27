@@ -12,6 +12,7 @@ class SeatTaperParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "seatTaper";
+    this.label = "Seat Taper";
     this.unit = '"';
     this.min = 0;
     this.max = 1.5;

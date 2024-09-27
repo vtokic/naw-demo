@@ -23,52 +23,56 @@ class Wheel extends Decoration {
         object3D.material.side = THREE.FrontSide;
       }
 
-      if (object3D.name && object3D.name === "axle") {
-        object3D.material = app.assetLibrary.getMaterial("zincSteel");
-      } else if (object3D.name && object3D.name === "bearing") {
-        object3D.material = app.assetLibrary.getMaterial("zincSteel");
-      } else if (object3D.name && object3D.name === "bolts") {
-        object3D.material = app.assetLibrary.getMaterial("zincSteel");
-      } else if (object3D.name && object3D.name === "brackets") {
-        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
-      } else if (object3D.name && object3D.name === "handrim_oblong") {
-        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
-        object3D.visible = !!+app.parameters.handrimType;
-      } else if (object3D.name && object3D.name === "handrim_oblong_strips") {
-        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
-        object3D.visible = !!+app.parameters.handrimType;
-      } else if (object3D.name && object3D.name === "handrim_round") {
-        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
-        object3D.visible = !+app.parameters.handrimType;
-      } else if (object3D.name && object3D.name === "handrim_round_strips") {
-        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
-        object3D.visible = !+app.parameters.handrimType;
-      } else if (object3D.name && object3D.name === "hub") {
-        object3D.material = app.assetLibrary.getMaterial("aluGloss");
-      } else if (object3D.name && object3D.name === "hubcap") {
-        object3D.material = app.assetLibrary.getMaterial("aluGloss");
-      } else if (object3D.name && object3D.name === "nipples") {
-        object3D.material = app.assetLibrary.getMaterial("aluGloss");
-      } else if (object3D.name && object3D.name === "rim") {
-        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
-      } else if (object3D.name && object3D.name === "spokes") {
-        object3D.material = app.assetLibrary.getMaterial("aluGloss");
-      } else if (object3D.name && object3D.name === "tire") {
-        object3D.material = app.assetLibrary.getMaterial("rubberMatte");
-        object3D.visible = false;
-        object3D.visible = true;
-        if (dir === -1) {
-          object3D.rotateY(deg2rad(180));
-          object3D.position.x -= 0.0005;
+      if (app.parameters.includeRearWheels) {
+        if (object3D.name && object3D.name === "axle") {
+          object3D.material = app.assetLibrary.getMaterial("zincSteel");
+        } else if (object3D.name && object3D.name === "bearing") {
+          object3D.material = app.assetLibrary.getMaterial("zincSteel");
+        } else if (object3D.name && object3D.name === "bolts") {
+          object3D.material = app.assetLibrary.getMaterial("zincSteel");
+        } else if (object3D.name && object3D.name === "brackets") {
+          object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+        } else if (object3D.name && object3D.name === "handrim_oblong") {
+          object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+          object3D.visible = !!+app.parameters.handrimType;
+        } else if (object3D.name && object3D.name === "handrim_oblong_strips") {
+          object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+          object3D.visible = !!+app.parameters.handrimType;
+        } else if (object3D.name && object3D.name === "handrim_round") {
+          object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+          object3D.visible = !+app.parameters.handrimType;
+        } else if (object3D.name && object3D.name === "handrim_round_strips") {
+          object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+          object3D.visible = !+app.parameters.handrimType;
+        } else if (object3D.name && object3D.name === "hub") {
+          object3D.material = app.assetLibrary.getMaterial("aluGloss");
+        } else if (object3D.name && object3D.name === "hubcap") {
+          object3D.material = app.assetLibrary.getMaterial("aluGloss");
+        } else if (object3D.name && object3D.name === "nipples") {
+          object3D.material = app.assetLibrary.getMaterial("aluGloss");
+        } else if (object3D.name && object3D.name === "rim") {
+          object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+        } else if (object3D.name && object3D.name === "spokes") {
+          object3D.material = app.assetLibrary.getMaterial("aluGloss");
+        } else if (object3D.name && object3D.name === "tire") {
+          object3D.material = app.assetLibrary.getMaterial("rubberMatte");
+          object3D.visible = false;
+          object3D.visible = true;
+          if (dir === -1) {
+            object3D.rotateY(deg2rad(180));
+            object3D.position.x -= 0.0005;
+          }
+        } else if (object3D.name && object3D.name === "tire2") {
+          object3D.material = app.assetLibrary.getMaterial("rubberMatte");
+          object3D.visible = true;
+          object3D.visible = false;
+          if (dir === -1) {
+            object3D.rotateY(deg2rad(180));
+            object3D.position.x += 0.002;
+          }
         }
-      } else if (object3D.name && object3D.name === "tire2") {
-        object3D.material = app.assetLibrary.getMaterial("rubberMatte");
-        object3D.visible = true;
-        object3D.visible = false;
-        if (dir === -1) {
-          object3D.rotateY(deg2rad(180));
-          object3D.position.x += 0.002;
-        }
+      } else {
+        object3D.material = app.assetLibrary.getMaterial("silouette");
       }
     });
 

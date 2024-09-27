@@ -12,7 +12,7 @@ class MaterialControls {
       },
       [inputGroup.FRAME]: {
         include: ["tube_main_frame", "tube_seat_sling", "tube_support_frame"],
-        exclude: ["tube_hinge_bar", "decoration_hinge", "tube_support_frame"],
+        exclude: ["tube_hinge_bar", "decoration_hinge", "decoration_brake"],
       },
       [inputGroup.BACKREST]: {
         include: [

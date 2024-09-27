@@ -1,6 +1,6 @@
 import("../../typedef");
 import * as THREE from "three";
-import { tubeType } from "../../enum";
+import { seatType, tubeType } from "../../enum";
 import { deg2rad, in2mm, rad2deg, xAxis, yAxis, zAxis } from "../../util";
 import Plate from "../Plate";
 import SplineNode from "../SplineNode";
@@ -94,6 +94,10 @@ class SeatPlate extends Plate {
 
     this.attachBolts(this.nodes, rightSideNodes.length);
 
+    if (this.app.parameters.seatType === seatType.SOFT) {
+      this.attachStraps();
+    }
+
     // helper functions
     /**
      * Adapt mainframe nodes by pushing them up and to the outer side of the tube.
@@ -122,6 +126,41 @@ class SeatPlate extends Plate {
       node.controlAfter.add(offset);
       return node;
     }
+  }
+
+  attachStraps() {
+    const strapGeometry = new THREE.BoxGeometry(
+      25.4,
+      4,
+      this.app.parameters.seatDepth + 4,
+      1,
+      1,
+      10
+    );
+
+    const strapMaterial = this.app.assetLibrary.getMaterial("nylon", 0x222222);
+    strapMaterial.normalMap = this.app.assetLibrary.getTexture("cloth_normals", 0.5, 1);
+    strapMaterial.map = undefined;
+
+    const strapMesh = new THREE.Mesh(strapGeometry, strapMaterial);
+    strapMesh.position.set(
+      this.app.parameters.rearSeatWidth / 2 - 100,
+      0,
+      this.app.parameters.seatDepth / 2 + 0.5
+    );
+
+    this.attach({
+      model: strapMesh.clone(),
+    });
+
+    strapMesh.position.set(
+      -(this.app.parameters.rearSeatWidth / 2 - 100),
+      -0.4,
+      this.app.parameters.seatDepth / 2 + 0.5
+    );
+    this.attach({
+      model: strapMesh.clone(),
+    });
   }
 
   attachBolts(nodes, n) {

@@ -14,6 +14,7 @@ class FootrestAngleParameter extends Parameter {
     this.toImperial = rad2deg;
 
     this.name = "footrestAngle";
+    this.label = "Footrest Angle";
     this.unit = "°";
     this.min = 0;
     this.max = 10;

@@ -11,6 +11,7 @@ class SeatToFootrestParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "seatToFootrest";
+    this.label = "Seat to Footrest";
     this.unit = '"';
     this.min = 13.5;
     this.max = 19;
@@ -54,7 +55,8 @@ class SeatToFootrestParameter extends Parameter {
     const legHeight = +this.inputParameters.rearSeatHeight - in2mm(7) + vc;
 
     const legLength = legHeight / Math.sin(+this.inputParameters.frontAngle);
-    const gamma = Math.PI/2 - ((Math.PI/2 - seatAngle) + (Math.PI/2 - this.inputParameters.frontAngle));
+    const gamma =
+      Math.PI / 2 - (Math.PI / 2 - seatAngle + (Math.PI / 2 - this.inputParameters.frontAngle));
     /*
     console.log(`90 - ((90 - ${rad2deg(seatAngle).toFixed(2)}) + (90 - ${rad2deg(this.inputParameters.frontAngle).toFixed(2)}))`);
     console.log(`90 - (( ${(90 -rad2deg(seatAngle)).toFixed(2)}) + (${(90 -rad2deg(this.inputParameters.frontAngle)).toFixed(2)}))`);

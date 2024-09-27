@@ -14,6 +14,7 @@ class RearWheelCamberParameter extends Parameter {
     this.toImperial = rad2deg;
 
     this.name = "rearWheelCamber";
+    this.label = "Rear Wheel Camber";
     this.unit = "°";
     this.min = 0;
     this.max = 4;
@@ -33,18 +34,18 @@ class RearWheelCamberParameter extends Parameter {
     this.dependents = ["rearWheelSpacing"];
   }
 
-  constrain(value, from) {
-    if (from === "rearWheelSpacing") {
-      if (+this.inputParameters.rearWheelSpacing.imperial === 0.5) {
-        value = 0;
-      } else if (+this.inputParameters.rearWheelSpacing.imperial === 0.75) {
-        value = Math.min(deg2rad(2), value);
-      }
-    }
-
-    value = super.constrain(value);
-    return value;
-  }
+  //constrain(value, from) {
+  //  if (from === "rearWheelSpacing") {
+  //    if (+this.inputParameters.rearWheelSpacing.imperial === 0.5) {
+  //      value = 0;
+  //    } else if (+this.inputParameters.rearWheelSpacing.imperial === 0.75) {
+  //      value = Math.min(deg2rad(2), value);
+  //    }
+  //  }
+  //
+  //  value = super.constrain(value);
+  //  return value;
+  //}
 }
 
 export default RearWheelCamberParameter;

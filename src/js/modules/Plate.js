@@ -306,7 +306,7 @@ class Plate {
     }
 
     geometry.computeVertexNormals();
-    resetUVs(geometry);
+    this.resetUVs(geometry);
     geometry.rotateX(deg2rad(90));
 
     const mesh = new THREE.Mesh(geometry, this.plateMaterial);
@@ -344,6 +344,10 @@ class Plate {
     }
 
     return [group];
+  }
+
+  resetUVs(geometry) {
+    resetUVs(geometry);
   }
 }
 

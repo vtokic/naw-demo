@@ -11,6 +11,7 @@ class FrameDepthExtensionParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "frameDepthExtension";
+    this.label = "Frame Depth Extension";
     this.unit = '"';
     this.min = 0;
     this.max = 3;
@@ -27,7 +28,7 @@ class FrameDepthExtensionParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = ["seatToFootrest"];
+    this.dependents = ["seatToFootrest", "centerOfGravity"];
   }
 
   constrain(value, from) {

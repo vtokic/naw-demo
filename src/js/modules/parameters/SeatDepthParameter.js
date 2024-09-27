@@ -10,6 +10,7 @@ class SeatDepthParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "seatDepth";
+    this.label = "Seat Depth";
     this.unit = '"';
     this.min = 10;
     this.max = 20;
@@ -26,7 +27,12 @@ class SeatDepthParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = ["frontSeatHeight", "seatToFootrest", "frameDepthExtension"];
+    this.dependents = [
+      "frontSeatHeight",
+      "seatToFootrest",
+      "frameDepthExtension",
+      "centerOfGravity",
+    ];
   }
 }
 
