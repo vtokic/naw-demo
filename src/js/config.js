@@ -13,7 +13,7 @@ import {
 } from "./enum.js";
 
 // export const shopifyAssetsUrl = false;
-export const shopifyAssetsUrl = false; // "//notawheelchair.com/cdn/shop/t/31/assets/";
+export const shopifyAssetsUrl = "//notawheelchair.com/cdn/shop/t/31/assets/";
 
 /**
  * Main application config
@@ -26,7 +26,6 @@ export const config = {
   splineHelper: true,
   loudAsserts: false,
   helperThickness: 4,
-  seatAngleSoftLimit: 12,
   seatAngleHardLimit: 12,
   supportThreshold: 18.5,
   defaultInput: {
@@ -34,8 +33,7 @@ export const config = {
     seatTaper: 0,
     frontSeatWidth: 13.5,
     seatDepth: 16.5,
-    seatType: seatType.HARD,
-    //seatPillow: seatPillow.YES,
+    seatType: seatType.SOFT,
 
     frameType: frameType.SQUARE,
     rearSeatHeight: 16,
@@ -136,7 +134,7 @@ export const config = {
     },
     {
       name: "brake",
-      url: `${shopifyAssetsUrl || "gltf/"}brake.draco.glb`,
+      url: `${shopifyAssetsUrl || "gltf/"}brake.draco.glb?v2`,
       type: assetType.DRACO,
       options: {},
     },
@@ -154,7 +152,7 @@ export const config = {
     },
     {
       name: "caster",
-      url: `${shopifyAssetsUrl || "gltf/"}caster.draco.glb`,
+      url: `${shopifyAssetsUrl || "gltf/"}caster.draco.glb?v2`,
       type: assetType.DRACO,
       options: {},
     },

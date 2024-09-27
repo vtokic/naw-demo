@@ -30,9 +30,9 @@ class Input {
     if (this.inputContainer) {
       if (this.parameter.inputType === "range") {
         this.inputContainer.innerHTML = `
-          <label for="${this.name}" class="form-label">
+          <!--label for="${this.name}" class="form-label">
             ${this.parameter.label ? this.parameter.label : this.name}
-          </label>
+          </label-->
           <input
             data-bind="configurator"
             type="range"
@@ -233,13 +233,47 @@ class Input {
     } else {
       // console.log(e.target.id, e.target.value);
 
-      // oblong rims only come in black
-      if (e.target.id === "handrimType" && +e.target.value === handrimType.ROUND) {
+      // if wheels are toggled, rimcolor changes too
+      if (e.target.id === "includeRearWheels") {
+        if (!+e.target.value) {
+          this.app.materialMemo[paintGroup.RIMS] =
+            this.app.materialControls.groupOptions["colorHandrim"]["none"];
+          document.querySelector(`input[name="colorHandrim"]`).value = "none";
+        } else {
+          if (this.app.handrimType === handrimType.ROUND) {
+            // set material to black
+            this.app.materialMemo[paintGroup.RIMS] =
+              this.app.materialControls.groupOptions["colorHandrim"]["alublack"];
+            // set form value to alublack
+            document.querySelector(`input[name="colorHandrim"]`).value = "alublack";
+          } else {
+            this.app.materialMemo[paintGroup.RIMS] =
+              this.app.materialControls.groupOptions["colorHandrim"]["natural"];
+            // set form value to natural
+            document.querySelector(`input[name="colorHandrim"]`).value = "natural";
+          }
+        }
+      }
+
+      // if there are no wheels, there are no handrim colors
+      if (e.target.id === "handrimType" && !this.app.parameters.includeRearWheels) {
+        // no wheels no color
+        this.app.materialMemo[paintGroup.RIMS] =
+          this.app.materialControls.groupOptions["colorHandrim"]["none"];
+        // set form value to none
+        document.querySelector(`input[name="colorHandrim"]`).value = "none";
+      } else if (e.target.id === "handrimType" && +e.target.value === handrimType.ROUND) {
         // set material to black
         this.app.materialMemo[paintGroup.RIMS] =
           this.app.materialControls.groupOptions["colorHandrim"]["alublack"];
         // set form value to alublack
         document.querySelector(`input[name="colorHandrim"]`).value = "alublack";
+      } else if (e.target.id === "handrimType" && +e.target.value === handrimType.OBLONG) {
+        // set material to wood
+        this.app.materialMemo[paintGroup.RIMS] =
+          this.app.materialControls.groupOptions["colorHandrim"]["natural"];
+        // set form value to natural
+        document.querySelector(`input[name="colorHandrim"]`).value = "natural";
       }
 
       const input = this.app.parameters.getImperial();

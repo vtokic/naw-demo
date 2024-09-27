@@ -205,15 +205,26 @@ class MaterialControls {
           color: new THREE.Color(color.WOOD_BLACK),
           color2: new THREE.Color(color.WOOD_BLACK_STRIP),
         },
+        none: {
+          materialName: "silouette",
+        },
       },
     };
 
     this.bind(this.app);
 
     // if there is a memorized material state, restore it
-    for (let i in this.app.materialMemo) {
+    for (let i in [paintGroup.FRAMES, paintGroup.PLATES, paintGroup.RIMS]) {
+      // for (let i in this.app.materialMemo) {
       if (this.app.materialMemo.hasOwnProperty(i)) {
         this.paint(i, this.app.materialMemo[i]);
+      } else {
+        if (i == paintGroup.FRAMES) {
+          this.paint(i, this.groupOptions.color1.black);
+        }
+        if (i == paintGroup.PLATES) {
+          this.paint(i, this.groupOptions.color2.alublack);
+        }
       }
     }
   }
@@ -237,8 +248,11 @@ class MaterialControls {
         } else if (group === "colorHandrim") {
           paintgroup = paintGroup.RIMS;
 
-          // force alu black for oblong handrims
-          if (app.parameters.handrimType === handrimType.ROUND) {
+          if (!app.parameters.includeRearWheels) {
+            // ignore input if no wheels are chosen
+            value = "none";
+          } else if (app.parameters.handrimType === handrimType.ROUND) {
+            // force alu black for round handrims
             value = "alublack";
           }
         }
@@ -247,7 +261,7 @@ class MaterialControls {
 
         if (this.groupOptions[group].hasOwnProperty(value)) {
           const options = Object.create(this.groupOptions[group][value]);
-          if (e.currentTarget.getAttribute("data-cfg-color")) {
+          if (value !== "none" && e.currentTarget.getAttribute("data-cfg-color")) {
             options.color = new THREE.Color(e.currentTarget.getAttribute("data-cfg-color"));
           }
 

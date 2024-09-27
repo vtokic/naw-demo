@@ -73,6 +73,16 @@ class Wheel extends Decoration {
         }
       } else {
         object3D.material = app.assetLibrary.getMaterial("silouette");
+
+        if (object3D.name && object3D.name === "handrim_oblong") {
+          object3D.visible = !!+app.parameters.handrimType;
+        } else if (object3D.name && object3D.name === "handrim_oblong_strips") {
+          object3D.visible = !!+app.parameters.handrimType;
+        } else if (object3D.name && object3D.name === "handrim_round") {
+          object3D.visible = !+app.parameters.handrimType;
+        } else if (object3D.name && object3D.name === "handrim_round_strips") {
+          object3D.visible = !+app.parameters.handrimType;
+        }
       }
     });
 

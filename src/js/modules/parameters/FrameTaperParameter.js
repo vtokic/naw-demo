@@ -15,17 +15,17 @@ class FrameTaperParameter extends Parameter {
     this.name = "frameTaper";
     this.label = "Frame Taper";
     this.unit = '"';
-    this.min = 1.5;
+    this.min = 0;
     this.max = 3.5;
-    this.step = 2;
+    this.step = 0.5;
     this.default = app.config.defaultInput.seatTaper;
     this.labels = (() => {
       const array = [];
       for (let i = this.min; i <= this.max; i += this.step) {
-        if (i % 0.5) {
-          array.push("");
-        } else {
+        if (i === 0 || i === 1.5 || i === 3.5) {
           array.push(`${i}${this.unit}`);
+        } else {
+          array.push("");
         }
       }
       return array;
@@ -35,7 +35,11 @@ class FrameTaperParameter extends Parameter {
 
   constrain(value) {
     if (+this.inputParameters.frameType === frameType.SQUARE) {
+      value = in2mm(0);
+    } else if (value < in2mm(2.5)) {
       value = in2mm(1.5);
+    } else if (value > 2.5) {
+      value = in2mm(3.5);
     }
 
     value = super.constrain(value);
