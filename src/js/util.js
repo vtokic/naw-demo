@@ -130,7 +130,7 @@ export function assert(name, test, expectedResult, tolerance = 0, unit = "", for
       tolerance:  ${f(tolerance)}
     `);
     } else if (config.loudAsserts) {
-      // console.log(`Test "${name}" passed!`);
+      console.log(`Test "${name}" passed!`);
     }
   }
 }
@@ -236,4 +236,20 @@ export function deepExtend(base, extension) {
     }
   }
   return base;
+}
+
+/**
+ * compare before and after objects and return the keys of values that have changed
+ */
+export function compare(before, after) {
+  const changedKeys = [];
+  const allKeys = new Set([...Object.keys(before), ...Object.keys(after)]);
+
+  allKeys.forEach((key) => {
+    if (before[key] !== after[key]) {
+      changedKeys.push(key);
+    }
+  });
+
+  return changedKeys;
 }

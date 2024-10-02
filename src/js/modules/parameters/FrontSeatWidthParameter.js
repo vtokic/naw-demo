@@ -13,7 +13,7 @@ class FrontSeatWidthParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "frontSeatWidth";
-    this.label = "Front Seat Width";
+    this.label = app.config.inputLabels.frontSeatWidth;
     this.unit = '"';
     this.min = 10;
     this.max = 17.5;

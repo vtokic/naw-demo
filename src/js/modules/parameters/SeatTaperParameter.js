@@ -12,7 +12,7 @@ class SeatTaperParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "seatTaper";
-    this.label = "Seat Taper";
+    this.label = app.config.inputLabels.seatTaper;
     this.unit = '"';
     this.min = 0;
     this.max = 1.5;
@@ -38,19 +38,6 @@ class SeatTaperParameter extends Parameter {
         this.inputParameters.rearSeatWidth -
         2 * tubeType.THICK -
         this.inputParameters.frontSeatWidth;
-    }
-
-    if (from === "rearSeatWidth") {
-      const threshold = in2mm(this.inputParameters.rearSeatWidth.min + this.max);
-      if (+this.inputParameters.rearSeatWidth < threshold) {
-        /*
-        console.log("rearSeatWidth threshold triggered");
-        value = Math.min(
-          value,
-          in2mm(this.max) - (threshold - +this.inputParameters.rearSeatWidth)
-        );
-        */
-      }
     }
 
     if (+this.inputParameters.frameType === frameType.YTAPER) {

@@ -14,7 +14,7 @@ class RearWheelCamberParameter extends Parameter {
     this.toImperial = rad2deg;
 
     this.name = "rearWheelCamber";
-    this.label = "Rear Wheel Camber";
+    this.label = app.config.inputLabels.rearWheelCamber;
     this.unit = "°";
     this.min = 0;
     this.max = 4;

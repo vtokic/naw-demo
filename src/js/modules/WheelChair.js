@@ -109,7 +109,7 @@ class WheelChair {
     }
 
     // create seat pillow
-    if (app.pillow && app.parameters.seatType === seatType.HARD) {
+    if (false && app.pillow && app.parameters.seatType === seatType.HARD) {
       const seatPillow = new SeatPlate(mainFrame.nodes, mainFrame.seatAngle, app);
       app.garbageCollector.rememberDisposable(seatPillow);
 
@@ -171,8 +171,9 @@ class WheelChair {
     const [supportModelLeft, supportDebugLeft] = supportFrameLeft.generate();
     this.model.add(supportModelLeft);
     supportModelLeft.visible =
-      +app.parameters.rearSeatWidth.imperial > app.config.supportThreshold ||
-      +app.parameters.seatDepth.imperial > app.config.supportThreshold ||
+      +app.parameters.rearSeatWidth.imperial >= app.config.supportThreshold ||
+      +app.parameters.seatDepth.imperial + +app.parameters.frameDepthExtension.imperial >=
+        app.config.supportThreshold ||
       !!app.parameters.supportFrame;
     if (supportDebugLeft) {
       this.debugModel.add(supportDebugLeft);
@@ -183,8 +184,9 @@ class WheelChair {
     supportModelRight.scale.set(-1, 1, 1);
     this.model.add(supportModelRight);
     supportModelRight.visible =
-      +app.parameters.rearSeatWidth.imperial > app.config.supportThreshold ||
-      +app.parameters.seatDepth.imperial > app.config.supportThreshold ||
+      +app.parameters.rearSeatWidth.imperial >= app.config.supportThreshold ||
+      +app.parameters.seatDepth.imperial + +app.parameters.frameDepthExtension.imperial >=
+        app.config.supportThreshold ||
       !!app.parameters.supportFrame;
     if (supportDebugLeft) {
       const supportDebugRight = supportDebugLeft.clone();

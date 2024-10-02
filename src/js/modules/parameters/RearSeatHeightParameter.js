@@ -10,7 +10,7 @@ class RearSeatHeightParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "rearSeatHeight";
-    this.label = "Rear Seat Height";
+    this.label = app.config.inputLabels.rearSeatHeight;
     this.unit = '"';
     this.min = 14.5;
     this.max = 20;

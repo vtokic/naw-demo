@@ -13,7 +13,7 @@ class FrameTaperParameter extends Parameter {
 
     this.inputParameters = inputParameters;
     this.name = "frameTaper";
-    this.label = "Frame Taper";
+    this.label = app.config.inputLabels.frameTaper;
     this.unit = '"';
     this.min = 0;
     this.max = 3.5;

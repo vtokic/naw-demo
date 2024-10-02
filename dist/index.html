@@ -741,6 +741,70 @@
         >jsDoc</a
       >
     </div>
+
+    <!-- Modal HTML -->
+    <style>
+      /* Modal overlay */
+      @keyframes flash {
+        0% {
+          background-color: #d8e8f8;
+        }
+        50% {
+          background-color: #3a8edc;
+        }
+        100% {
+          background-color: #d8e8f8;
+        }
+      }
+
+      #custom-notice .notice-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 9998;
+        display: none;
+      }
+
+      /* Modal content */
+      #custom-notice .notice-content {
+        position: fixed;
+        bottom: 20px;
+        right: -520px;
+        width: 500px;
+        z-index: 9999;
+        transition: right 600ms ease-in-out;
+      }
+
+      #custom-notice.active .notice-content {
+        right: 20px;
+      }
+
+      #custom-notice.flash .notice-content {
+        animation: flash 500ms ease-in-out;
+      }
+    </style>
+    <div id="custom-notice">
+      <div class="notice-overlay"></div>
+      <div class="notice-content alert alert-primary">
+        <p id="notice-message"></p>
+        <div class="d-flex w-100">
+          <div class="p-1 d-flex flex-grow-1">
+            <button id="notice-accept" class="btn btn-sm btn-light flex-grow-1 text-primary">
+              Accept
+            </button>
+          </div>
+          <div class="p-1 d-flex flex-grow-1">
+            <button id="notice-revert" class="btn btn-sm btn-light flex-grow-1 text-primary">
+              Revert
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="./main.js"></script>
     <script>
       function collectData() {
@@ -762,6 +826,55 @@
 
         console.log(data);
       }
+
+      window.notaWCnf.addEventListener("ready", (e) => {
+        console.log("ready", e);
+      });
+
+      window.notaWCnf.addEventListener("build", (e) => {
+        console.log("build", e);
+      });
+
+      window.notaWCnf.addEventListener("revert", (e) => {
+        console.log("revert", e);
+      });
+
+      window.notaWCnf.addEventListener("constraint", function (e) {
+        console.log("constraint", e);
+        let list = "";
+        e.detail.data.forEach((e) => {
+          list += `<div>- ${e.label} has changed from ${e.oldValue}${e.unit} to ${e.newValue}${e.unit}.</div>`;
+        });
+        const message = `<div>This change has also changed the following values:</div>${list}`;
+        const rollback = e.detail.rollback;
+
+        // Set the message in the modal
+        document.getElementById("notice-message").innerHTML = message;
+
+        // Show the modal
+        document.getElementById("custom-notice").style.display = "block";
+        document.getElementById("custom-notice").classList.add("active", "flash");
+        setTimeout(() => {
+          document.getElementById("custom-notice").classList.remove("flash");
+        }, 500);
+
+        // Handle Accept button click
+        document.getElementById("notice-accept").onclick = function () {
+          clearNotice();
+        };
+
+        // Handle Revert button click
+        document.getElementById("notice-revert").onclick = function () {
+          rollback();
+          clearNotice();
+        };
+
+        function clearNotice() {
+          document.getElementById("custom-notice").classList.remove("active");
+          notaWCnf.removeEventListener("build", clearNotice);
+        }
+        notaWCnf.addEventListener("build", clearNotice);
+      });
     </script>
   </body>
 </html>

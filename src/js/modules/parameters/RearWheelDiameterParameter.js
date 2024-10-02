@@ -10,7 +10,7 @@ class RearWheelDiameterParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "rearWheelDiameter";
-    this.label = "Rear Wheel Diameter";
+    this.label = app.config.inputLabels.rearWheelDiameter;
     this.unit = '"';
     this.min = 24;
     this.max = 25;
@@ -27,7 +27,7 @@ class RearWheelDiameterParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = [];
+    this.dependents = ["seatDepth"];
   }
 }
 

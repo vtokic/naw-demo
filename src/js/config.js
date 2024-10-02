@@ -59,6 +59,42 @@ export const config = {
     rearWheelDiameter: 24,
     camberRiserClampType: camberRiserClampType.GUARD,
     handrimType: handrimType.ROUND,
+
+    color1: "alublack",
+    color2: "alublack",
+    colorHandrim: "alublack",
+  },
+
+  inputLabels: {
+    rearSeatWidth: "Rear Seat Width",
+    seatTaper: "Seat Taper",
+    frontSeatWidth: "Front Seat Width",
+    seatDepth: "Seat Depth",
+    seatType: "Seat Type",
+    frameType: "Frame Type",
+    rearSeatHeight: "Rear Seat Height",
+    frontSeatHeight: "Front Seat Height",
+    frameDepthExtension: "Frame Depth Extension",
+    frontAngle: "Front Angle",
+    frameTaper: "Frame Taper",
+    supportFrame: "Support Frame",
+    backrestType: "Backrest Type",
+    backrestHeight: "Backrest Height",
+    backrestAngle: "Backrest Angle",
+    seatToFootrest: "Seat To Footrest",
+    footrestAngle: "Footrest Angle",
+    footrestWidth: "Footrest Width",
+    footrestType: "Footrest Type",
+    centerOfGravity: "Center of Gravity",
+    includeRearWheels: "Include Rear Wheels",
+    rearWheelSpacing: "Rear Wheel Spacing",
+    rearWheelCamber: "Rear Wheel Camber",
+    rearWheelDiameter: "RearWheel Diameter",
+    camberRiserClampType: "Camber Riser Clamp Type",
+    handrimType: "Handrim Type",
+    color1: "Color 1",
+    color2: "Color 2",
+    colorHandrim: "Handrim Color",
   },
 
   cameraPositions: {
@@ -104,6 +140,10 @@ export const config = {
     [inputGroup.rearWheelDiameter]: {
       camera: new THREE.Vector3(-1120, 10, 250),
       target: new THREE.Vector3(0, -170, -60),
+    },
+    [inputGroup.frameType]: {
+      camera: new THREE.Vector3(-35, 518, 1673),
+      target: new THREE.Vector3(0, -70, 250),
     },
   },
 

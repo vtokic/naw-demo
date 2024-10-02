@@ -12,7 +12,7 @@ class FrontSeatHeightParameter extends Parameter {
     this.app = app;
     this.inputParameters = inputParameters;
     this.name = "frontSeatHeight";
-    this.label = "Front Seat Height";
+    this.label = app.config.inputLabels.frontSeatHeight;
     this.unit = '"';
     this.min = 16;
     this.max = 21;

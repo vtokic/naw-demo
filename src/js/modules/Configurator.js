@@ -6,7 +6,7 @@ import SceneController from "../modules/SceneController.js";
 import InputParameters from "../modules/InputParameters";
 import { config } from "../config.js";
 import WheelChair from "../modules/WheelChair.js";
-import { inputGroup, tubeType } from "../enum.js";
+import { handrimType, inputGroup, paintGroup } from "../enum.js";
 import Marker from "../modules/Marker.js";
 import CameraControls from "../modules/CameraControls.js";
 import MaterialControls from "../modules/MaterialControls.js";
@@ -33,7 +33,7 @@ const garbageCollectorBuild = new GarbageCollector();
  */
 const assetLibrary = new AssetLibrary();
 
-class Configurator {
+class Configurator extends EventTarget {
   /**
    * Reference to the main app cofiguration
    * @type {configuration}
@@ -114,6 +114,8 @@ class Configurator {
    * @param {configuration} options "sparse" `configuration` object whose defined properties will be merged into the default config
    */
   constructor(options = {}) {
+    super();
+
     /**
      * self reference to keep code consistency with the rest of the codbase which will be referencig this instance as `app`
      * @type {Configurator}
@@ -210,6 +212,11 @@ class Configurator {
 
     // create and bind HTML inputs for the input properties and markers for input groups
     this.bind();
+
+    const readyEvent = new CustomEvent("ready", {
+      detail: {},
+    });
+    this.dispatchEvent(readyEvent);
   }
 
   /**
@@ -217,7 +224,7 @@ class Configurator {
    *
    * @param {Boolean} uv the flag that will give each mesh a random color
    */
-  build(uv = false) {
+  build() {
     /**
      * self reference to keep code consistency with the rest of the codbase which will be referencig this instance as `app`
      * @type {Configurator}
@@ -233,9 +240,38 @@ class Configurator {
 
     // bind material controller to the new model
     app.materialControls = new MaterialControls(wheelChairModel, app);
-    if (uv) {
-      app.materialControls.rainbow();
+    app.materialMemo[paintGroup.FRAMES] = Object.create(
+      app.materialControls.groupOptions.color1[app.parameters.color1]
+    );
+    app.materialMemo[paintGroup.PLATES] = Object.create(
+      app.materialControls.groupOptions.color2[app.parameters.color2]
+    );
+
+    if (!app.parameters.includeRearWheels) {
+      app.materialMemo[paintGroup.RIMS] = Object.create(
+        app.materialControls.groupOptions.colorHandrim.none
+      );
+      app.parameters.colorHandrim = "none";
+    } else if (app.parameters.handrimType === handrimType.ROUND) {
+      app.materialMemo[paintGroup.RIMS] = Object.create(
+        app.materialControls.groupOptions.colorHandrim.alublack
+      );
+      app.parameters.colorHandrim = "alublack";
+    } else if (
+      app.parameters.handrimType === handrimType.OBLONG &&
+      (app.parameters.colorHandrim === "none" || app.parameters.colorHandrim === "alublack")
+    ) {
+      app.materialMemo[paintGroup.RIMS] = Object.create(
+        app.materialControls.groupOptions.colorHandrim.natural
+      );
+      app.parameters.colorHandrim = "natural";
+    } else {
+      app.materialMemo[paintGroup.RIMS] = Object.create(
+        app.materialControls.groupOptions.colorHandrim[app.parameters.colorHandrim]
+      );
     }
+
+    app.materialControls.init();
 
     // restore the existing view if there is an active group marker
     if (app.activeMarker) {
@@ -254,6 +290,8 @@ class Configurator {
     requestAnimationFrame(() => {
       app.stage.render();
     });
+
+    this.dispatchBuild();
   }
 
   apply(inputs) {
@@ -429,6 +467,41 @@ class Configurator {
         this.build();
       },
     });
+  }
+
+  constraint(data, rollback) {
+    /**
+     * Fired when the library starts loading assets.
+     *
+     * @event AssetLibrary#loadingStarted
+     * @type {CustomEvent}
+     */
+    const constraintEvent = new CustomEvent("constraint", {
+      detail: { data, rollback },
+    });
+    window.rollback = rollback;
+    this.dispatchEvent(constraintEvent);
+  }
+
+  revert(data, rollback) {
+    /**
+     * Fired when the library starts loading assets.
+     *
+     * @event AssetLibrary#loadingStarted
+     * @type {CustomEvent}
+     */
+    const constraintEvent = new CustomEvent("revert", {
+      detail: { data, rollback },
+    });
+    window.rollback = rollback;
+    this.dispatchEvent(constraintEvent);
+  }
+
+  dispatchBuild() {
+    const buildEvent = new CustomEvent("build", {
+      detail: {},
+    });
+    this.dispatchEvent(buildEvent);
   }
 }
 

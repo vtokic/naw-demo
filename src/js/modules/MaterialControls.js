@@ -212,7 +212,9 @@ class MaterialControls {
     };
 
     this.bind(this.app);
+  }
 
+  init() {
     // if there is a memorized material state, restore it
     for (let i in [paintGroup.FRAMES, paintGroup.PLATES, paintGroup.RIMS]) {
       // for (let i in this.app.materialMemo) {
@@ -247,19 +249,13 @@ class MaterialControls {
           paintgroup = paintGroup.PLATES;
         } else if (group === "colorHandrim") {
           paintgroup = paintGroup.RIMS;
-
-          if (!app.parameters.includeRearWheels) {
-            // ignore input if no wheels are chosen
-            value = "none";
-          } else if (app.parameters.handrimType === handrimType.ROUND) {
-            // force alu black for round handrims
-            value = "alublack";
-          }
         }
 
         document.querySelector(`input[name="${group}"]`).value = value;
 
         if (this.groupOptions[group].hasOwnProperty(value)) {
+          this.app.parameters[group] = value;
+
           const options = Object.create(this.groupOptions[group][value]);
           if (value !== "none" && e.currentTarget.getAttribute("data-cfg-color")) {
             options.color = new THREE.Color(e.currentTarget.getAttribute("data-cfg-color"));
@@ -267,6 +263,7 @@ class MaterialControls {
 
           this.app.materialMemo[paintgroup] = options;
           this.paint(paintgroup, options);
+          this.app.dispatchBuild();
         }
       },
     });

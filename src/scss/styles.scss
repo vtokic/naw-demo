@@ -1,7 +1,10 @@
+$black: #000000;
+$white: #ffffff;
 $primary: #3a8edc;
-@import "~bootstrap/scss/bootstrap";
+$gray-300: #dee2e6;
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@200&display=swap");
+@import "~bootstrap/scss/bootstrap";
+// @import url("https://fonts.googleapis.com/css2?family=Inter:wght@200&display=swap");
 
 body {
   display: block !important;
@@ -27,18 +30,23 @@ body {
 
 .screen {
   position: fixed;
-  right: 500px;
+  left: 0;
   top: 0;
   bottom: 0;
-  left: 0;
+  right: max(30%, 465px);
   background-color: #cccccc;
 
   opacity: 0;
   transition: opacity 800ms;
 
   @media (max-width: 992px) {
+    position: static;
     width: 100vw;
-    height: 50vh;
+    height: calc(55vh - 90px);
+  }
+
+  @media (max-width: 767px) {
+    height: calc(60vh - 78px);
   }
 }
 
@@ -116,7 +124,7 @@ body {
 .marker {
   top: -100%;
   left: -100%;
-  font-family: "Inter", sans-serif;
+  // font-family: "Inter", sans-serif;
   font-size: 14px;
   transform: translate(-50%, -50%);
   z-index: 9999;

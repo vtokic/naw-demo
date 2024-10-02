@@ -11,7 +11,7 @@ class BackrestHeightParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "backrestHeight";
-    this.label = "Backrest Height";
+    this.label = app.config.inputLabels.backrestHeight;
     this.unit = '"';
     this.min = 12;
     this.max = 16;

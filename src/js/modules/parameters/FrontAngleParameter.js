@@ -14,7 +14,7 @@ class FrontAngleParameter extends Parameter {
     this.toImperial = rad2deg;
 
     this.name = "frontAngle";
-    this.label = "Front Angle";
+    this.label = app.config.inputLabels.frontAngle;
     this.unit = "°";
     this.min = 70;
     this.max = 90;

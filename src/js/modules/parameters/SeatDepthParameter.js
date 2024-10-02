@@ -1,4 +1,5 @@
 import("../../typedef.js");
+import { in2mm, mm2in } from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class SeatDepthParameter extends Parameter {
@@ -10,7 +11,7 @@ class SeatDepthParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "seatDepth";
-    this.label = "Seat Depth";
+    this.label = app.config.inputLabels.seatDepth;
     this.unit = '"';
     this.min = 10;
     this.max = 20;
@@ -33,6 +34,17 @@ class SeatDepthParameter extends Parameter {
       "frameDepthExtension",
       "centerOfGravity",
     ];
+  }
+
+  constrain(value, from) {
+    if (+this.inputParameters.rearWheelDiameter.imperial === 25) {
+      if (+this.inputParameters.frameDepthExtension + value < in2mm(10.5)) {
+        value = in2mm(10.5);
+      }
+    }
+
+    value = super.constrain(value);
+    return value;
   }
 }
 

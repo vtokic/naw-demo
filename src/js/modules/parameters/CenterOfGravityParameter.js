@@ -11,7 +11,7 @@ class CenterOfGravityParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "centerOfGravity";
-    this.label = "Center of Gravity";
+    this.label = app.config.inputLabels.centerOfGravity;
     this.unit = '"';
     this.min = 0;
     this.max = 5;
@@ -28,14 +28,20 @@ class CenterOfGravityParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = ["centerOfGravity"];
+    this.dependents = [];
   }
 
   constrain(value, from) {
     const frameDepth = +this.inputParameters.seatDepth + +this.inputParameters.frameDepthExtension;
 
-    if (value != 0 && value >= frameDepth - in2mm(10)) {
-      value = frameDepth - in2mm(10) - this.step;
+    if (+this.inputParameters.seatDepth.imperial === 24) {
+      if (value != 0 && value >= frameDepth - in2mm(10)) {
+        value = frameDepth - in2mm(10) - this.step;
+      }
+    } else {
+      if (value != 0 && value >= frameDepth - in2mm(10.5)) {
+        value = frameDepth - in2mm(10.5) - this.step;
+      }
     }
 
     value = super.constrain(value);

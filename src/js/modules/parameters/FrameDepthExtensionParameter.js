@@ -11,7 +11,7 @@ class FrameDepthExtensionParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "frameDepthExtension";
-    this.label = "Frame Depth Extension";
+    this.label = app.config.inputLabels.frameDepthExtension;
     this.unit = '"';
     this.min = 0;
     this.max = 3;

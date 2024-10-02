@@ -1,6 +1,7 @@
 import("../typedef.js");
 
 import { handrimType, inputGroup, paintGroup, tubeType } from "../enum.js";
+import { compare } from "../util.js";
 
 class Input {
   /**
@@ -30,9 +31,9 @@ class Input {
     if (this.inputContainer) {
       if (this.parameter.inputType === "range") {
         this.inputContainer.innerHTML = `
-          <!--label for="${this.name}" class="form-label">
+          <label for="${this.name}" class="form-label">
             ${this.parameter.label ? this.parameter.label : this.name}
-          </label-->
+          </label>
           <input
             data-bind="configurator"
             type="range"
@@ -228,33 +229,38 @@ class Input {
   changeListener(e) {
     this.app.garbageCollector.dispose();
 
+    const inputBefore = JSON.parse(JSON.stringify(this.app.parameters.getImperial()));
+
     if (typeof this.app.parameters[e.target.id].imperial !== "undefined") {
       this.app.parameters[e.target.id].imperial = +e.target.value;
     } else {
-      // console.log(e.target.id, e.target.value);
-
+      // on includeRearWheel input
       // if wheels are toggled, rimcolor changes too
       if (e.target.id === "includeRearWheels") {
         if (!+e.target.value) {
           this.app.materialMemo[paintGroup.RIMS] =
             this.app.materialControls.groupOptions["colorHandrim"]["none"];
           document.querySelector(`input[name="colorHandrim"]`).value = "none";
+          this.app.parameters.colorHandrim = "none";
         } else {
-          if (this.app.handrimType === handrimType.ROUND) {
+          if (this.app.parameters.handrimType === handrimType.ROUND) {
             // set material to black
             this.app.materialMemo[paintGroup.RIMS] =
               this.app.materialControls.groupOptions["colorHandrim"]["alublack"];
             // set form value to alublack
             document.querySelector(`input[name="colorHandrim"]`).value = "alublack";
+            this.app.parameters.colorHandrim = "alublack";
           } else {
             this.app.materialMemo[paintGroup.RIMS] =
               this.app.materialControls.groupOptions["colorHandrim"]["natural"];
             // set form value to natural
             document.querySelector(`input[name="colorHandrim"]`).value = "natural";
+            this.app.parameters.colorHandrim = "natural";
           }
         }
       }
 
+      // on handrimType input
       // if there are no wheels, there are no handrim colors
       if (e.target.id === "handrimType" && !this.app.parameters.includeRearWheels) {
         // no wheels no color
@@ -262,27 +268,30 @@ class Input {
           this.app.materialControls.groupOptions["colorHandrim"]["none"];
         // set form value to none
         document.querySelector(`input[name="colorHandrim"]`).value = "none";
+        this.app.parameters.colorHandrim = "none";
       } else if (e.target.id === "handrimType" && +e.target.value === handrimType.ROUND) {
         // set material to black
         this.app.materialMemo[paintGroup.RIMS] =
           this.app.materialControls.groupOptions["colorHandrim"]["alublack"];
         // set form value to alublack
         document.querySelector(`input[name="colorHandrim"]`).value = "alublack";
+        this.app.parameters.colorHandrim = "alublack";
       } else if (e.target.id === "handrimType" && +e.target.value === handrimType.OBLONG) {
         // set material to wood
         this.app.materialMemo[paintGroup.RIMS] =
           this.app.materialControls.groupOptions["colorHandrim"]["natural"];
         // set form value to natural
         document.querySelector(`input[name="colorHandrim"]`).value = "natural";
+        this.app.parameters.colorHandrim = "natural";
       }
 
       const input = this.app.parameters.getImperial();
+
       input[e.target.id] = +e.target.value;
       this.app.parameters.applyImperial(input);
 
       // if frame type changes, rear seat width sohuld be recalculated
       if (e.target.id === "frameType") {
-        // console.log("frameType changed");
         this.app.parameters.rearSeatWidth.set(this.app.parameters.rearSeatWidth.value);
         this.app.parameters.seatTaper.set(this.app.parameters.seatTaper.value);
       }
@@ -305,6 +314,37 @@ class Input {
     // this.app.controls.restoreFocus();
     if (this.app.inputHelpers[e.target.id] && this.focus) {
       this.app.inputHelpers[e.target.id].show().focus();
+    }
+
+    const inputAfter = JSON.parse(JSON.stringify(this.app.parameters.getImperial()));
+
+    const inputDiff = compare(inputBefore, inputAfter);
+    if (inputDiff.length > 1) {
+      const data = [];
+      for (let i in inputDiff) {
+        const key = inputDiff[i];
+
+        // frontSeatWidth has been bricked out so we need to brick it out here as well
+
+        if (key !== e.target.id && key !== "frontSeatWidth") {
+          const unit = this.app.parameters[key]?.unit || "";
+
+          data.push({
+            name: key,
+            label: this.app.config.inputLabels[key],
+            oldValue: inputBefore[key],
+            newValue: inputAfter[key],
+            unit,
+          });
+        }
+      }
+      if (data.length) {
+        this.app.constraint(data, () => {
+          this.app.parameters.applyImperial(inputBefore);
+          this.app.build();
+          this.app.revert();
+        });
+      }
     }
   }
 

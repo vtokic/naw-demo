@@ -1,5 +1,5 @@
 import("../typedef");
-import { camberRiserClampType } from "../enum";
+import { camberRiserClampType, paintGroup } from "../enum";
 import BackrestAngleParameter from "./parameters/BackrestAngleParameter";
 import BackrestHeightParameter from "./parameters/BackrestHeightParameter";
 import BackrestTypeParameter from "./parameters/BackrestTypeParameter";
@@ -28,6 +28,8 @@ class InputParameters {
    * @param {ImperialInputOptions} inputs `ImperialInputOptions` object with inputs in inches and degrees.
    */
   constructor(inputs, app) {
+    this.app = app;
+
     // seat
     this.rearSeatWidth = new RearSeatWidthParameter(this, app);
     this.frontSeatWidth = new FrontSeatWidthParameter(this, app);
@@ -59,6 +61,10 @@ class InputParameters {
     this.rearWheelSpacing = new RearWheelSpacingParameter(this, app);
     this.rearWheelDiameter = new RearWheelDiameterParameter(this, app);
 
+    this.color1;
+    this.color2;
+    this.colorHandrim;
+
     this.applyImperial(inputs);
   }
 
@@ -79,11 +85,6 @@ class InputParameters {
    * @param {ImperialInputOptions} inputs
    */
   applyImperial(inputs) {
-    /**
-     * Type of the camberRiserClamp, either `NOGUARD` or `GUARD`.
-     * @type {camberRiserClampType}
-     */
-
     // seat
 
     this.rearSeatWidth.imperial =
@@ -103,7 +104,6 @@ class InputParameters {
       typeof inputs.seatDepth !== "undefined" ? inputs.seatDepth : this.seatDepth.imperial;
 
     this.seatType = typeof inputs.seatType !== "undefined" ? +inputs.seatType : this.seatType;
-    // this.seatPillow = typeof inputs.seatPillow !== 'undefined' ? +inputs.seatPillow : this.seatPillow;
 
     // frame
 
@@ -199,6 +199,18 @@ class InputParameters {
 
     this.handrimType =
       typeof inputs.handrimType !== "undefined" ? +inputs.handrimType : this.handrimType;
+
+    if (typeof inputs.color1 !== "undefined") {
+      this.color1 = inputs.color1;
+    }
+
+    if (typeof inputs.color2 !== "undefined") {
+      this.color2 = inputs.color2;
+    }
+
+    if (typeof inputs.colorHandrim !== "undefined") {
+      this.colorHandrim = inputs.colorHandrim;
+    }
   }
 
   /**
@@ -225,7 +237,7 @@ class InputParameters {
       supportFrame: this.supportFrame,
 
       // backrest
-      backrestType: this.backrestType,
+      backrestType: this.backrestType.value,
       backrestHeight: this.backrestHeight.imperial,
       backrestAngle: this.backrestAngle.imperial,
 
@@ -243,6 +255,10 @@ class InputParameters {
       rearWheelDiameter: this.rearWheelDiameter.imperial,
       camberRiserClampType: this.camberRiserClampType,
       handrimType: this.handrimType,
+
+      color1: this.color1,
+      color2: this.color2,
+      colorHandrim: this.colorHandrim,
     };
   }
 }

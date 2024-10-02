@@ -11,7 +11,7 @@ class RearWheelSpacingParameter extends Parameter {
     super();
     this.inputParameters = inputParameters;
     this.name = "rearWheelSpacing";
-    this.label = "Rear Wheel Spacing";
+    this.label = app.config.inputLabels.rearWheelSpacing;
     this.unit = '"';
     this.min = 0.5;
     this.max = 1.75;
