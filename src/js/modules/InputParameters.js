@@ -43,6 +43,7 @@ class InputParameters {
     this.frontAngle = new FrontAngleParameter(this, app);
     this.frameTaper = new FrameTaperParameter(this, app);
     this.supportFrame;
+    this.supportFramePresent;
 
     // backrest
     this.backrestType = new BackrestTypeParameter(this, app);
@@ -132,6 +133,11 @@ class InputParameters {
 
     this.supportFrame =
       typeof inputs.supportFrame !== "undefined" ? inputs.supportFrame : this.supportFrame;
+
+    this.supportFramePresent =
+      typeof inputs.supportFramePresent !== "undefined"
+        ? inputs.supportFramePresent
+        : this.supportFramePresent;
 
     // backrest
 
@@ -235,6 +241,7 @@ class InputParameters {
       frontAngle: this.frontAngle.imperial,
       frameTaper: this.frameTaper.imperial,
       supportFrame: this.supportFrame,
+      supportFramePresent: this.supportFramePresent,
 
       // backrest
       backrestType: this.backrestType.value,

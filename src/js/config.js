@@ -42,6 +42,7 @@ export const config = {
     frontAngle: 85,
     frameTaper: 1.5,
     supportFrame: false,
+    supportFramePresent: 0,
 
     backrestType: backrestType.MEDIUM,
     backrestHeight: 16,
@@ -78,6 +79,7 @@ export const config = {
     frontAngle: "Front Angle",
     frameTaper: "Frame Taper",
     supportFrame: "Support Frame",
+    supportFramePresent: "Support Frame",
     backrestType: "Backrest Type",
     backrestHeight: "Backrest Height",
     backrestAngle: "Backrest Angle",

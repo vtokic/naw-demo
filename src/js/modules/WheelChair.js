@@ -170,11 +170,19 @@ class WheelChair {
     app.garbageCollector.rememberDisposable(supportFrameLeft);
     const [supportModelLeft, supportDebugLeft] = supportFrameLeft.generate();
     this.model.add(supportModelLeft);
-    supportModelLeft.visible =
+    if (
       +app.parameters.rearSeatWidth.imperial >= app.config.supportThreshold ||
       +app.parameters.seatDepth.imperial + +app.parameters.frameDepthExtension.imperial >=
         app.config.supportThreshold ||
-      !!app.parameters.supportFrame;
+      !!app.parameters.supportFrame
+    ) {
+      supportModelLeft.visible = true;
+      app.parameters.supportFramePresent = 1;
+    } else {
+      supportModelLeft.visible = false;
+      app.parameters.supportFramePresent = 0;
+    }
+
     if (supportDebugLeft) {
       this.debugModel.add(supportDebugLeft);
     }

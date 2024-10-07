@@ -326,7 +326,11 @@ class Input {
 
         // frontSeatWidth has been bricked out so we need to brick it out here as well
 
-        if (key !== e.target.id && key !== "frontSeatWidth") {
+        if (
+          key !== e.target.id &&
+          key !== "frontSeatWidth" &&
+          !(e.target.id === "supportFrame" && key === "supportFramePresent")
+        ) {
           const unit = this.app.parameters[key]?.unit || "";
 
           data.push({
