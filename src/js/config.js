@@ -61,7 +61,7 @@ export const config = {
     camberRiserClampType: camberRiserClampType.GUARD,
     handrimType: handrimType.ROUND,
 
-    color1: "alublack",
+    color1: "black",
     color2: "alublack",
     colorHandrim: "alublack",
   },
