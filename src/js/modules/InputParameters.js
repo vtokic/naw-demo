@@ -32,39 +32,57 @@ class InputParameters {
 
     // seat
     this.rearSeatWidth = new RearSeatWidthParameter(this, app);
+    this.rearSeatWidth.init(inputs.rearSeatWidth);
     this.frontSeatWidth = new FrontSeatWidthParameter(this, app);
+    this.frontSeatWidth.init(inputs.frontSeatWidth);
     this.seatTaper = new SeatTaperParameter(this, app);
+    this.seatTaper.init(inputs.seatTaper);
     this.seatDepth = new SeatDepthParameter(this, app);
+    this.seatDepth.init(inputs.seatDepth);
 
     // frame
     this.rearSeatHeight = new RearSeatHeightParameter(this, app);
+    this.rearSeatHeight.init(inputs.rearSeatHeight);
     this.frontSeatHeight = new FrontSeatHeightParameter(this, app);
+    this.frontSeatHeight.init(inputs.frontSeatHeight);
     this.frameDepthExtension = new FrameDepthExtensionParameter(this, app);
+    this.frameDepthExtension.init(inputs.frameDepthExtension);
     this.frontAngle = new FrontAngleParameter(this, app);
+    this.frontAngle.init(inputs.frontAngle);
     this.frameTaper = new FrameTaperParameter(this, app);
-    this.supportFrame;
-    this.supportFramePresent;
+    this.frameTaper.init(inputs.frameTaper);
+    this.supportFrame = inputs.supportFrame;
+    this.supportFramePresent = inputs.supportFramePresent;
 
     // backrest
     this.backrestType = new BackrestTypeParameter(this, app);
+    this.backrestType.init(inputs.backrestType);
     this.backrestHeight = new BackrestHeightParameter(this, app);
+    this.backrestHeight.init(inputs.backrestHeight);
     this.backrestAngle = new BackrestAngleParameter(this, app);
+    this.backrestAngle.init(inputs.backrestAngle);
 
     // footrest
     this.seatToFootrest = new SeatToFootrestParameter(this, app);
+    this.seatToFootrest.init(inputs.seatToFootrest);
     this.footrestAngle = new FootrestAngleParameter(this, app);
-    this.footrestWidth; // ???
+    this.footrestAngle.init(inputs.footrestAngle);
+    this.footrestWidth = inputs.footrestWidth; // ???
 
     // wheels
     this.centerOfGravity = new CenterOfGravityParameter(this, app);
+    this.centerOfGravity.init(inputs.centerOfGravity);
     this.includeRearWheels;
     this.rearWheelCamber = new RearWheelCamberParameter(this, app);
+    this.rearWheelCamber.init(inputs.rearWheelCamber);
     this.rearWheelSpacing = new RearWheelSpacingParameter(this, app);
+    this.rearWheelSpacing.init(inputs.rearWheelSpacing);
     this.rearWheelDiameter = new RearWheelDiameterParameter(this, app);
+    this.rearWheelDiameter.init(inputs.rearWheelDiameter);
 
-    this.color1;
-    this.color2;
-    this.colorHandrim;
+    this.color1 = inputs.color1;
+    this.color2 = inputs.color2;
+    this.colorHandrim = inputs.colorHandrim;
 
     this.applyImperial(inputs);
   }
@@ -93,9 +111,6 @@ class InputParameters {
         ? inputs.rearSeatWidth
         : this.rearSeatWidth.imperial;
 
-    this.seatTaper.imperial =
-      typeof inputs.seatTaper !== "undefined" ? inputs.seatTaper : this.seatTaper.imperial;
-
     this.frontSeatWidth.imperial =
       typeof inputs.frontSeatWidth !== "undefined"
         ? inputs.frontSeatWidth
@@ -109,6 +124,9 @@ class InputParameters {
     // frame
 
     this.frameType = typeof inputs.frameType !== "undefined" ? +inputs.frameType : this.frameType;
+
+    this.seatTaper.imperial =
+      typeof inputs.seatTaper !== "undefined" ? inputs.seatTaper : this.seatTaper.imperial;
 
     this.rearSeatHeight.imperial =
       typeof inputs.rearSeatHeight !== "undefined"

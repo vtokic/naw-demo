@@ -34,6 +34,14 @@ class Parameter {
     this.set(this.fromImperial(value));
   }
 
+  /**
+   * set's the initial value without checking constraints
+   * @param value
+   */
+  init(value) {
+    this.value = this.fromImperial(value);
+  }
+
   test(value) {
     const nextValue = this.constrain(this.fromImperial(value));
     if (value !== this.toImperial(nextValue)) {
