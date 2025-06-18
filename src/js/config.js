@@ -2,8 +2,8 @@ import("./typedef.js");
 import * as THREE from "three";
 import {backrestType, assetType, seatType, camberRiserClampType, inputGroup, handrimType, footrestType, antitippers, frameType, casterType, lapstacker, flipUpHandles} from "./enum.js";
 
-export const shopifyAssetsUrl = false;
-// export const shopifyAssetsUrl = "//notawheelchair.com/cdn/shop/t/31/assets/";
+// export const shopifyAssetsUrl = false;
+export const shopifyAssetsUrl = "//notawheelchair.com/cdn/shop/t/31/assets/";
 
 /**
  * Main application config
