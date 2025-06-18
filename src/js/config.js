@@ -1,19 +1,9 @@
 import("./typedef.js");
 import * as THREE from "three";
-import {
-  backrestType,
-  assetType,
-  seatType,
-  camberRiserClampType,
-  inputGroup,
-  handrimType,
-  footrestType,
-  seatPillow,
-  frameType,
-} from "./enum.js";
+import {backrestType, assetType, seatType, camberRiserClampType, inputGroup, handrimType, footrestType, antitippers, frameType, casterType, lapstacker, flipUpHandles} from "./enum.js";
 
-// export const shopifyAssetsUrl = false;
-export const shopifyAssetsUrl = "//notawheelchair.com/cdn/shop/t/31/assets/";
+export const shopifyAssetsUrl = false;
+// export const shopifyAssetsUrl = "//notawheelchair.com/cdn/shop/t/31/assets/";
 
 /**
  * Main application config
@@ -24,29 +14,36 @@ export const config = {
   startWithHelpers: false,
   splineNodeHelpers: true,
   splineHelper: true,
+  vectorHelpers: false,
+  distanceHelpers: true,
+  axesHelper: false,
   loudAsserts: false,
   helperThickness: 4,
   seatAngleHardLimit: 12,
   supportThreshold: 18.5,
+  plateThreshold: 18,
+  footrestTaperThreshold: 1.5,
   defaultInput: {
     rearSeatWidth: 16,
     seatTaper: 0,
     frontSeatWidth: 13.5,
     seatDepth: 16.5,
     seatType: seatType.SOFT,
+    lapstacker: lapstacker.NO,
 
     frameType: frameType.SQUARE,
     rearSeatHeight: 16,
     frontSeatHeight: 18.5,
     frameDepthExtension: 1,
     frontAngle: 85,
-    frameTaper: 1.5,
+    frameTaper: 0,
     supportFrame: false,
     supportFramePresent: 0,
 
     backrestType: backrestType.MEDIUM,
     backrestHeight: 16,
     backrestAngle: 90,
+    flipUpHandles: flipUpHandles.NO,
 
     seatToFootrest: 15.5,
     footrestAngle: 5,
@@ -60,9 +57,11 @@ export const config = {
     rearWheelDiameter: 24,
     camberRiserClampType: camberRiserClampType.GUARD,
     handrimType: handrimType.ROUND,
+    casterType: casterType.STANDARD,
+    antitippers: antitippers.NO,
 
     color1: "black",
-    color2: "alublack",
+    color2: "black",
     colorHandrim: "alublack",
   },
 
@@ -72,17 +71,20 @@ export const config = {
     frontSeatWidth: "Front Seat Width",
     seatDepth: "Seat Depth",
     seatType: "Seat Type",
+    lapstacker: "Lapstacker",
     frameType: "Frame Type",
     rearSeatHeight: "Rear Seat Height",
     frontSeatHeight: "Front Seat Height",
     frameDepthExtension: "Frame Depth Extension",
     frontAngle: "Front Angle",
     frameTaper: "Frame Taper",
+    frameType: "Frame Type",
     supportFrame: "Support Frame",
     supportFramePresent: "Support Frame",
     backrestType: "Backrest Type",
     backrestHeight: "Backrest Height",
     backrestAngle: "Backrest Angle",
+    flipUpHandles: "Flip Up Handles",
     seatToFootrest: "Seat To Footrest",
     footrestAngle: "Footrest Angle",
     footrestWidth: "Footrest Width",
@@ -94,6 +96,8 @@ export const config = {
     rearWheelDiameter: "RearWheel Diameter",
     camberRiserClampType: "Camber Riser Clamp Type",
     handrimType: "Handrim Type",
+    casterType: "Caster Wheel Type",
+    antitippers: "Antitippers",
     color1: "Color 1",
     color2: "Color 2",
     colorHandrim: "Handrim Color",
@@ -121,15 +125,15 @@ export const config = {
       target: new THREE.Vector3(0, -140, 320),
     },
     [inputGroup.WHEELS]: {
-      camera: new THREE.Vector3(-1120, 10, 250),
-      target: new THREE.Vector3(0, -170, -60),
+      camera: new THREE.Vector3(-1276, 0, 270),
+      target: new THREE.Vector3(0, -126, 160),
     },
 
     // input camera positions
 
     [inputGroup.centerOfGravity]: {
-      camera: new THREE.Vector3(-1120, 10, 250),
-      target: new THREE.Vector3(0, -170, -60),
+      camera: new THREE.Vector3(-1276, 0, 270),
+      target: new THREE.Vector3(0, -126, 160),
     },
     [inputGroup.rearWheelCamber]: {
       camera: new THREE.Vector3(0, -150, -1250),
@@ -140,16 +144,26 @@ export const config = {
       target: new THREE.Vector3(0, -170, 60),
     },
     [inputGroup.rearWheelDiameter]: {
-      camera: new THREE.Vector3(-1120, 10, 250),
-      target: new THREE.Vector3(0, -170, -60),
+      camera: new THREE.Vector3(-1276, 0, 270),
+      target: new THREE.Vector3(0, -126, 160),
     },
     [inputGroup.frameType]: {
+      camera: new THREE.Vector3(-35, 518, 1673),
+      target: new THREE.Vector3(0, -70, 250),
+    },
+    [inputGroup.frameTaper]: {
       camera: new THREE.Vector3(-35, 518, 1673),
       target: new THREE.Vector3(0, -70, 250),
     },
   },
 
   assets: [
+    {
+      name: "antitipper",
+      url: `${shopifyAssetsUrl || "gltf/"}antitipper.draco.glb`,
+      type: assetType.DRACO,
+      options: {},
+    },
     {
       name: "backrest",
       url: `${shopifyAssetsUrl || "gltf/"}backrest.draco.glb`,
@@ -211,6 +225,12 @@ export const config = {
       options: {},
     },
     {
+      name: "handle",
+      url: `${shopifyAssetsUrl || "gltf/"}handle.draco.glb`,
+      type: assetType.DRACO,
+      options: {},
+    },
+    {
       name: "footrest",
       url: `${shopifyAssetsUrl || "gltf/"}footrest.draco.glb`,
       type: assetType.DRACO,
@@ -219,6 +239,12 @@ export const config = {
     {
       name: "hinge",
       url: `${shopifyAssetsUrl || "gltf/"}hinge.draco.glb`,
+      type: assetType.DRACO,
+      options: {},
+    },
+    {
+      name: "lapstacker",
+      url: `${shopifyAssetsUrl || "gltf/"}lapstacker.draco.glb`,
       type: assetType.DRACO,
       options: {},
     },
@@ -273,6 +299,30 @@ export const config = {
     {
       name: "fabric_normals",
       url: `${shopifyAssetsUrl || "textures/"}fabric_normal.png`,
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "glittermap",
+      url: `${shopifyAssetsUrl || "textures/"}glittermap.png`,
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "glitternormal",
+      url: `${shopifyAssetsUrl || "textures/"}glitter_normal.png`,
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "forgedCF_normals",
+      url: `${shopifyAssetsUrl || "textures/"}forgedCF2_normals.png`,
+      type: assetType.TEXTURE,
+      options: {},
+    },
+    {
+      name: "forgedCF",
+      url: `${shopifyAssetsUrl || "textures/"}forgedCF2.png`,
       type: assetType.TEXTURE,
       options: {},
     },

@@ -10,12 +10,12 @@ class VectorHelper {
    * @param {App} app
    */
   constructor(vector, offset, color, app) {
-    if (app.config.debug) {
+    if (app.config.debug && app.config.vectorHelpers) {
       this.group = new THREE.Group();
 
       this.material = app.assetLibrary.getMaterial("splineLine");
       this.material.color = new THREE.Color(color);
-      this.material.opacity = 0.2;
+      // this.material.opacity = 0.2;
 
       const geometry = new THREE.BufferGeometry().setFromPoints([
         offset.clone(),

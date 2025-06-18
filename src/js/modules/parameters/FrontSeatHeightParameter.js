@@ -1,5 +1,6 @@
 import("../../typedef.js");
-import { deg2rad, floorToIncrement } from "../../util.js";
+import { frameType } from "../../enum.js";
+import { deg2rad, floorToIncrement, in2mm } from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class FrontSeatHeightParameter extends Parameter {
@@ -45,6 +46,10 @@ class FrontSeatHeightParameter extends Parameter {
         this.step,
         this.min
       );
+    }
+
+    if (this.inputParameters.frameType === frameType.YTAPER && value < in2mm(17.5)) {
+      value = in2mm(17.5);
     }
 
     if (value < +this.inputParameters.rearSeatHeight) {

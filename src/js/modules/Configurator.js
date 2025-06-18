@@ -202,7 +202,7 @@ class Configurator extends EventTarget {
     app.controls = new CameraControls(app.stage.camera, app.stage.controls, this);
 
     // add axes helper if we're in debug mode
-    if (app.config.debug) {
+    if (app.config.debug && app.config.axesHelper) {
       const axesHelper = new THREE.AxesHelper(100);
       app.stage.debug.add(axesHelper);
     }

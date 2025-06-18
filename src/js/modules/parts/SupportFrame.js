@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import Tube from "../Tube";
-import { tubeType } from "../../enum.js";
-import { xAxis } from "../../util.js";
+import {tubeType} from "../../enum.js";
+import {xAxis} from "../../util.js";
 
 class SupportFrame extends Tube {
   /**
@@ -34,12 +34,12 @@ class SupportFrame extends Tube {
 
       const u = AB.clone().divideScalar(L); // Unit vector from A to B
 
-      // Compute the normal n to the plane tilted -60° from vertical
-      const angle = THREE.MathUtils.degToRad(-60); // Negative angle for desired rotation
+      // Compute the normal n to the plane tilted +75° from vertical (15° outward tilt)
+      const angle = THREE.MathUtils.degToRad(75); // Positive angle for outward tilt
       const cosTheta = Math.cos(angle);
       const sinTheta = Math.sin(angle);
 
-      // Rodrigues' rotation formula to rotate k around u by -60°
+      // Rodrigues' rotation formula to rotate k around u by +75°
       const n = new THREE.Vector3()
         .copy(k)
         .multiplyScalar(cosTheta)
@@ -51,13 +51,14 @@ class SupportFrame extends Tube {
       // Compute vector v = n × u (lies in the plane, perpendicular to u)
       let v = new THREE.Vector3().crossVectors(n, u).normalize();
 
-      // Ensure v points in the direction that minimizes x
-      if (v.x > 0) {
+      // Ensure v points in the direction that maximizes x (outward)
+      if (v.x < 0) {
         v.multiplyScalar(-1);
       }
 
-      // Compute h = height of triangle
-      const h = L / (2 * Math.sqrt(3));
+      // Compute h = height of triangle for 135deg angle at C (angles A, B = 22.5deg)
+      // h = (L/2) * tan(22.5) = (L/2) * (sqrt(2) - 1)
+      const h = (L / 2) * (Math.sqrt(2) - 1);
 
       // Compute midpoint M
       const M = new THREE.Vector3().addVectors(A, B).multiplyScalar(0.5);
@@ -75,7 +76,7 @@ class SupportFrame extends Tube {
     const CB = new THREE.Vector3().subVectors(B, C).normalize(); // Direction from C to B
 
     // **Step 4: Compute the arc parameters**
-    const theta = THREE.MathUtils.degToRad(60); // Arc angle (60 degrees in radians)
+    const theta = THREE.MathUtils.degToRad(45); // Arc angle (180 - 135 = 45 degrees in radians)
     const r = this.arcRadius; // Predefined arc radius from tube type
 
     // **Compute distance d along AC and CB to P1 and P2**
@@ -87,6 +88,7 @@ class SupportFrame extends Tube {
 
     // **Step 6: Set the origin at A with orientation towards P1**
     this.setOrigin(A, P1);
+    this.getNode().stubAfter(); // Remove curvature after the node to ensure straight extension
 
     // **Step 7: Extend from A to P1 along AC**
     const A_to_P1_length = new THREE.Vector3().subVectors(P1, A).length();
@@ -99,9 +101,6 @@ class SupportFrame extends Tube {
     // **Step 9: Extend from P2 to B along CB**
     const P2_to_B_length = new THREE.Vector3().subVectors(B, P2).length();
     this.extend("to_B", P2_to_B_length);
-
-    // **Optional: Attach decorations or generate the tube**
-    // this.generate();
   }
 }
 

@@ -1,4 +1,4 @@
-import { in2mm } from "./util";
+import {in2mm} from "./util";
 
 /**
  * types of `ImperialInputOptions.seatBackPostHeight`.
@@ -56,8 +56,21 @@ Object.freeze(camberRiserType);
 export const seatType = {
   HARD: 0,
   SOFT: 1,
+  METAL: 2,
 };
 Object.freeze(seatType);
+
+/**
+ * types of `ImperialInputOptions.casterType`.
+ * @readonly
+ * @enum {Number}
+ */
+export const casterType = {
+  STANDARD: 0,
+  FROG: 1,
+  OFFROAD: 2,
+};
+Object.freeze(casterType);
 
 /**
  * types of `ImperialInputOptions.camberRiserClampType`.
@@ -69,6 +82,39 @@ export const camberRiserClampType = {
   GUARD: 1,
 };
 Object.freeze(camberRiserClampType);
+
+/**
+ * types of `ImperialInputOptions.lapstacker`.
+ * @readonly
+ * @enum {Boolean}
+ */
+export const lapstacker = {
+  NO: 0,
+  YES: 1,
+};
+Object.freeze(lapstacker);
+
+/**
+ * types of `ImperialInputOptions.antitippers`.
+ * @readonly
+ * @enum {Boolean}
+ */
+export const antitippers = {
+  NO: 0,
+  YES: 1,
+};
+Object.freeze(antitippers);
+
+/**
+ * types of `ImperialInputOptions.flipUpHandles`.
+ * @readonly
+ * @enum {Boolean}
+ */
+export const flipUpHandles = {
+  NO: 0,
+  YES: 1,
+};
+Object.freeze(flipUpHandles);
 
 /**
  * types of `ImperialInputOptions.handrimType`.
@@ -204,6 +250,8 @@ export const color = {
   HELPER_INACTIVE: 0x3a8edc,
   ANODIZED_BLACK: 0x000000,
   ANODIZED_RED: 0xcc0000,
+  ANODIZED_BURGUNDY: 0x991122,
+  ANODIZED_PURPLE: 0x8800cc,
   ALUMINUM: 0xa8a4a6,
   ZINK: 0x99a4a6,
   RUBBER: 0x111111,
@@ -212,14 +260,14 @@ export const color = {
   PLASTIC_BLACK: 0x111111,
   NYLON: 0xeeeeee,
   POWDER_BLACK: 0x000000,
-  POWDER_PEARL: 0xcccccc,
-  POWDER_RED: 0xaa0000,
-  POWDER_ORANGE: 0xcc6600,
-  POWDER_GREEN: 0xaec27e,
+  POWDER_PEARL: 0xffffff,
+  POWDER_RED: 0xcc0000,
+  POWDER_ORANGE: 0xff5500,
+  POWDER_GREEN: 0x8ca374,
   // POWDER_BLUE: 0x55b4d3,
-  POWDER_BLUE: 0x33aaff,
-  POWDER_PINK: 0xf66f9f,
-  POWDER_PURPLE: 0x833cd6,
+  POWDER_BLUE: 0x44bbff,
+  POWDER_PINK: 0xff6f9f,
+  POWDER_PURPLE: 0x301699,
   WOOD_NATURAL: 0xdcae5b,
   WOOD_STRIP: 0x966636,
   WOOD_RED: 0xeb4548,

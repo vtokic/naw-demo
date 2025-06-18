@@ -1,5 +1,5 @@
 import("../../typedef.js");
-import { in2mm, mm2in } from "../../util.js";
+import {in2mm, mm2in} from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class RearWheelSpacingParameter extends Parameter {
@@ -13,9 +13,9 @@ class RearWheelSpacingParameter extends Parameter {
     this.name = "rearWheelSpacing";
     this.label = app.config.inputLabels.rearWheelSpacing;
     this.unit = '"';
-    this.min = 0.5;
+    this.min = 0.75;
     this.max = 1.75;
-    this.step = 0.25;
+    this.step = 0.125;
     this.default = app.config.defaultInput.rearWheelSpacing;
     this.labels = (() => {
       const array = [];
@@ -30,6 +30,7 @@ class RearWheelSpacingParameter extends Parameter {
   }
 
   constrain(value, from) {
+    /*
     function constrain(rearSeatHeight, rearWheelCamber, inputRearWheelSpacing) {
       // Data representation of the table
       const minimalRWS = {
@@ -112,6 +113,37 @@ class RearWheelSpacingParameter extends Parameter {
         mm2in(value)
       )
     );
+    */
+
+    if (+this.inputParameters.rearWheelCamber.imperial === 0) {
+      if (+this.inputParameters.rearSeatHeight.imperial <= 15) {
+        value = in2mm(1.5);
+      } else if (+this.inputParameters.rearSeatHeight.imperial <= 16) {
+        if (value < in2mm(1.25)) {
+          value = in2mm(1.25);
+        } else if (value > in2mm(1.5)) {
+          value = in2mm(1.5);
+        }
+      } else {
+        if (value < in2mm(1)) {
+          value = in2mm(1);
+        } else if (value > in2mm(1.5)) {
+          value = in2mm(1.5);
+        }
+      }
+    } else if (+this.inputParameters.rearWheelCamber.imperial === 2) {
+      if (value < in2mm(0.875)) {
+        value = in2mm(0.875);
+      } else if (value > in2mm(1.25)) {
+        value = in2mm(1.25);
+      }
+    } else if (+this.inputParameters.rearWheelCamber.imperial === 4) {
+      if (value < in2mm(0.75)) {
+        value = in2mm(0.75);
+      } else if (value > in2mm(1.25)) {
+        value = in2mm(1.25);
+      }
+    }
 
     value = super.constrain(value);
     return value;

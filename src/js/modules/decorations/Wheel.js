@@ -1,8 +1,8 @@
 import("../../typedef");
 import * as THREE from "three";
 import Decoration from "../Decoration";
-import { color, tubeType } from "../../enum";
-import { deg2rad, in2mm, xAxis, zAxis } from "../../util";
+import {color, tubeType} from "../../enum";
+import {deg2rad, in2mm, xAxis, zAxis} from "../../util";
 
 class Wheel extends Decoration {
   /**
@@ -38,10 +38,9 @@ class Wheel extends Decoration {
         } else if (object3D.name && object3D.name === "handrim_oblong_strips") {
           object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
           object3D.visible = !!+app.parameters.handrimType;
+        } else if (object3D.name && object3D.name === "handrim_burn") {
+          object3D.visible = !!+app.parameters.handrimType;
         } else if (object3D.name && object3D.name === "handrim_round") {
-          object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
-          object3D.visible = !+app.parameters.handrimType;
-        } else if (object3D.name && object3D.name === "handrim_round_strips") {
           object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
           object3D.visible = !+app.parameters.handrimType;
         } else if (object3D.name && object3D.name === "hub") {
@@ -62,14 +61,6 @@ class Wheel extends Decoration {
             object3D.rotateY(deg2rad(180));
             object3D.position.x -= 0.0005;
           }
-        } else if (object3D.name && object3D.name === "tire2") {
-          object3D.material = app.assetLibrary.getMaterial("rubberMatte");
-          object3D.visible = true;
-          object3D.visible = false;
-          if (dir === -1) {
-            object3D.rotateY(deg2rad(180));
-            object3D.position.x += 0.002;
-          }
         }
       } else {
         object3D.material = app.assetLibrary.getMaterial("silouette");
@@ -79,8 +70,6 @@ class Wheel extends Decoration {
         } else if (object3D.name && object3D.name === "handrim_oblong_strips") {
           object3D.visible = !!+app.parameters.handrimType;
         } else if (object3D.name && object3D.name === "handrim_round") {
-          object3D.visible = !+app.parameters.handrimType;
-        } else if (object3D.name && object3D.name === "handrim_round_strips") {
           object3D.visible = !+app.parameters.handrimType;
         }
       }
@@ -92,11 +81,18 @@ class Wheel extends Decoration {
     this.model.rotateZ((app.parameters.rearWheelCamber + deg2rad(180)) * dir);
 
     const hubWidth = in2mm(3);
+
+    // calculate additional length from the camber angle (since the rearwheelspacing is measured at the top of the wheel, not the hub)
+    const angleExtension = Math.sin(app.parameters.rearWheelCamber) * (app.parameters.rearWheelDiameter / 2);
+
+    const wheelModelOffset = in2mm(0.5);
+
     const axle = new THREE.Vector3(
-      (+app.parameters.rearSeatWidth + hubWidth) / 2 + app.parameters.rearWheelSpacing - 10,
+      (+app.parameters.rearSeatWidth + hubWidth) / 2 + app.parameters.rearWheelSpacing - 10 + angleExtension - wheelModelOffset,
       -(app.parameters.rearSeatHeight - tubeType.THICK / 2) + app.parameters.rearWheelDiameter / 2,
       app.parameters.centerOfGravity
     );
+
     this.attachAt(axle);
   }
 }

@@ -1,5 +1,5 @@
 import("../typedef");
-import { camberRiserClampType, paintGroup } from "../enum";
+import {camberRiserClampType, paintGroup} from "../enum";
 import BackrestAngleParameter from "./parameters/BackrestAngleParameter";
 import BackrestHeightParameter from "./parameters/BackrestHeightParameter";
 import BackrestTypeParameter from "./parameters/BackrestTypeParameter";
@@ -17,7 +17,7 @@ import RearWheelSpacingParameter from "./parameters/RearWheelSpacingParameter";
 import SeatDepthParameter from "./parameters/SeatDepthParameter";
 import SeatTaperParameter from "./parameters/SeatTaperParameter";
 import SeatToFootrestParameter from "./parameters/SeatToFootrestParameter";
-import { mm2in } from "../util";
+import {mm2in} from "../util";
 import FrameTaperParameter from "./parameters/FrameTaperParameter";
 
 class InputParameters {
@@ -79,6 +79,7 @@ class InputParameters {
     this.rearWheelSpacing.init(inputs.rearWheelSpacing);
     this.rearWheelDiameter = new RearWheelDiameterParameter(this, app);
     this.rearWheelDiameter.init(inputs.rearWheelDiameter);
+    this.casterType = inputs.casterType;
 
     this.color1 = inputs.color1;
     this.color2 = inputs.color2;
@@ -106,124 +107,77 @@ class InputParameters {
   applyImperial(inputs) {
     // seat
 
-    this.rearSeatWidth.imperial =
-      typeof inputs.rearSeatWidth !== "undefined"
-        ? inputs.rearSeatWidth
-        : this.rearSeatWidth.imperial;
+    this.rearSeatWidth.imperial = typeof inputs.rearSeatWidth !== "undefined" ? inputs.rearSeatWidth : this.rearSeatWidth.imperial;
 
-    this.frontSeatWidth.imperial =
-      typeof inputs.frontSeatWidth !== "undefined"
-        ? inputs.frontSeatWidth
-        : this.frontSeatWidth.imperial;
+    this.frontSeatWidth.imperial = typeof inputs.frontSeatWidth !== "undefined" ? inputs.frontSeatWidth : this.frontSeatWidth.imperial;
 
-    this.seatDepth.imperial =
-      typeof inputs.seatDepth !== "undefined" ? inputs.seatDepth : this.seatDepth.imperial;
+    this.seatDepth.imperial = typeof inputs.seatDepth !== "undefined" ? inputs.seatDepth : this.seatDepth.imperial;
 
     this.seatType = typeof inputs.seatType !== "undefined" ? +inputs.seatType : this.seatType;
+
+    this.lapstacker = typeof inputs.lapstacker !== "undefined" ? +inputs.lapstacker : this.lapstacker;
 
     // frame
 
     this.frameType = typeof inputs.frameType !== "undefined" ? +inputs.frameType : this.frameType;
 
-    this.seatTaper.imperial =
-      typeof inputs.seatTaper !== "undefined" ? inputs.seatTaper : this.seatTaper.imperial;
+    this.seatTaper.imperial = typeof inputs.seatTaper !== "undefined" ? inputs.seatTaper : this.seatTaper.imperial;
 
-    this.rearSeatHeight.imperial =
-      typeof inputs.rearSeatHeight !== "undefined"
-        ? inputs.rearSeatHeight
-        : this.rearSeatHeight.imperial;
+    this.rearSeatHeight.imperial = typeof inputs.rearSeatHeight !== "undefined" ? inputs.rearSeatHeight : this.rearSeatHeight.imperial;
 
-    this.frontSeatHeight.imperial =
-      typeof inputs.frontSeatHeight !== "undefined"
-        ? inputs.frontSeatHeight
-        : this.frontSeatHeight.imperial;
+    this.frontSeatHeight.imperial = typeof inputs.frontSeatHeight !== "undefined" ? inputs.frontSeatHeight : this.frontSeatHeight.imperial;
 
-    this.frameDepthExtension.imperial =
-      typeof inputs.frameDepthExtension !== "undefined"
-        ? inputs.frameDepthExtension
-        : this.frameDepthExtension.imperial;
+    this.frameDepthExtension.imperial = typeof inputs.frameDepthExtension !== "undefined" ? inputs.frameDepthExtension : this.frameDepthExtension.imperial;
 
-    this.frontAngle.imperial =
-      typeof inputs.frontAngle !== "undefined" ? inputs.frontAngle : this.frontAngle.imperial;
+    this.frontAngle.imperial = typeof inputs.frontAngle !== "undefined" ? inputs.frontAngle : this.frontAngle.imperial;
 
-    this.frameTaper.imperial =
-      typeof inputs.frameTaper !== "undefined" ? inputs.frameTaper : this.frameTaper.imperial;
+    this.frameTaper.imperial = typeof inputs.frameTaper !== "undefined" ? inputs.frameTaper : this.frameTaper.imperial;
 
-    this.supportFrame =
-      typeof inputs.supportFrame !== "undefined" ? inputs.supportFrame : this.supportFrame;
+    this.supportFrame = typeof inputs.supportFrame !== "undefined" ? inputs.supportFrame : this.supportFrame;
 
-    this.supportFramePresent =
-      typeof inputs.supportFramePresent !== "undefined"
-        ? inputs.supportFramePresent
-        : this.supportFramePresent;
+    this.supportFramePresent = typeof inputs.supportFramePresent !== "undefined" ? inputs.supportFramePresent : this.supportFramePresent;
 
     // backrest
 
-    this.backrestType.imperial =
-      typeof inputs.backrestType !== "undefined" ? inputs.backrestType : this.backrestType.imperial;
+    this.backrestType.imperial = typeof inputs.backrestType !== "undefined" ? inputs.backrestType : this.backrestType.imperial;
 
-    this.backrestHeight.imperial =
-      typeof inputs.backrestHeight !== "undefined"
-        ? inputs.backrestHeight
-        : this.backrestHeight.imperial;
+    this.backrestHeight.imperial = typeof inputs.backrestHeight !== "undefined" ? inputs.backrestHeight : this.backrestHeight.imperial;
 
-    this.backrestAngle.imperial =
-      typeof inputs.backrestAngle !== "undefined"
-        ? inputs.backrestAngle
-        : this.backrestAngle.imperial;
+    this.backrestAngle.imperial = typeof inputs.backrestAngle !== "undefined" ? inputs.backrestAngle : this.backrestAngle.imperial;
+
+    this.flipUpHandles = typeof inputs.flipUpHandles !== "undefined" ? +inputs.flipUpHandles : this.flipUpHandles;
 
     // footrest
 
-    this.seatToFootrest.imperial =
-      typeof inputs.seatToFootrest !== "undefined"
-        ? inputs.seatToFootrest
-        : this.seatToFootrest.imperial;
+    this.seatToFootrest.imperial = typeof inputs.seatToFootrest !== "undefined" ? inputs.seatToFootrest : this.seatToFootrest.imperial;
 
-    this.footrestAngle.imperial =
-      typeof inputs.footrestAngle !== "undefined"
-        ? inputs.footrestAngle
-        : this.footrestAngle.imperial;
+    this.footrestAngle.imperial = typeof inputs.footrestAngle !== "undefined" ? inputs.footrestAngle : this.footrestAngle.imperial;
 
     this.footrestWidth = 0; // ???
 
-    this.footrestType =
-      typeof inputs.footrestType !== "undefined" ? +inputs.footrestType : this.footrestType;
+    this.footrestType = typeof inputs.footrestType !== "undefined" ? +inputs.footrestType : this.footrestType;
 
     // wheels
 
-    this.centerOfGravity.imperial =
-      typeof inputs.centerOfGravity !== "undefined"
-        ? inputs.centerOfGravity
-        : this.centerOfGravity.imperial;
+    this.centerOfGravity.imperial = typeof inputs.centerOfGravity !== "undefined" ? inputs.centerOfGravity : this.centerOfGravity.imperial;
 
-    this.includeRearWheels =
-      typeof inputs.includeRearWheels !== "undefined"
-        ? inputs.includeRearWheels
-        : this.includeRearWheels;
+    this.includeRearWheels = typeof inputs.includeRearWheels !== "undefined" ? inputs.includeRearWheels : this.includeRearWheels;
 
-    this.rearWheelCamber.imperial =
-      typeof inputs.rearWheelCamber !== "undefined"
-        ? inputs.rearWheelCamber
-        : this.rearWheelCamber.imperial;
+    this.rearWheelCamber.imperial = typeof inputs.rearWheelCamber !== "undefined" ? inputs.rearWheelCamber : this.rearWheelCamber.imperial;
 
-    this.rearWheelSpacing.imperial =
-      typeof inputs.rearWheelSpacing !== "undefined"
-        ? inputs.rearWheelSpacing
-        : this.rearWheelSpacing.imperial;
+    this.rearWheelSpacing.imperial = typeof inputs.rearWheelSpacing !== "undefined" ? inputs.rearWheelSpacing : this.rearWheelSpacing.imperial;
 
-    this.rearWheelDiameter.imperial =
-      typeof inputs.rearWheelDiameter !== "undefined"
-        ? inputs.rearWheelDiameter
-        : this.rearWheelDiameter.imperial;
+    this.rearWheelDiameter.imperial = typeof inputs.rearWheelDiameter !== "undefined" ? inputs.rearWheelDiameter : this.rearWheelDiameter.imperial;
 
-    this.camberRiserClampType =
-      typeof inputs.camberRiserClampType !== "undefined"
-        ? +inputs.camberRiserClampType
-        : this.camberRiserClampType;
+    this.camberRiserClampType = 1; // typeof inputs.camberRiserClampType !== "undefined" ? +inputs.camberRiserClampType : this.camberRiserClampType;
 
-    this.handrimType =
-      typeof inputs.handrimType !== "undefined" ? +inputs.handrimType : this.handrimType;
+    this.handrimType = typeof inputs.handrimType !== "undefined" ? +inputs.handrimType : this.handrimType;
 
+    this.casterType = typeof inputs.casterType !== "undefined" ? inputs.casterType : this.casterType;
+
+    this.antitippers = typeof inputs.antitippers !== "undefined" ? +inputs.antitippers : this.antitippers;
+
+    // color inputs
     if (typeof inputs.color1 !== "undefined") {
       this.color1 = inputs.color1;
     }
@@ -249,6 +203,7 @@ class InputParameters {
       frontSeatWidth: this.frontSeatWidth.imperial,
       seatDepth: this.seatDepth.imperial,
       seatType: this.seatType,
+      lapstacker: this.lapstacker,
       // seatPillow: this.seatPillow,
 
       // frame
@@ -265,6 +220,7 @@ class InputParameters {
       backrestType: this.backrestType.value,
       backrestHeight: this.backrestHeight.imperial,
       backrestAngle: this.backrestAngle.imperial,
+      flipUpHandles: this.flipUpHandles,
 
       // footrest
       seatToFootrest: this.seatToFootrest.imperial,
@@ -278,8 +234,10 @@ class InputParameters {
       rearWheelSpacing: this.rearWheelSpacing.imperial,
       rearWheelCamber: this.rearWheelCamber.imperial,
       rearWheelDiameter: this.rearWheelDiameter.imperial,
-      camberRiserClampType: this.camberRiserClampType,
+      camberRiserClampType: 1, //this.camberRiserClampType,
       handrimType: this.handrimType,
+      casterType: this.casterType,
+      antitippers: this.antitippers,
 
       color1: this.color1,
       color2: this.color2,

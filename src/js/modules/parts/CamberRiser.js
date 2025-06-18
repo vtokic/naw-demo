@@ -1,11 +1,11 @@
 import("../../typedef.js");
-import { deg2rad, in2mm, origin, rad2deg, xAxis, yAxis, zAxis } from "../../util";
+import {deg2rad, in2mm, origin, rad2deg, xAxis, yAxis, zAxis} from "../../util";
 import Tube from "../Tube";
 import * as THREE from "three";
-import { camberRiserType, tubeType } from "../../enum.js";
+import {antitippers, camberRiserType, tubeType} from "../../enum.js";
 import Endcap from "../decorations/Endcap.js";
 import CamberTubeClamp from "../decorations/CamberTubeClamp.js";
-import Wheel from "../decorations/Wheel.js";
+import AntiTipper from "../decorations/AntiTipper.js";
 import VectorHelper from "../helpers/VectorHelper.js";
 import CamberRiserClamp from "../decorations/CamberRiserClamp.js";
 import ClothesGuard from "../decorations/ClothesGuard.js";
@@ -22,11 +22,7 @@ class CamberRiser extends Tube {
 
     const rizerExcentricity = -in2mm(0.25);
 
-    const axle = new THREE.Vector3(
-      (app.parameters.rearSeatWidth - tubeType.THICK) / 2 + rizerExcentricity,
-      -(app.parameters.rearSeatHeight - tubeType.THICK / 2) + app.parameters.rearWheelDiameter / 2,
-      app.parameters.centerOfGravity
-    );
+    const axle = new THREE.Vector3((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + rizerExcentricity, -(app.parameters.rearSeatHeight - tubeType.THICK / 2) + app.parameters.rearWheelDiameter / 2, app.parameters.centerOfGravity);
 
     // from camber tube center to rizer tube center
     axle.add(
@@ -45,9 +41,7 @@ class CamberRiser extends Tube {
     let b = Math.sin(beta) * (c / Math.sin(gamma));
 
     function f(v) {
-      return v
-        .clone()
-        .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2));
+      return v.clone().add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2));
     }
 
     let v0 = origin();
@@ -81,10 +75,7 @@ class CamberRiser extends Tube {
       horizontalOffset // camber clamp distance between horizontal and vertical holes
     );
 
-    this.setOrigin(
-      axle,
-      axle.clone().add(yAxis(-1).applyAxisAngle(xAxis(-1), seatAngle - deg2rad(7)))
-    );
+    this.setOrigin(axle, axle.clone().add(yAxis(-1).applyAxisAngle(xAxis(-1), seatAngle - deg2rad(7))));
 
     if (app.parameters.rearSeatHeight - app.parameters.rearWheelDiameter / 2 >= in2mm(5.626)) {
       this.length = camberRiserType.LONG;
@@ -96,6 +87,9 @@ class CamberRiser extends Tube {
 
     this.attach(new CamberTubeClamp(app, seatAngle));
     // this.attach(new Wheel(app, seatAngle));
+    if (app.parameters.antitippers == antitippers.YES) {
+      this.attach(new AntiTipper(app, seatAngle));
+    }
     this.attach(new Endcap(app, this.getNode(), this.tubeRadius));
   }
 }

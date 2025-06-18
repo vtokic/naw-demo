@@ -32,6 +32,7 @@
     "bootstrap": "^5.3.2",
     "jquery": "^3.7.1",
     "three": "^0.158.0",
-    "three-subdivide": "^1.1.5"
+    "three-subdivide": "^1.1.5",
+    "troika-three-text": "^0.52.4"
   }
 }

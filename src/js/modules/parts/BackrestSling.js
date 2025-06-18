@@ -1,6 +1,6 @@
 import("../../typedef.js");
-import { tubeType } from "../../enum.js";
-import { deg2rad, in2mm, xAxis, yAxis, zAxis } from "../../util.js";
+import {tubeType} from "../../enum.js";
+import {deg2rad, in2mm, xAxis, yAxis, zAxis} from "../../util.js";
 import Tube from "../Tube";
 import VectorHelper from "../helpers/VectorHelper.js";
 import DistanceHelper from "../helpers/DistanceHelper.js";
@@ -32,14 +32,9 @@ class BackrestSling extends Tube {
 
     const node = this.getNode();
     new VectorHelper(node.getOrientation().multiplyScalar(100), node.knot, 0xff0000, app);
-    node.setOrientation(
-      xAxis(-1)
-        .applyAxisAngle(zAxis(-1), this.softAngle)
-        .applyAxisAngle(xAxis(-1), this.crossBarAngle)
-    );
+    node.setOrientation(xAxis(-1).applyAxisAngle(zAxis(-1), this.softAngle).applyAxisAngle(xAxis(-1), this.crossBarAngle));
     new VectorHelper(node.getOrientation().multiplyScalar(100), node.knot, 0x00ff00, app);
-    const toArc =
-      (this.softDepth - (1 - Math.cos(this.softAngle)) * this.arcRadius) / Math.sin(this.softAngle);
+    const toArc = (this.softDepth - (1 - Math.cos(this.softAngle)) * this.arcRadius) / Math.sin(this.softAngle);
     this.extend("descend", toArc);
     this.arc("arc in", this.softAngle, xAxis(-1));
 
@@ -58,21 +53,18 @@ class BackrestSling extends Tube {
 
   dimensionHelpers(app) {
     new DistanceHelper(
+      false,
       [
-        this.slingNode.knot
-          .clone()
-          .add(xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth - tubeType.THICK + 100)),
+        this.slingNode.knot.clone().add(xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth - tubeType.THICK + 300)),
 
         this.slingNode.knot
           .clone()
-          .add(xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth - tubeType.THICK + 100))
-          .add(
-            yAxis(1).applyAxisAngle(xAxis(-1), this.crossBarAngle).multiplyScalar(this.softDepth)
-          ),
+          .add(xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth - tubeType.THICK + 300))
+          .add(yAxis(1).applyAxisAngle(xAxis(-1), this.crossBarAngle).multiplyScalar(this.softDepth)),
       ],
       0x000000,
       50,
-      (app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 100,
+      (app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 300,
       xAxis(),
       app
     );

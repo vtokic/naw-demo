@@ -202,7 +202,7 @@ export function randomInput() {
       camberRiserClampType.GUARD,
       camberRiserClampType.NOGUARD,
     ]),
-    seatType: randomArrayElement([seatType.HARD, seatType.SOFT]),
+    seatType: randomArrayElement([seatType.HARD, seatType.SOFT, seatType.METAL]),
     rearSeatWidth: randomInRange(10, 20),
     seatTaper: !!randomInRange(0, 1),
     frontSeatWidth: randomInRange(10, 20),

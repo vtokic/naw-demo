@@ -88,15 +88,15 @@ class Brake extends Decoration {
 
     // const diffX = x - node.knot.x;
 
-    const target = new THREE.Vector3(
+    this.attachmentPoint = new THREE.Vector3(
       this.getYatX(frame1, frame2, x),
       intersection.y,
       intersection.x
     );
 
-    this.attachAt(target);
+    this.attachAt(this.attachmentPoint);
 
-    this.model.lookAt(target.add(node.getOrientation()));
+    this.model.lookAt(this.attachmentPoint.clone().add(node.getOrientation()));
   }
 
   intersect(circleCenter, radius, lineStart, lineEnd) {

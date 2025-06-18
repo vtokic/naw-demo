@@ -7,6 +7,7 @@
  * @property {Boolean} seatTaper `Boolean` flag indicating whether the seat has back to front taper (unused for now)
  * @property {Number} frontSeatWidth `Number` front seat width in inches (inner).
  * @property {Number} seatDepth `Number` length of the seat plate in inches.
+ * @property {lapstacker} lapstacker `Number` optional lap stacker.
  *
  * @property {Number} frameType `Number` frame type by front taper.
  * @property {Number} rearSeatHeight `Number` distance from ground to rear edge of the seat in inches.
@@ -18,6 +19,7 @@
  * @property {backrestType} backrestType `backrestType` height of the posts that carry the backrest in inches.
  * @property {Number} backrestHeight `Number` height at which the backrest is attached in inches.
  * @property {Number} backrestAngle `Number` tilt of the backrest in degrees.
+ * @property {flipUpHandles} flipUpHandles `Number` optional flip-up handles.
  *
  * @property {Number} seatToFootrest `Number` distance from te seat plane to the footrest tube in inches.
  * @property {Number} footrestAngle `Number` angle of the footrest plate around the footrest tube in degrees.
@@ -29,6 +31,8 @@
  * @property {Number} rearWheelSpacing `Number`distance between rear wheels in inches.
  * @property {Number} rearWheelDiameter `Number` wheel diameter in inches.
  * @property {handrimType} handrimType `Number` model of the hand rim.
+ * @property {casterType} casterType `Number` model of the caster wheel.
+ * @property {antitippers} antitippers `Number` optional antitippers.
  */
 
 /**

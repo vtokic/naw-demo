@@ -1,5 +1,5 @@
-import { config } from "../config";
-import { inputGroup } from "../enum";
+import {config} from "../config";
+import {inputGroup} from "../enum";
 
 class CameraControls {
   /**
@@ -28,10 +28,7 @@ class CameraControls {
 
   tempFocus(target) {
     const app = this.app;
-    if (
-      this.nextCameraPosition == app.config.cameraPositions[target].camera &&
-      this.nextTargetPosition == app.config.cameraPositions[target].target
-    ) {
+    if (this.nextCameraPosition == app.config.cameraPositions[target].camera && this.nextTargetPosition == app.config.cameraPositions[target].target) {
       // we're already running this camera move, do nothing
       return;
     }
@@ -81,10 +78,7 @@ class CameraControls {
     cancelAnimationFrame(this.animationFrame);
     this.cursor = 0;
 
-    if (
-      this.lastCameraPosition.distanceToSquared(this.nextCameraPosition) > 0.00001 ||
-      this.lastTargetPosition.distanceToSquared(this.nextTargetPosition) > 0.00001
-    ) {
+    if (this.lastCameraPosition.distanceToSquared(this.nextCameraPosition) > 0.00001 || this.lastTargetPosition.distanceToSquared(this.nextTargetPosition) > 0.00001) {
       this.animationFrame = requestAnimationFrame(() => this.animate());
     } else {
       // no change = no animation
@@ -98,12 +92,8 @@ class CameraControls {
     if (this.cursor > 1) {
       this.cursor = 1;
     }
-    const frameCameraPosition = this.lastCameraPosition
-      .clone()
-      .lerp(this.nextCameraPosition, alpha);
-    const frameTargetPosition = this.lastTargetPosition
-      .clone()
-      .lerp(this.nextTargetPosition, alpha);
+    const frameCameraPosition = this.lastCameraPosition.clone().lerp(this.nextCameraPosition, alpha);
+    const frameTargetPosition = this.lastTargetPosition.clone().lerp(this.nextTargetPosition, alpha);
 
     this.camera.position.set(frameCameraPosition.x, frameCameraPosition.y, frameCameraPosition.z);
 

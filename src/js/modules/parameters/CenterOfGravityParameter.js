@@ -13,8 +13,8 @@ class CenterOfGravityParameter extends Parameter {
     this.name = "centerOfGravity";
     this.label = app.config.inputLabels.centerOfGravity;
     this.unit = '"';
-    this.min = 0;
-    this.max = 5;
+    this.min = 0.25; // 0;
+    this.max = 4.5; // 5;
     this.step = 0.25;
     this.default = app.config.defaultInput.centerOfGravity;
     this.labels = (() => {
@@ -42,6 +42,10 @@ class CenterOfGravityParameter extends Parameter {
       if (value != 0 && value >= frameDepth - in2mm(10.5)) {
         value = frameDepth - in2mm(10.5) - this.step;
       }
+    }
+
+    if (+this.inputParameters.seatTaper > 0 && value > in2mm(3.75)) {
+      value = in2mm(3.75);
     }
 
     value = super.constrain(value);

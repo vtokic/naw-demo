@@ -33,6 +33,7 @@ class SeatDepthParameter extends Parameter {
       "seatToFootrest",
       "frameDepthExtension",
       "centerOfGravity",
+      "seatType"
     ];
   }
 

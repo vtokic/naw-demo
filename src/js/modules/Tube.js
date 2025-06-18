@@ -2,8 +2,8 @@ import("../typedef");
 import * as THREE from "three";
 import SplineNode from "./SplineNode";
 import VectorHelper from "./helpers/VectorHelper.js";
-import { in2mm, mirror } from "../util";
-import { tubeType } from "../enum";
+import {in2mm, mirror} from "../util";
+import {tubeType} from "../enum";
 
 class Tube {
   /**
@@ -92,18 +92,8 @@ class Tube {
    * @returns {THREE.CubicBezierCurve3}  `THREE.CubicBezierCurve3` generated curve.
    */
   createCurveSegment(nodeIN, nodeOUT) {
-    const curvePoints = [
-      nodeIN.knot.clone(),
-      nodeIN.controlAfter.clone(),
-      nodeOUT.controlBefore.clone(),
-      nodeOUT.knot.clone(),
-    ];
-    const curveSegment = new THREE.CubicBezierCurve3(
-      curvePoints[0],
-      curvePoints[1],
-      curvePoints[2],
-      curvePoints[3]
-    );
+    const curvePoints = [nodeIN.knot.clone(), nodeIN.controlAfter.clone(), nodeOUT.controlBefore.clone(), nodeOUT.knot.clone()];
+    const curveSegment = new THREE.CubicBezierCurve3(curvePoints[0], curvePoints[1], curvePoints[2], curvePoints[3]);
     return curveSegment;
   }
 
@@ -130,7 +120,7 @@ class Tube {
    * @returns {Tube} `Tube` itself for chaining.
    */
   setOrigin(origin, lookAt) {
-    const node = new SplineNode("origin", origin, undefined, lookAt);
+    const node = new SplineNode("origin", origin.clone(), undefined, lookAt.clone());
     this.nodes.push(node);
     return this;
   }
@@ -145,15 +135,9 @@ class Tube {
   extend(label, distance) {
     const previousNode = this.nodes[this.nodes.length - 1];
     const unitDirection = previousNode.getOrientation();
-    const knot = new THREE.Vector3()
-      .copy(previousNode.knot)
-      .add(unitDirection.clone().multiplyScalar(distance));
-    const controlBefore = new THREE.Vector3()
-      .copy(previousNode.knot)
-      .add(unitDirection.clone().multiplyScalar(distance - 1));
-    const controlAfter = new THREE.Vector3()
-      .copy(previousNode.knot)
-      .add(unitDirection.clone().multiplyScalar(distance + 1));
+    const knot = new THREE.Vector3().copy(previousNode.knot).add(unitDirection.clone().multiplyScalar(distance));
+    const controlBefore = new THREE.Vector3().copy(previousNode.knot).add(unitDirection.clone().multiplyScalar(distance - 1));
+    const controlAfter = new THREE.Vector3().copy(previousNode.knot).add(unitDirection.clone().multiplyScalar(distance + 1));
 
     const node = new SplineNode(label, knot, controlBefore, controlAfter);
     this.nodes.push(node);
@@ -190,10 +174,7 @@ class Tube {
 
     const A = new THREE.Vector2(1, 0);
     const B = new THREE.Vector2(1, f);
-    const C = new THREE.Vector2(
-      Math.cos(angle) + f * Math.sin(angle),
-      Math.sin(angle) - f * Math.cos(angle)
-    );
+    const C = new THREE.Vector2(Math.cos(angle) + f * Math.sin(angle), Math.sin(angle) - f * Math.cos(angle));
     const D = new THREE.Vector2(Math.cos(angle), Math.sin(angle));
 
     // convert 2D to radial coordinates
@@ -203,9 +184,9 @@ class Tube {
     //// -- Barney
 
     // const Ar = { angle: 0, distance: 1 }; // identity
-    const Br = { angle: A.angleTo(B), distance: B.length() };
-    const Cr = { angle: A.angleTo(C), distance: C.length() };
-    const Dr = { angle: A.angleTo(D), distance: D.length() };
+    const Br = {angle: A.angleTo(B), distance: B.length()};
+    const Cr = {angle: A.angleTo(C), distance: C.length()};
+    const Dr = {angle: A.angleTo(D), distance: D.length()};
 
     // apply radial coordinates as transformations of
     // the previousNode.knot around the rotationAxis through the arcCenter
@@ -222,42 +203,17 @@ class Tube {
     */
 
     // this will apply to the previousNode.controlAfter point
-    const firstControl = previousNode.knot
-      .clone()
-      .add(toOrigin)
-      .applyAxisAngle(rotationAxis, Br.angle)
-      .multiplyScalar(Br.distance)
-      .add(arcCenter);
+    const firstControl = previousNode.knot.clone().add(toOrigin).applyAxisAngle(rotationAxis, Br.angle).multiplyScalar(Br.distance).add(arcCenter);
     previousNode.controlAfter = firstControl;
 
     // this will become the controlBefore of the new node
-    const secondControl = previousNode.knot
-      .clone()
-      .add(toOrigin)
-      .applyAxisAngle(rotationAxis, Cr.angle)
-      .multiplyScalar(Cr.distance)
-      .add(arcCenter);
+    const secondControl = previousNode.knot.clone().add(toOrigin).applyAxisAngle(rotationAxis, Cr.angle).multiplyScalar(Cr.distance).add(arcCenter);
 
     // this will become the knot of the new node
-    const secondKnot = previousNode.knot
-      .clone()
-      .add(toOrigin)
-      .applyAxisAngle(rotationAxis, Dr.angle)
-      .multiplyScalar(Dr.distance)
-      .add(arcCenter);
+    const secondKnot = previousNode.knot.clone().add(toOrigin).applyAxisAngle(rotationAxis, Dr.angle).multiplyScalar(Dr.distance).add(arcCenter);
 
-    new VectorHelper(
-      arcCenter.clone().negate().add(previousNode.knot.clone()),
-      arcCenter,
-      0xffffff,
-      this.app
-    );
-    new VectorHelper(
-      arcCenter.clone().negate().add(secondKnot.clone()),
-      arcCenter,
-      0xffffff,
-      this.app
-    );
+    new VectorHelper(arcCenter.clone().negate().add(previousNode.knot.clone()), arcCenter, 0xffffff, this.app);
+    new VectorHelper(arcCenter.clone().negate().add(secondKnot.clone()), arcCenter, 0xffffff, this.app);
 
     const node = new SplineNode(label, secondKnot, secondControl);
     this.nodes.push(node);
@@ -300,26 +256,16 @@ class Tube {
     // generate the tube mesh
     const curve = this.createCurve();
     const length = curve.getCurveLengths().reduce((sum, l) => sum + l, 0);
-    const geometry = new THREE.TubeGeometry(
-      curve,
-      Math.round(length / 20),
-      this.tubeRadius,
-      30,
-      false
-    );
+    const geometry = new THREE.TubeGeometry(curve, Math.round(length / 20), this.tubeRadius, 30, false);
 
-    const surfaceImperfectionsRoughness = this.assetLibrary.getTexture(
-      "surface_imperfections_roughness"
-    );
+    const surfaceImperfectionsRoughness = this.assetLibrary.getTexture("surface_imperfections_roughness");
     surfaceImperfectionsRoughness.wrapT = THREE.RepeatWrapping;
     surfaceImperfectionsRoughness.wrapS = THREE.RepeatWrapping;
 
     const r = 4;
     surfaceImperfectionsRoughness.repeat.set(20, this.tubeRadius / r);
 
-    const surfaceImperfectionsNormals = this.assetLibrary.getTexture(
-      "surface_imperfections_normals"
-    );
+    const surfaceImperfectionsNormals = this.assetLibrary.getTexture("surface_imperfections_normals");
     surfaceImperfectionsNormals.wrapT = THREE.RepeatWrapping;
     surfaceImperfectionsNormals.wrapS = THREE.RepeatWrapping;
     surfaceImperfectionsNormals.repeat.set(20, this.tubeRadius / r);

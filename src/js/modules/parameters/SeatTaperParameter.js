@@ -29,7 +29,7 @@ class SeatTaperParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = ["frontSeatWidth", "rearSeatWidth"];
+    this.dependents = ["frontSeatWidth", "rearSeatWidth", "centerOfGravity"];
   }
 
   constrain(value, from) {

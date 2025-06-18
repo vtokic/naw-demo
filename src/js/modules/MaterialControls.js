@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { color, handrimType, inputGroup, paintGroup } from "../enum";
+import {color, inputGroup, paintGroup} from "../enum";
 
 class MaterialControls {
   constructor(wheelchair, app) {
@@ -7,20 +7,15 @@ class MaterialControls {
     this.app = app;
     this.groups = {
       [inputGroup.SEAT]: {
-        include: ["plate_seat_plate", "decoration_clothesguard"],
+        include: ["plate_seat_plate", "decoration_clothesguard", "decoration_lapstacker"],
         exclude: [],
       },
       [inputGroup.FRAME]: {
         include: ["tube_main_frame", "tube_seat_sling", "tube_support_frame"],
-        exclude: ["tube_hinge_bar", "decoration_hinge", "decoration_brake"],
+        exclude: ["tube_hinge_bar", "decoration_hinge", "decoration_brake", "decoration_lapstacker", "decoration_caster"],
       },
       [inputGroup.BACKREST]: {
-        include: [
-          "tube_backrest_riser",
-          "tube_backrest_sling",
-          "tube_hinge_bar",
-          "decoration_hinge",
-        ],
+        include: ["tube_backrest_riser", "tube_backrest_sling", "tube_hinge_bar", "decoration_hinge"],
         exclude: [],
       },
       [inputGroup.FOOTREST]: {
@@ -28,7 +23,7 @@ class MaterialControls {
         exclude: [],
       },
       [inputGroup.WHEELS]: {
-        include: ["tube_camber_riser", "tube_camber_tube", "decoration_brake", "decoration_wheel"],
+        include: ["tube_camber_riser", "tube_camber_tube", "decoration_brake", "decoration_wheel", "decoration_caster"],
         exclude: ["decoration_clothesguard"],
       },
     };
@@ -85,6 +80,10 @@ class MaterialControls {
       ],
       [paintGroup.PLATES]: [
         {
+          groupname: "decoration_antitipper",
+          partname: "clamps",
+        },
+        {
           groupname: "decoration_hinge",
           partname: ["frame", "post"],
         },
@@ -118,6 +117,8 @@ class MaterialControls {
       ],
     };
 
+    this.color1powders = ["black", "pearl", "red", "orange", "green", "blue", "pink", "purple", "custom"];
+
     this.groupOptions = {
       color1: {
         clear: {
@@ -128,12 +129,20 @@ class MaterialControls {
           materialName: "aluSatin",
           color: new THREE.Color(color.ANODIZED_BLACK),
         },
+        alured: {
+          materialName: "aluSatin",
+          color: new THREE.Color(color.ANODIZED_BURGUNDY),
+        },
+        glitter: {
+          materialName: "aluGlitter",
+          color: new THREE.Color(color.ANODIZED_PURPLE),
+        },
         black: {
-          materialName: "powderCoat",
+          materialName: "powderCoatMatte",
           color: new THREE.Color(color.POWDER_BLACK),
         },
         pearl: {
-          materialName: "powderCoat",
+          materialName: "powderCoatPearl",
           color: new THREE.Color(color.POWDER_PEARL),
         },
         red: {
@@ -141,7 +150,7 @@ class MaterialControls {
           color: new THREE.Color(color.POWDER_RED),
         },
         orange: {
-          materialName: "powderCoat",
+          materialName: "powderCoatOrange",
           color: new THREE.Color(color.POWDER_ORANGE),
         },
         green: {
@@ -153,7 +162,7 @@ class MaterialControls {
           color: new THREE.Color(color.POWDER_BLUE),
         },
         pink: {
-          materialName: "powderCoat",
+          materialName: "powderCoatPink",
           color: new THREE.Color(color.POWDER_PINK),
         },
         purple: {
@@ -161,18 +170,18 @@ class MaterialControls {
           color: new THREE.Color(color.POWDER_PURPLE),
         },
         custom: {
-          materialName: "aluSatin",
-          color: new THREE.Color(color.ALUMINUM),
+          materialName: "aluGlitter",
+          color: new THREE.Color(color.ANODIZED_PURPLE),
         },
       },
       color2: {
-        clear: {
-          materialName: "aluSatin",
-          color: new THREE.Color(color.ALUMINUM),
-        },
         alublack: {
           materialName: "aluSatin",
           color: new THREE.Color(color.ANODIZED_BLACK),
+        },
+        black: {
+          materialName: "powderCoatMatte",
+          color: new THREE.Color(color.POWDER_BLACK),
         },
       },
       colorHandrim: {
@@ -231,6 +240,16 @@ class MaterialControls {
     }
   }
 
+  color2materialMatch(color) {
+    if (this.color1powders.includes(color)) {
+      this.paint(paintGroup.PLATES, this.groupOptions.color2.black);
+      return "black";
+    } else {
+      this.paint(paintGroup.PLATES, this.groupOptions.color2.alublack);
+      return "alublack";
+    }
+  }
+
   bind(app) {
     // const materialControls = this;
 
@@ -255,6 +274,11 @@ class MaterialControls {
 
         if (this.groupOptions[group].hasOwnProperty(value)) {
           this.app.parameters[group] = value;
+          if (group === "color1") {
+            const color2Value = this.color2materialMatch(value);
+            this.app.parameters.color2 = color2Value;
+            document.querySelector(`input[name="color2"]`).value = color2Value;
+          }
 
           const options = Object.create(this.groupOptions[group][value]);
           if (value !== "none" && e.currentTarget.getAttribute("data-cfg-color")) {
@@ -322,19 +346,9 @@ class MaterialControls {
         let skip = true;
         let alt = false;
         object3D.traverseAncestors((ancestor) => {
-          if (
-            ancestor.isGroup &&
-            groupnames.indexOf(ancestor.name) > -1 &&
-            (object3D.name === partnames[ancestor.name] ||
-              partnames[ancestor.name]?.indexOf(object3D.name) > -1)
-          ) {
+          if (ancestor.isGroup && groupnames.indexOf(ancestor.name) > -1 && (object3D.name === partnames[ancestor.name] || partnames[ancestor.name]?.indexOf(object3D.name) > -1)) {
             skip = false;
-          } else if (
-            ancestor.isGroup &&
-            groupnames.indexOf(ancestor.name) > -1 &&
-            (object3D.name === partnames2[ancestor.name] ||
-              partnames2[ancestor.name]?.indexOf(object3D.name) > -1)
-          ) {
+          } else if (ancestor.isGroup && groupnames.indexOf(ancestor.name) > -1 && (object3D.name === partnames2[ancestor.name] || partnames2[ancestor.name]?.indexOf(object3D.name) > -1)) {
             skip = false;
             if (options.color2 !== undefined) {
               alt = true;
@@ -345,10 +359,7 @@ class MaterialControls {
         if (!skip) {
           if (object3D.oldMaterial) {
             if (options.materialName) {
-              object3D.oldMaterial = this.app.assetLibrary.getMaterial(
-                options.materialName,
-                alt ? options.color2 : options.color
-              );
+              object3D.oldMaterial = this.app.assetLibrary.getMaterial(options.materialName, alt ? options.color2 : options.color);
               if (object3D.wrapT) {
                 if (object3D.oldMaterial.roughnessMap) {
                   object3D.oldMaterial.roughnessMap.wrapT = object3D.wrapT;
@@ -364,10 +375,7 @@ class MaterialControls {
             }
           } else {
             if (options.materialName) {
-              object3D.material = this.app.assetLibrary.getMaterial(
-                options.materialName,
-                alt ? options.color2 : options.color
-              );
+              object3D.material = this.app.assetLibrary.getMaterial(options.materialName, alt ? options.color2 : options.color);
               if (object3D.wrapT) {
                 if (object3D.material.roughnessMap) {
                   object3D.material.roughnessMap.wrapT = object3D.wrapT;

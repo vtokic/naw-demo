@@ -97,22 +97,23 @@ class Backrest extends Decoration {
         if (app.parameters.rearSeatWidth <= in2mm(15.5)) {
           if (size90.indexOf(object3D.name) > -1) {
             object3D.visible = true;
-            plateWidthOffset = 0;
+            plateWidthOffset = -10;
           }
         } else if (app.parameters.rearSeatWidth <= in2mm(16.5)) {
           if (size110.indexOf(object3D.name) > -1) {
             object3D.visible = true;
-            plateWidthOffset = -8.5;
+            // plateWidthOffset = -8.5;
+            plateWidthOffset = -19;
           }
         } else if (app.parameters.rearSeatWidth <= in2mm(17.5)) {
           if (size130.indexOf(object3D.name) > -1) {
             object3D.visible = true;
-            plateWidthOffset = -17;
+            plateWidthOffset = -29;
           }
         } else if (app.parameters.rearSeatWidth > in2mm(17.5)) {
           if (size150.indexOf(object3D.name) > -1) {
             object3D.visible = true;
-            plateWidthOffset = -26;
+            plateWidthOffset = -36;
           }
         }
       }

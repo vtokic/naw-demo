@@ -1,7 +1,7 @@
 import("../typedef");
 import * as THREE from "three";
 import AssetLibrary from "./AssetLibrary";
-import { mirror } from "../util";
+import {mirror} from "../util";
 
 class SplineNode {
   /**
@@ -23,9 +23,7 @@ class SplineNode {
     this.knot = knot;
 
     if (typeof controlBefore === "undefined" && typeof controlAfter === "undefined") {
-      throw new Error(
-        '"Point" nodes are not supported. A node must at least one defined control point so that it can have a computable direction.'
-      );
+      throw new Error('"Point" nodes are not supported. A node must at least one defined control point so that it can have a computable direction.');
     }
 
     /**
@@ -55,12 +53,7 @@ class SplineNode {
    * @returns {SplineNode} cloned node.
    */
   clone() {
-    return new SplineNode(
-      this.label,
-      this.knot.clone(),
-      this.controlBefore.clone(),
-      this.controlAfter.clone()
-    );
+    return new SplineNode(this.label, this.knot.clone(), this.controlBefore.clone(), this.controlAfter.clone());
   }
 
   /**
@@ -91,13 +84,7 @@ class SplineNode {
    */
   alignBefore() {
     const length = this.knot.distanceTo(this.controlBefore);
-    this.controlBefore
-      .copy(this.controlAfter)
-      .add(this.knot.negate())
-      .normalize()
-      .negate()
-      .multiplyScalar(length)
-      .add(this.knot.negate());
+    this.controlBefore.copy(this.controlAfter).add(this.knot.negate()).normalize().negate().multiplyScalar(length).add(this.knot.negate());
     return this;
   }
 
@@ -109,13 +96,7 @@ class SplineNode {
    */
   alignAfter() {
     const length = this.knot.distanceTo(this.controlAfter);
-    this.controlAfter
-      .copy(this.controlBefore)
-      .add(this.knot.negate())
-      .normalize()
-      .negate()
-      .multiplyScalar(length)
-      .add(this.knot.negate());
+    this.controlAfter.copy(this.controlBefore).add(this.knot.negate()).normalize().negate().multiplyScalar(length).add(this.knot.negate());
 
     return this;
   }
@@ -195,6 +176,14 @@ class SplineNode {
     return lookAt;
   }
 
+  nudge(n) {
+    const offset = this.getOrientation().clone().normalize().multiplyScalar(n);
+
+    this.knot.add(offset);
+    this.controlBefore.add(offset);
+    this.controlAfter.add(offset);
+  }
+
   /**
    * Construct 3D representation of the nodes for debugging purposes
    * @todo Would be nice (but not strictly necessary) to comment the code.
@@ -205,8 +194,8 @@ class SplineNode {
 
     const sphereMaterial = assetLibrary.getMaterial("splineNode");
     const lineMaterial = assetLibrary.getMaterial("splineNodeLine");
-    const knotGeometry = new THREE.SphereGeometry(3, 128, 64);
-    const controlGeometry = new THREE.SphereGeometry(2, 32, 16);
+    const knotGeometry = new THREE.SphereGeometry(1, 128, 64);
+    const controlGeometry = new THREE.SphereGeometry(0.5, 32, 16);
 
     const knotSphere = new THREE.Mesh(knotGeometry, sphereMaterial);
     knotSphere.position.copy(this.knot);
@@ -220,18 +209,12 @@ class SplineNode {
     afterSphere.position.copy(this.controlAfter);
     group.add(afterSphere);
 
-    const lineBeforeGeometry = new THREE.BufferGeometry().setFromPoints([
-      this.controlBefore,
-      this.knot,
-    ]);
+    const lineBeforeGeometry = new THREE.BufferGeometry().setFromPoints([this.controlBefore, this.knot]);
     const lineBefore = new THREE.Line(lineBeforeGeometry, lineMaterial);
     lineBefore.computeLineDistances();
     group.add(lineBefore);
 
-    const lineAfterGeometry = new THREE.BufferGeometry().setFromPoints([
-      this.controlAfter,
-      this.knot,
-    ]);
+    const lineAfterGeometry = new THREE.BufferGeometry().setFromPoints([this.controlAfter, this.knot]);
     const lineAfter = new THREE.Line(lineAfterGeometry, lineMaterial);
     lineAfter.computeLineDistances();
     group.add(lineAfter);

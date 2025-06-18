@@ -1,19 +1,19 @@
 import("../typedef");
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { SSAOPass } from "three/addons/postprocessing/SSAOPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
+import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
+import {SSAOPass} from "three/addons/postprocessing/SSAOPass.js";
+import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
+import {ShaderPass} from "three/addons/postprocessing/ShaderPass.js";
+import {FXAAShader} from "three/addons/shaders/FXAAShader.js";
+import {OutlineEffect} from "three/addons/effects/OutlineEffect.js";
 import Stats from "three/addons/libs/stats.module.js";
 
 import GarbageCollector from "./GarbageCollector";
 import AssetLibrary from "./AssetLibrary";
-import { config } from "../config";
-import { deg2rad } from "../util";
-import { inputGroup, tubeType } from "../enum";
+import {deg2rad} from "../util";
+import {inputGroup, tubeType} from "../enum";
 
 class SceneController extends EventTarget {
   /**
@@ -52,6 +52,10 @@ class SceneController extends EventTarget {
      * @type {THREE.WebGLRenderer}
      */
     this.renderer = this.setupRenderer(canvasContainer);
+    this.outlineRenderer = new OutlineEffect(this.renderer, {
+      defaultThickness: 0.0025,
+    });
+    this.useOutlineRenderer = false;
 
     /**
      * Scene is the container for all 3D elements
@@ -88,7 +92,12 @@ class SceneController extends EventTarget {
      * A perspective view into the scene
      * @type {THREE.PerspectiveCamera}
      */
+    this.orthoScale = 1.4; // factor to scale the orthographic camera
+    this.frontOrthographicCamera = null;
+    this.sideOrthographicCamera = null;
+    this.topOrthographicCamera = null;
     this.camera = this.setupCamera(app);
+    this.useOrthographicCamera = 0;
 
     /**
      * Camera mouse controls
@@ -198,21 +207,48 @@ class SceneController extends EventTarget {
    */
   setupCamera(app) {
     // const camera = new THREE.OrthographicCamera();
-    const camera = new THREE.PerspectiveCamera(
-      45,
-      this.container.offsetWidth / this.container.offsetHeight,
-      1,
-      10000
-    );
+    const camera = new THREE.PerspectiveCamera(45, this.container.offsetWidth / this.container.offsetHeight, 1, 10000);
 
-    const [posX, posY, posZ] = [
-      app.config.cameraPositions[inputGroup.ALL].camera.x,
-      app.config.cameraPositions[inputGroup.ALL].camera.y,
-      app.config.cameraPositions[inputGroup.ALL].camera.z,
-    ];
+    const [posX, posY, posZ] = [app.config.cameraPositions[inputGroup.ALL].camera.x, app.config.cameraPositions[inputGroup.ALL].camera.y, app.config.cameraPositions[inputGroup.ALL].camera.z];
 
     camera.position.set(posX, posY, posZ);
     camera.lookAt(app.config.cameraPositions[inputGroup.ALL].target);
+
+    this.sideOrthographicCamera = new THREE.OrthographicCamera(
+      -this.container.offsetWidth / this.orthoScale,
+      this.container.offsetWidth / this.orthoScale,
+      this.container.offsetHeight / this.orthoScale,
+      -this.container.offsetHeight / this.orthoScale,
+      1,
+      10000
+    );
+    this.sideOrthographicCamera.position.set(-1000, -50, 254);
+    this.sideOrthographicCamera.lookAt(0, -50, 254);
+    this.sideOrthographicCamera.updateProjectionMatrix();
+
+    this.frontOrthographicCamera = new THREE.OrthographicCamera(
+      -this.container.offsetWidth / this.orthoScale,
+      this.container.offsetWidth / this.orthoScale,
+      this.container.offsetHeight / this.orthoScale,
+      -this.container.offsetHeight / this.orthoScale,
+      1,
+      10000
+    );
+    this.frontOrthographicCamera.position.set(0, -50, 1000);
+    this.frontOrthographicCamera.lookAt(0, -50, 0);
+    this.frontOrthographicCamera.updateProjectionMatrix();
+
+    this.topOrthographicCamera = new THREE.OrthographicCamera(
+      -this.container.offsetWidth / this.orthoScale,
+      this.container.offsetWidth / this.orthoScale,
+      this.container.offsetHeight / this.orthoScale,
+      -this.container.offsetHeight / this.orthoScale,
+      1,
+      10000
+    );
+    this.topOrthographicCamera.position.set(0, 1000, 254);
+    this.topOrthographicCamera.lookAt(0, 0, 254);
+    this.topOrthographicCamera.updateProjectionMatrix();
 
     return camera;
   }
@@ -265,7 +301,7 @@ class SceneController extends EventTarget {
       target: controls,
       event: "change",
       listener: () => {
-        if (this.plane) {
+        if (this.plane && !this.plane.hidden) {
           if (this.camera.position.y < this.plane.position.y && this.plane.visible) {
             this.plane.visible = false;
           } else if (this.camera.position.y > this.plane.position.y && !this.plane.visible) {
@@ -343,7 +379,7 @@ class SceneController extends EventTarget {
     const lights = [];
     // lights.push(new THREE.AmbientLight(0xffffff, 0.4));
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 10);
+    const dirLight = new THREE.DirectionalLight(0xffeedd, 20);
     // dirLight.position.set(1000, 700, 1000);
     dirLight.position.set(-300, 1000, 500);
     dirLight.castShadow = true;
@@ -406,6 +442,24 @@ class SceneController extends EventTarget {
         this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
 
+        this.sideOrthographicCamera.left = -width / this.orthoScale;
+        this.sideOrthographicCamera.right = width / this.orthoScale;
+        this.sideOrthographicCamera.top = height / this.orthoScale;
+        this.sideOrthographicCamera.bottom = -height / this.orthoScale;
+        this.sideOrthographicCamera.updateProjectionMatrix();
+
+        this.frontOrthographicCamera.left = -width / this.orthoScale;
+        this.frontOrthographicCamera.right = width / this.orthoScale;
+        this.frontOrthographicCamera.top = height / this.orthoScale;
+        this.frontOrthographicCamera.bottom = -height / this.orthoScale;
+        this.frontOrthographicCamera.updateProjectionMatrix();
+
+        this.topOrthographicCamera.left = -width / this.orthoScale;
+        this.topOrthographicCamera.right = width / this.orthoScale;
+        this.topOrthographicCamera.top = height / this.orthoScale;
+        this.topOrthographicCamera.bottom = -height / this.orthoScale;
+        this.topOrthographicCamera.updateProjectionMatrix();
+
         /*
         const move = new CustomEvent("move", {
           detail: {},
@@ -446,12 +500,39 @@ class SceneController extends EventTarget {
   render() {
     // Only render if ready.
     if (this.isReady) {
+      /**
+       * Fired before render.
+       *
+       * @event SceneController#beforeRender
+       * @type {CustomEvent}
+       */
+      const beforeRender = new CustomEvent("beforeRender", {
+        detail: {},
+      });
+      this.dispatchEvent(beforeRender);
+      let orthographicCamera = false;
+      if (this.useOrthographicCamera) {
+        switch (this.useOrthographicCamera) {
+          case 1:
+            orthographicCamera = this.frontOrthographicCamera;
+            break;
+          case 2:
+            orthographicCamera = this.sideOrthographicCamera;
+            break;
+          case 3:
+            orthographicCamera = this.topOrthographicCamera;
+            break;
+        }
+      }
+      const camera = this.useOrthographicCamera ? orthographicCamera : this.camera;
+      const renderer = this.useOutlineRenderer ? this.outlineRenderer : this.renderer;
+
       this.stats.begin();
-      this.renderer.clear();
-      this.renderer.render(this.scene, this.camera);
+      renderer.clear();
+      renderer.render(this.scene, camera);
       // this.composer.render();
       this.renderer.clearDepth();
-      this.renderer.render(this.helperScene, this.camera);
+      this.renderer.render(this.helperScene, camera);
       this.stats.end();
     }
   }

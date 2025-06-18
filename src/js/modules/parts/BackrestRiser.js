@@ -1,11 +1,12 @@
 import("../../typedef.js");
-import { in2mm, xAxis, yAxis } from "../../util";
+import {in2mm, xAxis, yAxis} from "../../util";
 import Tube from "../Tube";
 import * as THREE from "three";
-import { backrestType, tubeType } from "../../enum.js";
-import { pinOrigin } from "../decorations/Hinge.js";
+import {backrestType, flipUpHandles, tubeType} from "../../enum.js";
+import {pinOrigin} from "../decorations/Hinge.js";
 import Endcap from "../decorations/Endcap.js";
 import BackrestClamp from "../decorations/BackrestClamp.js";
+import Handle from "../decorations/Handle.js";
 
 class BackrestRiser extends Tube {
   constructor(app, seatAngle) {
@@ -58,7 +59,11 @@ class BackrestRiser extends Tube {
 
     this.extend("end", upperBound - hingeSize - in2mm(1));
 
-    this.attach(new Endcap(app, this.getNode(), this.tubeRadius));
+    if (this.app.parameters.flipUpHandles === flipUpHandles.YES) {
+      this.attach(new Handle(app, this.getNode(), this.tubeRadius, seatAngle));
+    } else {
+      this.attach(new Endcap(app, this.getNode(), this.tubeRadius));
+    }
   }
 }
 export default BackrestRiser;

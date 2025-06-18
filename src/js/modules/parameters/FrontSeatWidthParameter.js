@@ -1,7 +1,7 @@
 import("../../typedef.js");
-import { tubeType } from "../../enum.js";
+import {tubeType} from "../../enum.js";
 import Parameter from "../Parameter.js";
-import { in2mm } from "../../util.js";
+import {in2mm} from "../../util.js";
 
 class FrontSeatWidthParameter extends Parameter {
   /**
@@ -30,12 +30,11 @@ class FrontSeatWidthParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = ["seatTaper"];
+    this.dependents = ["seatTaper", "frameTaper"];
   }
 
   constrain(value, name) {
-    value =
-      this.inputParameters.rearSeatWidth - 2 * tubeType.THICK - this.inputParameters.seatTaper;
+    value = this.inputParameters.rearSeatWidth - 2 * tubeType.THICK - this.inputParameters.seatTaper;
 
     value = super.constrain(value);
     return value;

@@ -15,7 +15,7 @@ class RearSeatWidthParameter extends Parameter {
     this.name = "rearSeatWidth";
     this.label = app.config.inputLabels.rearSeatWidth;
     this.unit = '"';
-    this.min = 14;
+    this.min = 13; // 14;
     this.max = 20;
     this.step = 0.5;
     this.default = app.config.defaultInput.rearSeatWidth;
@@ -30,7 +30,11 @@ class RearSeatWidthParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = ["frontSeatWidth", "seatTaper"];
+    this.dependents = [
+      "frontSeatWidth", 
+      "seatTaper",
+      "seatType"
+    ];
   }
 
   constrain(value, name) {

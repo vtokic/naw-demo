@@ -1,7 +1,7 @@
 import("../../typedef");
 import * as THREE from "three";
-import { seatType, tubeType } from "../../enum";
-import { deg2rad, in2mm, rad2deg, xAxis, yAxis, zAxis } from "../../util";
+import {seatType, tubeType} from "../../enum";
+import {deg2rad, in2mm, xAxis, zAxis} from "../../util";
 import Plate from "../Plate";
 import SplineNode from "../SplineNode";
 import Bolt from "../decorations/Bolt";
@@ -17,7 +17,20 @@ class SeatPlate extends Plate {
    */
   constructor(frameNodes, seatAngle, app) {
     super("seat_plate", app);
-    this.plateMaterial = app.assetLibrary.getMaterial("zincSteel");
+    if (this.app.parameters.seatType === seatType.SOFT) {
+      this.plateMaterial = app.assetLibrary.getMaterial("fabricPerforated");
+      this.plateMaterial.normalMap = app.assetLibrary.getTexture("cloth_normals", -0.0075, -0.0075);
+    } else if (this.app.parameters.seatType === seatType.HARD) {
+      const ts = -0.003; // texture scale
+      const tr = -Math.PI / 16; // texture rotation
+      this.plateMaterial = app.assetLibrary.getMaterial("forgedCF");
+      this.plateMaterial.map = app.assetLibrary.getTexture("forgedCF", ts, ts);
+      this.plateMaterial.map.rotation = tr;
+      this.plateMaterial.normalMap = app.assetLibrary.getTexture("forgedCF_normals", ts, ts);
+      this.plateMaterial.normalMap.rotation = tr;
+    } else {
+      this.plateMaterial = app.assetLibrary.getMaterial("zincSteel");
+    }
     this.cornerRadius = in2mm(0.5);
     this.thickness = 4;
 
@@ -26,15 +39,10 @@ class SeatPlate extends Plate {
     let cursor = 0;
 
     const origin = frameNodes[cursor].clone();
-    const originOffset = new THREE.Vector3(
-      -this.cornerRadius,
-      -origin.knot.y,
-      -origin.knot.z /*+this.cornerRadius*/
-    );
+    const originOffset = new THREE.Vector3(-this.cornerRadius, -origin.knot.y, -origin.knot.z /*+this.cornerRadius*/);
     this.nodes.push(adjustToTube(adjust(origin, originOffset)));
 
     origin.controlAfter = origin.knot.clone().add(xAxis().multiplyScalar(5));
-    //origin.controlBefore = origin.knot.clone().add(xAxis().multiplyScalar(5));
     origin.mirrorBefore();
 
     // corner
@@ -67,12 +75,7 @@ class SeatPlate extends Plate {
     this.nodes.push(seatFront);
 
     // front corner
-    this.arc(
-      "front corner",
-      this.cornerRadius,
-      deg2rad(90) - arcAngle,
-      new THREE.Vector3(-1, 0, 0)
-    );
+    this.arc("front corner", this.cornerRadius, deg2rad(90) - arcAngle, new THREE.Vector3(-1, 0, 0));
 
     // push all nodes across the tube
     for (let i = this.nodes.length - 1; i >= 0; i--) {
@@ -129,35 +132,20 @@ class SeatPlate extends Plate {
   }
 
   attachStraps() {
-    const strapGeometry = new THREE.BoxGeometry(
-      25.4,
-      4,
-      this.app.parameters.seatDepth + 4,
-      1,
-      1,
-      10
-    );
+    const strapGeometry = new THREE.BoxGeometry(25.4, 4, this.app.parameters.seatDepth + 4, 1, 1, 10);
 
     const strapMaterial = this.app.assetLibrary.getMaterial("nylon", 0x222222);
     strapMaterial.normalMap = this.app.assetLibrary.getTexture("cloth_normals", 0.5, 1);
     strapMaterial.map = undefined;
 
     const strapMesh = new THREE.Mesh(strapGeometry, strapMaterial);
-    strapMesh.position.set(
-      this.app.parameters.rearSeatWidth / 2 - 100,
-      0,
-      this.app.parameters.seatDepth / 2 + 0.5
-    );
+    strapMesh.position.set(this.app.parameters.rearSeatWidth / 2 - 100, 0, this.app.parameters.seatDepth / 2 + 0.5);
 
     this.attach({
       model: strapMesh.clone(),
     });
 
-    strapMesh.position.set(
-      -(this.app.parameters.rearSeatWidth / 2 - 100),
-      -0.4,
-      this.app.parameters.seatDepth / 2 + 0.5
-    );
+    strapMesh.position.set(-(this.app.parameters.rearSeatWidth / 2 - 100), -0.4, this.app.parameters.seatDepth / 2 + 0.5);
     this.attach({
       model: strapMesh.clone(),
     });
@@ -167,33 +155,21 @@ class SeatPlate extends Plate {
     for (let i = this.nodes.length - 1; i >= 0; i--) {
       if (i % n == 1) {
         if (i < n) {
-          this.attach(
-            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(-8, 0.5, 9)))
-          );
+          this.attach(new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(-8, 0.5, 9))));
         } else {
-          this.attach(
-            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(8, 0.5, -9)))
-          );
+          this.attach(new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(8, 0.5, -9))));
         }
       } else if (i % n == n - 2) {
         if (i < n) {
-          this.attach(
-            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(-8, 0.5, -9)))
-          );
+          this.attach(new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(-8, 0.5, -9))));
         } else {
-          this.attach(
-            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(8, 0.5, 9)))
-          );
+          this.attach(new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(8, 0.5, 9))));
         }
       } else if (i % n == Math.floor(n / 2)) {
         if (i < n) {
-          this.attach(
-            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(-8, 0.5, 0)))
-          );
+          this.attach(new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(-8, 0.5, 0))));
         } else {
-          this.attach(
-            new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(8, 0.5, 0)))
-          );
+          this.attach(new Bolt(this.app, this.nodes[i].knot.clone().add(new THREE.Vector3(8, 0.5, 0))));
         }
       }
     }
@@ -206,11 +182,7 @@ class SeatPlate extends Plate {
     const arcCenter = arcStart.clone().add(xAxis(-1).multiplyScalar(arcRadius));
 
     // tangent target
-    const target = new THREE.Vector3(
-      app.parameters.frontSeatWidth / 2,
-      0,
-      app.parameters.seatDepth
-    );
+    const target = new THREE.Vector3(app.parameters.frontSeatWidth / 2, 0, app.parameters.seatDepth);
 
     // angle from tilt to the direction from arc center to target
     const directAngle = arcCenter.clone().negate().add(target).angleTo(zAxis());
