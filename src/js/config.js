@@ -190,7 +190,7 @@ export const config = {
     },
     {
       name: "brake",
-      url: `${shopifyAssetsUrl || "gltf/"}brake.draco.glb?v2`,
+      url: `${shopifyAssetsUrl || "gltf/"}brake_2025.draco.glb`,
       type: assetType.DRACO,
       options: {},
     },
@@ -208,7 +208,7 @@ export const config = {
     },
     {
       name: "caster",
-      url: `${shopifyAssetsUrl || "gltf/"}caster.draco.glb?v2`,
+      url: `${shopifyAssetsUrl || "gltf/"}caster_2025.draco.glb`,
       type: assetType.DRACO,
       options: {},
     },
@@ -232,13 +232,13 @@ export const config = {
     },
     {
       name: "footrest",
-      url: `${shopifyAssetsUrl || "gltf/"}footrest.draco.glb`,
+      url: `${shopifyAssetsUrl || "gltf/"}footrest_2025.draco.glb`,
       type: assetType.DRACO,
       options: {},
     },
     {
       name: "hinge",
-      url: `${shopifyAssetsUrl || "gltf/"}hinge.draco.glb`,
+      url: `${shopifyAssetsUrl || "gltf/"}hinge_2025.draco.glb`,
       type: assetType.DRACO,
       options: {},
     },
@@ -250,7 +250,7 @@ export const config = {
     },
     {
       name: "mainframe",
-      url: `${shopifyAssetsUrl || "gltf/"}mainframe.draco.glb`,
+      url: `${shopifyAssetsUrl || "gltf/"}mainframe_2025.draco.glb`,
       type: assetType.DRACO,
       options: {},
     },
@@ -268,7 +268,7 @@ export const config = {
     },
     {
       name: "wheel",
-      url: `${shopifyAssetsUrl || "gltf/"}wheel.draco.glb`,
+      url: `${shopifyAssetsUrl || "gltf/"}wheel_2025.draco.glb`,
       type: assetType.DRACO,
       options: {},
     },
