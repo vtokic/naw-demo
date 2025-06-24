@@ -469,6 +469,96 @@ class Configurator extends EventTarget {
     });
   }
 
+  /**
+   * Export a screenshot from a specific camera angle
+   * @param {string} viewName - Camera position name from inputGroup or predefined views
+   * @param {Object} options - Screenshot options (width OR height, format, quality)
+   * @param {number} [options.width] - Desired width (height will be calculated to maintain aspect ratio)
+   * @param {number} [options.height] - Desired height (width will be calculated to maintain aspect ratio)
+   * @param {string} [options.format='image/png'] - Image format
+   * @param {number} [options.quality=1.0] - Image quality (0-1)
+   * @returns {Promise<string>} - Base64 data URL of the screenshot
+   */
+  async exportScreenshot(viewName = 'ALL', options = {}) {
+    const {
+      format = 'image/png',
+      quality = 1.0
+    } = options;
+
+    // Get current canvas dimensions to calculate aspect ratio
+    const currentWidth = this.stage.renderer.domElement.width;
+    const currentHeight = this.stage.renderer.domElement.height;
+    const aspectRatio = currentWidth / currentHeight;
+
+    // Calculate final dimensions based on provided options
+    let finalWidth, finalHeight;
+    
+    if (options.width !== undefined) {
+      // Width provided - calculate height to maintain aspect ratio
+      finalWidth = options.width;
+      finalHeight = Math.round(options.width / aspectRatio);
+    } else if (options.height !== undefined) {
+      // Height provided - calculate width to maintain aspect ratio
+      finalHeight = options.height;
+      finalWidth = Math.round(options.height * aspectRatio);
+    } else {
+      // No dimensions provided - use current canvas size
+      finalWidth = currentWidth;
+      finalHeight = currentHeight;
+    }
+
+    // Store current camera state, renderer size, and background
+    const originalCamera = this.stage.camera.position.clone();
+    const originalTarget = this.stage.controls.target.clone();
+    const originalSize = { width: currentWidth, height: currentHeight };
+    const originalBackground = this.stage.scene.background;
+
+    try {
+      // Set camera to desired position if it exists in config
+      if (this.config.cameraPositions[viewName]) {
+        const position = this.config.cameraPositions[viewName];
+        this.stage.camera.position.copy(position.camera);
+        this.stage.controls.target.copy(position.target);
+        this.stage.controls.update();
+      }
+
+      // Temporarily resize renderer if needed
+      if (finalWidth !== currentWidth || finalHeight !== currentHeight) {
+        this.stage.renderer.setSize(finalWidth, finalHeight, false);
+        this.stage.camera.aspect = finalWidth / finalHeight;
+        this.stage.camera.updateProjectionMatrix();
+      }
+
+      // Set background color for screenshot
+      this.stage.scene.background = new THREE.Color(0xcccccc);
+
+      // Render the scene
+      this.stage.render();
+
+      // Get screenshot from canvas
+      const screenshot = this.stage.renderer.domElement.toDataURL(format, quality);
+
+      return screenshot;
+
+    } finally {
+      // Restore original background
+      this.stage.scene.background = originalBackground;
+
+      // Restore original renderer size
+      if (finalWidth !== originalSize.width || finalHeight !== originalSize.height) {
+        this.stage.renderer.setSize(originalSize.width, originalSize.height, false);
+        this.stage.camera.aspect = originalSize.width / originalSize.height;
+        this.stage.camera.updateProjectionMatrix();
+      }
+
+      // Restore original camera state
+      this.stage.camera.position.copy(originalCamera);
+      this.stage.controls.target.copy(originalTarget);
+      this.stage.controls.update();
+      this.stage.render();
+    }
+  }
+
   constraint(data, rollback) {
     /**
      * Fired when the library starts loading assets.
