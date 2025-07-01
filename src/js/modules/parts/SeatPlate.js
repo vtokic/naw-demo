@@ -1,6 +1,6 @@
 import("../../typedef");
 import * as THREE from "three";
-import {seatType, tubeType} from "../../enum";
+import {color, seatType, tubeType} from "../../enum";
 import {deg2rad, in2mm, xAxis, zAxis} from "../../util";
 import Plate from "../Plate";
 import SplineNode from "../SplineNode";
@@ -29,7 +29,14 @@ class SeatPlate extends Plate {
       this.plateMaterial.normalMap = app.assetLibrary.getTexture("forgedCF_normals", ts, ts);
       this.plateMaterial.normalMap.rotation = tr;
     } else {
-      this.plateMaterial = app.assetLibrary.getMaterial("zincSteel");
+      const ts = -0.02; // texture scale
+      const surfaceImperfectionsRoughness = app.assetLibrary.getTexture("surface_imperfections_roughness", ts, ts);
+      const surfaceImperfectionsNormals = app.assetLibrary.getTexture("surface_imperfections_normals", ts, ts);
+      this.plateMaterial = app.assetLibrary.getMaterial("powderCoatMatte", color.POWDER_BLACK);
+      this.plateMaterial.normalMap = surfaceImperfectionsNormals;
+      this.plateMaterial.roughnessMap = surfaceImperfectionsRoughness;
+      this.plateMaterial.clearcoat = 0;
+      this.plateMaterial.clearcoatRoughness = 0.1;
     }
     this.cornerRadius = in2mm(0.5);
     this.thickness = 4;

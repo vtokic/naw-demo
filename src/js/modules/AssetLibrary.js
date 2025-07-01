@@ -489,6 +489,21 @@ class AssetLibrary extends EventTarget {
     aluGlitter.needsUpdate = true;
     this.storeMaterial("aluGlitter", aluGlitter);
 
+    // tomicBlack
+    const tomicBlack = new THREE.MeshPhysicalMaterial({
+      color: color.TOMIC_BLACK,
+      side: THREE.FrontSide,
+      metalness: 1,
+      roughness: 0.3,
+      normalMap: this.getTexture("rough_normals", 1 * s, 1 * s),
+      clearcoat: 0.5,
+      clearcoatRoughness: 0,
+    });
+    tomicBlack.customScale = 0.1;
+    tomicBlack.envMapIntensity = 1;
+    tomicBlack.needsUpdate = true;
+    this.storeMaterial("tomicBlack", tomicBlack);
+
     // aluGloss
     const aluGloss = new THREE.MeshPhysicalMaterial({
       color: color.ANODIZED_BLACK,

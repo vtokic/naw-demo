@@ -17,7 +17,7 @@ class FrameTaperParameter extends Parameter {
     this.unit = '"';
     this.min = 0;
     this.max = 4;
-    this.step = 0.25;
+    this.step = 0.5;
     this.default = app.config.defaultInput.seatTaper;
     this.labels = (() => {
       const array = [];
@@ -37,7 +37,7 @@ class FrameTaperParameter extends Parameter {
     if (+this.inputParameters.frameType === frameType.SQUARE) {
       value = in2mm(0);
     } else if (value === 0) {
-      value = in2mm(0.25);
+      value = in2mm(0.5);
     }
 
     if (+this.inputParameters.frontSeatWidth - value < in2mm(8)) {

@@ -11,6 +11,10 @@ class MaterialControls {
         exclude: [],
       },
       [inputGroup.FRAME]: {
+        singleInclude: [
+          {groupname: "decoration_caster", partname: "wing"},
+          {groupname: "decoration_caster", partname: "endcap"},
+        ],
         include: ["tube_main_frame", "tube_seat_sling", "tube_support_frame"],
         exclude: ["tube_hinge_bar", "decoration_hinge", "decoration_brake", "decoration_lapstacker", "decoration_caster"],
       },
@@ -170,8 +174,8 @@ class MaterialControls {
           color: new THREE.Color(color.POWDER_PURPLE),
         },
         custom: {
-          materialName: "aluGlitter",
-          color: new THREE.Color(color.ANODIZED_PURPLE),
+          materialName: "tomicBlack",
+          color: new THREE.Color(color.TOMIC_BLACK),
         },
       },
       color2: {
@@ -304,13 +308,16 @@ class MaterialControls {
           let filter = true;
           let excluded = false;
           object3D.traverseAncestors((ancestor) => {
-            if (ancestor.isGroup && group.exclude.indexOf(ancestor.name) > -1) {
+            if (ancestor.isGroup && group.singleInclude && group.singleInclude.some((include) => include.partname === object3D.name) && group.singleInclude.some((include) => include.groupname === ancestor.name)) {
+              filter = true;
+            } else if (ancestor.isGroup && group.exclude.indexOf(ancestor.name) > -1) {
               filter = true;
               excluded = true;
             } else if (ancestor.isGroup && !excluded && group.include.indexOf(ancestor.name) > -1) {
               filter = false;
             }
           });
+
           if (filter) {
             object3D.oldMaterial = object3D.material;
             object3D.material = app.assetLibrary.getMaterial("silouette");

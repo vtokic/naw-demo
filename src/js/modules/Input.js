@@ -1,7 +1,7 @@
 import("../typedef.js");
 
 import {handrimType, inputGroup, paintGroup, tubeType, seatType, footrestType, frameType} from "../enum.js";
-import {compare} from "../util.js";
+import {compare, in2mm} from "../util.js";
 
 /**
  * Input class manages form input elements for the wheelchair configurator.
@@ -352,7 +352,11 @@ class Input {
       if (e.target.id === "frameType") {
         this.app.parameters.rearSeatWidth.set(this.app.parameters.rearSeatWidth.value);
         this.app.parameters.seatTaper.set(this.app.parameters.seatTaper.value);
-        this.app.parameters.frameTaper.set(this.app.parameters.frameTaper.value);
+        if (this.app.parameters.frameType !== frameType.SQUARE && inputBefore.frameType === frameType.SQUARE) {
+          this.app.parameters.frameTaper.set(in2mm(1.5)); // Default taper for non-square frames
+        } else {
+          this.app.parameters.frameTaper.set(this.app.parameters.frameTaper.value);
+        }
       }
     }
 
