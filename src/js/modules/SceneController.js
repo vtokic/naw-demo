@@ -367,9 +367,13 @@ class SceneController extends EventTarget {
         this.garbageCollector.rememberDisposable(renderer);
 
         // Set up click handler for canvas swapping
-        container.addEventListener("click", () => this.swapCanvas(type));
         this.garbageCollector.addListener({
           target: container,
+          event: "click",
+          listener: () => this.swapCanvas(type),
+        });
+        this.garbageCollector.addListener({
+          target: document.getElementById(`toggle-${type}`),
           event: "click",
           listener: () => this.swapCanvas(type),
         });
@@ -402,11 +406,13 @@ class SceneController extends EventTarget {
       this.garbageCollector.rememberDisposable(renderer);
       this.garbageCollector.rememberDisposable(renderer);
 
-      perspectiveContainer.addEventListener("click", () =>
-        this.swapCanvas("perspective")
-      );
       this.garbageCollector.addListener({
         target: perspectiveContainer,
+        event: "click",
+        listener: () => this.swapCanvas("perspective"),
+      });
+      this.garbageCollector.addListener({
+        target: document.getElementById(`toggle-perspective`),
         event: "click",
         listener: () => this.swapCanvas("perspective"),
       });

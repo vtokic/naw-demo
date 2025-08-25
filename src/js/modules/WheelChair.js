@@ -890,6 +890,7 @@ class WheelChair {
       },
     });
 
+    /*
     app.garbageCollector.addListener({
       target: document.getElementById("togglePerspective"),
       event: "click",
@@ -924,6 +925,7 @@ class WheelChair {
         app.stage?.render();
       },
     });
+    */
   }
 
   getModel() {
