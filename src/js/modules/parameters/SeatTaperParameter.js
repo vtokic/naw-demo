@@ -1,6 +1,6 @@
 import("../../typedef.js");
-import { frameType, tubeType } from "../../enum.js";
-import { in2mm } from "../../util.js";
+import {frameType, tubeType} from "../../enum.js";
+import {in2mm} from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class SeatTaperParameter extends Parameter {
@@ -34,10 +34,7 @@ class SeatTaperParameter extends Parameter {
 
   constrain(value, from) {
     if (from === "frontSeatWidth") {
-      value =
-        this.inputParameters.rearSeatWidth -
-        2 * tubeType.THICK -
-        this.inputParameters.frontSeatWidth;
+      value = this.inputParameters.rearSeatWidth - 2 * tubeType.THICK - this.inputParameters.frontSeatWidth;
     }
 
     if (+this.inputParameters.frameType === frameType.YTAPER) {

@@ -352,20 +352,17 @@ class Input {
       if (e.target.id === "frameType") {
         this.app.parameters.rearSeatWidth.set(this.app.parameters.rearSeatWidth.value);
         this.app.parameters.seatTaper.set(this.app.parameters.seatTaper.value);
-        if (this.app.parameters.frameType !== frameType.SQUARE && inputBefore.frameType === frameType.SQUARE) {
-          this.app.parameters.frameTaper.set(in2mm(1.5)); // Default taper for non-square frames
-        } else {
-          this.app.parameters.frameTaper.set(this.app.parameters.frameTaper.value);
-        }
       }
     }
 
     // handle footrest type constraint
-    if (e.target.id === "frameType" || e.target.id === "frameTaper" || e.target.id === "footrestType") {
+    /*
+    if (e.target.id === "frameType" || e.target.id === "frontFrameWidth" || e.target.id === "footrestType") {
       if (this.app.parameters.frameType === frameType.VTAPER && this.app.parameters.frameTaper.imperial > this.app.config.footrestTaperThreshold) {
         this.app.parameters.footrestType = footrestType.PLATE;
       }
     }
+    */
 
     // handle seat type constraint
     if (e.target.id === "rearSeatWidth" || e.target.id === "seatDepth" || e.target.id === "seatType") {
@@ -408,6 +405,7 @@ class Input {
         if (
           key !== e.target.id &&
           key !== "frontSeatWidth" && // frontSeatWidth has been disabled
+          key !== "frameTaper" && // frameTaper is now a calculated dependent parameter
           !(e.target.id === "supportFrame" && key === "supportFramePresent")
         ) {
           const unit = this.app.parameters[key]?.unit || "";

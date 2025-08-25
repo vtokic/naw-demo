@@ -559,13 +559,15 @@ class AssetLibrary extends EventTarget {
     this.storeMaterial("rubberGloss", rubberGloss);
 
     // rubberLining
+    const liningNormal = this.getTexture("lining_normals", 0.1, 0.1);
+    liningNormal.rotation = Math.PI / 3; // Rotate the normal map to align with the lining texture
     const rubberLining = new THREE.MeshPhysicalMaterial({
       color: color.RUBBER,
       side: THREE.FrontSide,
       metalness: 0,
       roughness: 0.8,
       roughnessMap: surfaceImperfectionsRoughness,
-      normalMap: this.getTexture("lining_normals", 150, 150),
+      normalMap: liningNormal,
     });
     rubberLining.envMapIntensity = 1;
     rubberLining.needsUpdate = true;
@@ -714,7 +716,7 @@ class AssetLibrary extends EventTarget {
       side: THREE.FrontSide,
       metalness: 0.5,
       roughness: 0,
-      normalMap: this.getTexture("rough_normals", 3, 6),
+      normalMap: this.getTexture("rough_normals", 0.003, 0.006),
       roughnessMap: surfaceImperfectionsRoughness,
     });
     roughABS.envMapIntensity = 1;

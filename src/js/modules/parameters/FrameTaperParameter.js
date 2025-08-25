@@ -5,6 +5,8 @@ import Parameter from "../Parameter.js";
 
 class FrameTaperParameter extends Parameter {
   /**
+   * `Number` The frame width tapering calculated from frontSeatWidth - frontFrameWidth.
+   * This is now a calculated dependent parameter, not a user input.
    *
    * @param {InputParameters} inputParameters
    */
@@ -17,8 +19,8 @@ class FrameTaperParameter extends Parameter {
     this.unit = '"';
     this.min = 0;
     this.max = 4;
-    this.step = 0.5;
-    this.default = app.config.defaultInput.seatTaper;
+    this.step = 0.25;
+    this.default = app.config.defaultInput.frameTaper;
     this.labels = (() => {
       const array = [];
       for (let i = this.min; i <= this.max; i += this.step) {
@@ -30,22 +32,13 @@ class FrameTaperParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = ["rearSeatWidth"];
+    this.dependents = ["rearSeatWidth", "frontFrameWidth"];
   }
 
-  constrain(value) {
-    if (+this.inputParameters.frameType === frameType.SQUARE) {
-      value = in2mm(0);
-    } else if (value === 0) {
-      value = in2mm(0.5);
-    }
-
-    if (+this.inputParameters.frontSeatWidth - value < in2mm(8)) {
-      value = +this.inputParameters.frontSeatWidth - in2mm(8);
-    }
-
+  constrain(value, name) {
+    // Calculate frameTaper from frontSeatWidth - frontFrameWidth
+    value = +this.inputParameters.frontSeatWidth - +this.inputParameters.frontFrameWidth;
     value = super.constrain(value);
-
     return value;
   }
 }

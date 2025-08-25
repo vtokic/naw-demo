@@ -1,9 +1,9 @@
 import("../typedef");
 import * as THREE from "three";
-import { LoopSubdivision } from "three-subdivide";
+import {LoopSubdivision} from "three-subdivide";
 import SplineNode from "./SplineNode";
 import VectorHelper from "./helpers/VectorHelper.js";
-import { deg2rad, in2mm, yAxis, zAxis } from "../util.js";
+import {deg2rad, in2mm, yAxis, zAxis} from "../util.js";
 import * as BufferGeometryUtils from "three/addons/utils/BufferGeometryUtils.js";
 
 class Plate {
@@ -85,18 +85,8 @@ class Plate {
    * @returns {THREE.CubicBezierCurve3}  `THREE.CubicBezierCurve3` generated curve.
    */
   createCurveSegment(nodeIN, nodeOUT) {
-    const curvePoints = [
-      nodeIN.knot.clone(),
-      nodeIN.controlAfter.clone(),
-      nodeOUT.controlBefore.clone(),
-      nodeOUT.knot.clone(),
-    ];
-    const curveSegment = new THREE.CubicBezierCurve3(
-      curvePoints[0],
-      curvePoints[1],
-      curvePoints[2],
-      curvePoints[3]
-    );
+    const curvePoints = [nodeIN.knot.clone(), nodeIN.controlAfter.clone(), nodeOUT.controlBefore.clone(), nodeOUT.knot.clone()];
+    const curveSegment = new THREE.CubicBezierCurve3(curvePoints[0], curvePoints[1], curvePoints[2], curvePoints[3]);
     return curveSegment;
   }
 
@@ -109,14 +99,7 @@ class Plate {
     const plateShape = new THREE.Shape();
     plateShape.moveTo(this.nodes[0].knot.x, this.nodes[0].knot.z);
     for (let n = 1; n < this.nodes.length; n++) {
-      plateShape.bezierCurveTo(
-        this.nodes[n - 1].controlAfter.x,
-        this.nodes[n - 1].controlAfter.z,
-        this.nodes[n].controlBefore.x,
-        this.nodes[n].controlBefore.z,
-        this.nodes[n].knot.x,
-        this.nodes[n].knot.z
-      );
+      plateShape.bezierCurveTo(this.nodes[n - 1].controlAfter.x, this.nodes[n - 1].controlAfter.z, this.nodes[n].controlBefore.x, this.nodes[n].controlBefore.z, this.nodes[n].knot.x, this.nodes[n].knot.z);
     }
     plateShape.autoClose = true;
     return new THREE.Shape(plateShape.extractPoints(pointcount).shape);
@@ -145,15 +128,9 @@ class Plate {
   extend(label, distance) {
     const previousNode = this.nodes[this.nodes.length - 1];
     const unitDirection = previousNode.getOrientation();
-    const knot = new THREE.Vector3()
-      .copy(previousNode.knot)
-      .add(unitDirection.clone().multiplyScalar(distance));
-    const controlBefore = new THREE.Vector3()
-      .copy(previousNode.knot)
-      .add(unitDirection.clone().multiplyScalar(distance - 1));
-    const controlAfter = new THREE.Vector3()
-      .copy(previousNode.knot)
-      .add(unitDirection.clone().multiplyScalar(distance + 1));
+    const knot = new THREE.Vector3().copy(previousNode.knot).add(unitDirection.clone().multiplyScalar(distance));
+    const controlBefore = new THREE.Vector3().copy(previousNode.knot).add(unitDirection.clone().multiplyScalar(distance - 1));
+    const controlAfter = new THREE.Vector3().copy(previousNode.knot).add(unitDirection.clone().multiplyScalar(distance + 1));
 
     const node = new SplineNode(label, knot, controlBefore, controlAfter);
     this.nodes.push(node);
@@ -191,10 +168,7 @@ class Plate {
 
     const A = new THREE.Vector2(1, 0);
     const B = new THREE.Vector2(1, f);
-    const C = new THREE.Vector2(
-      Math.cos(angle) + f * Math.sin(angle),
-      Math.sin(angle) - f * Math.cos(angle)
-    );
+    const C = new THREE.Vector2(Math.cos(angle) + f * Math.sin(angle), Math.sin(angle) - f * Math.cos(angle));
     const D = new THREE.Vector2(Math.cos(angle), Math.sin(angle));
 
     // convert 2D to radial coordinates
@@ -204,9 +178,9 @@ class Plate {
     //// -- Barney
 
     // const Ar = { angle: 0, distance: 1 }; // identity
-    const Br = { angle: A.angleTo(B), distance: B.length() };
-    const Cr = { angle: A.angleTo(C), distance: C.length() };
-    const Dr = { angle: A.angleTo(D), distance: D.length() };
+    const Br = {angle: A.angleTo(B), distance: B.length()};
+    const Cr = {angle: A.angleTo(C), distance: C.length()};
+    const Dr = {angle: A.angleTo(D), distance: D.length()};
 
     // apply radial coordinates as transformations of
     // the previousNode.knot around the rotationAxis through the arcCenter
@@ -223,42 +197,17 @@ class Plate {
     */
 
     // this will apply to the previousNode.controlAfter point
-    const firstControl = previousNode.knot
-      .clone()
-      .add(toOrigin)
-      .applyAxisAngle(rotationAxis, Br.angle)
-      .multiplyScalar(Br.distance)
-      .add(arcCenter);
+    const firstControl = previousNode.knot.clone().add(toOrigin).applyAxisAngle(rotationAxis, Br.angle).multiplyScalar(Br.distance).add(arcCenter);
     previousNode.controlAfter = firstControl;
 
     // this will become the controlBefore of the new node
-    const secondControl = previousNode.knot
-      .clone()
-      .add(toOrigin)
-      .applyAxisAngle(rotationAxis, Cr.angle)
-      .multiplyScalar(Cr.distance)
-      .add(arcCenter);
+    const secondControl = previousNode.knot.clone().add(toOrigin).applyAxisAngle(rotationAxis, Cr.angle).multiplyScalar(Cr.distance).add(arcCenter);
 
     // this will become the knot of the new node
-    const secondKnot = previousNode.knot
-      .clone()
-      .add(toOrigin)
-      .applyAxisAngle(rotationAxis, Dr.angle)
-      .multiplyScalar(Dr.distance)
-      .add(arcCenter);
+    const secondKnot = previousNode.knot.clone().add(toOrigin).applyAxisAngle(rotationAxis, Dr.angle).multiplyScalar(Dr.distance).add(arcCenter);
 
-    new VectorHelper(
-      arcCenter.clone().negate().add(previousNode.knot.clone()),
-      arcCenter,
-      0xffffff,
-      this.app
-    );
-    new VectorHelper(
-      arcCenter.clone().negate().add(secondKnot.clone()),
-      arcCenter,
-      0xffffff,
-      this.app
-    );
+    new VectorHelper(arcCenter.clone().negate().add(previousNode.knot.clone()), arcCenter, 0xffffff, this.app);
+    new VectorHelper(arcCenter.clone().negate().add(secondKnot.clone()), arcCenter, 0xffffff, this.app);
 
     const node = new SplineNode(label, secondKnot, secondControl);
     this.nodes.push(node);
@@ -325,9 +274,7 @@ class Plate {
       if (this.splineHelper) {
         // debug spline
         const curveMaterial = this.assetLibrary.getMaterial("splineLine");
-        const curveGeometry = new THREE.BufferGeometry().setFromPoints(
-          shape.extractPoints(50).shape
-        );
+        const curveGeometry = new THREE.BufferGeometry().setFromPoints(shape.extractPoints(50).shape);
         curveGeometry.rotateX(deg2rad(90));
         const curveMesh = new THREE.LineSegments(curveGeometry, curveMaterial);
         curveMesh.computeLineDistances();
@@ -340,7 +287,7 @@ class Plate {
           debugGroup.add(this.nodes[n].getDebug(this.assetLibrary));
         }
       }
-      return [group, debugGroup];
+      return [group, debugGroup, {mesh, geometry, material: this.plateMaterial}];
     }
 
     return [group];

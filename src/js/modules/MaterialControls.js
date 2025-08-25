@@ -104,8 +104,9 @@ class MaterialControls {
           partname: ["mount"],
         },
         {
-          groupname: "decoration_footrest",
-          partname: ["tube", "clamp", "plate", "loop"],
+          groupname: "decoration_footrest2",
+          // partname: ["tube", "clamp", "plate", "plateS", "plateM", "plateL", "loop", "loopS", "loopM", "loopL"],
+          partname: ["clamp", "plate", "plateS", "plateM", "plateL", "loop", "loopS", "loopM", "loopL"],
         },
         {
           groupname: "tube_footrest_frame",
@@ -402,6 +403,8 @@ class MaterialControls {
     });
 
     this.app.stage.render();
+    // Also re-render sidebar cameras (especially perspective) when paint changes
+    this.app.stage.renderOrthographicCameras();
   }
 
   rainbow() {

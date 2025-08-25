@@ -1,6 +1,7 @@
 import("../../typedef.js");
 import {deg2rad, in2mm, origin, xAxis, yAxis, zAxis} from "../../util";
 import DistanceHelper from "../helpers/DistanceHelper.js";
+import AngleHelper from "../helpers/AngleHelper.js";
 import Tube from "../Tube";
 import * as THREE from "three";
 import Hinge from "../decorations/Hinge.js";
@@ -28,11 +29,16 @@ class MainFrame extends Tube {
 
     // 'MainFrameExtension' decorator length (mm)
     const extensionLength = 242.7;
+    this.extensionLength = 242.7;
 
     // how much should the decorator extend beyond the rear edge of the seat
     const rearSeatOffset = in2mm(3);
 
-    const [tubeOriginOffset, seatAngle] = this.setOrigin(extensionLength, rearSeatOffset, app);
+    const [tubeOriginOffset, seatAngle] = this.setOrigin(
+      extensionLength,
+      rearSeatOffset,
+      app
+    );
 
     /**
      * Distance from origin to the first spline node in mm
@@ -46,8 +52,6 @@ class MainFrame extends Tube {
      */
     this.seatAngle = seatAngle;
 
-    this.dimensionHelpers(app);
-
     // attach the tube extension and align it with the tube
     this.attach(new MainFrameExtension(app, this.nodes[this.nodes.length - 1]));
 
@@ -60,7 +64,8 @@ class MainFrame extends Tube {
     this.taperAngle = taperAngle;
 
     // adjust frame extension to be a projection on the Y,Z plane
-    const frameDepthExtension = app.parameters.frameDepthExtension / Math.cos(taperAngle);
+    const frameDepthExtension =
+      app.parameters.frameDepthExtension / Math.cos(taperAngle);
     const remainingFrameDepth = tangentLength + frameDepthExtension;
 
     // taper to front (10% of distance to front arc)
@@ -76,12 +81,24 @@ class MainFrame extends Tube {
     this.extend("seat depth", remainingFrameDepth * 0.9 - frameDepthExtension);
 
     // attach brake
-    const brake = new Brake(app, this.getNode(), this.getNode(-1), this.seatAngle);
+    const brake = new Brake(
+      app,
+      this.getNode(),
+      this.getNode(-1),
+      this.seatAngle
+    );
     this.attach(brake);
 
     // attach lapstacker
     if (+app.parameters.lapstacker === lapstacker.YES) {
-      this.attach(new Lapstacker(app, this.getNode(), this.seatAngle, brake.attachmentPoint));
+      this.attach(
+        new Lapstacker(
+          app,
+          this.getNode(),
+          this.seatAngle,
+          brake.attachmentPoint
+        )
+      );
     }
 
     // extend to front arc
@@ -107,7 +124,10 @@ class MainFrame extends Tube {
     this.attach(caster);
     this.casterNode = caster.wingNode;
 
-    if (+app.parameters.frameType === frameType.VTAPER && +app.parameters.frameTaper > 0) {
+    if (
+      +app.parameters.frameType === frameType.VTAPER &&
+      +app.parameters.frameTaper > 0
+    ) {
       // vtaper correction must be done after the entire leg is generated
       // take the last four nodes
       const arcnodes = this.nodes.slice(-4);
@@ -149,6 +169,8 @@ class MainFrame extends Tube {
     }
 
     this.attach(new TubeClamp(app, this.getNode(), this.frameTaperAngle));
+
+    this.dimensionHelpers(app);
   }
 
   /**
@@ -173,8 +195,16 @@ class MainFrame extends Tube {
 
     // set the spline origin
     super.setOrigin(
-      new THREE.Vector3(offsetX, Math.sin(seatAngle) * tubeOriginOffset, Math.cos(seatAngle) * tubeOriginOffset),
-      new THREE.Vector3(offsetX, Math.sin(seatAngle) * app.parameters.seatDepth, Math.cos(seatAngle) * app.parameters.seatDepth)
+      new THREE.Vector3(
+        offsetX,
+        Math.sin(seatAngle) * tubeOriginOffset,
+        Math.cos(seatAngle) * tubeOriginOffset
+      ),
+      new THREE.Vector3(
+        offsetX,
+        Math.sin(seatAngle) * app.parameters.seatDepth,
+        Math.cos(seatAngle) * app.parameters.seatDepth
+      )
     );
 
     this.nodes[this.nodes.length - 1].stubAfter();
@@ -194,13 +224,21 @@ class MainFrame extends Tube {
     const arcStart = this.getNode().knot;
 
     // arc center
-    const arcCenter = arcStart.clone().add(xAxis(-1).multiplyScalar(this.arcRadius));
+    const arcCenter = arcStart
+      .clone()
+      .add(xAxis(-1).multiplyScalar(this.arcRadius));
 
     // tangent target
     const target = new THREE.Vector3(
       (app.parameters.frontSeatWidth + tubeType.THICK) / 2,
-      Math.sin(this.seatAngle) * (app.parameters.seatDepth + app.parameters.frameDepthExtension + in2mm(4.5)),
-      Math.cos(this.seatAngle) * (app.parameters.seatDepth + app.parameters.frameDepthExtension + in2mm(4.5))
+      Math.sin(this.seatAngle) *
+        (app.parameters.seatDepth +
+          app.parameters.frameDepthExtension +
+          in2mm(4.5)),
+      Math.cos(this.seatAngle) *
+        (app.parameters.seatDepth +
+          app.parameters.frameDepthExtension +
+          in2mm(4.5))
     );
 
     // angle from tilt to the direction from arc center to target
@@ -220,17 +258,24 @@ class MainFrame extends Tube {
     const adjacentAngle = Math.acos(adjacent / hypotenuse);
 
     // extention projected length
-    let extentionLength = new THREE.Vector2(Math.sin(this.seatAngle) * app.parameters.frameDepthExtension, Math.cos(this.seatAngle) * app.parameters.frameDepthExtension).length();
+    let extentionLength = new THREE.Vector2(
+      Math.sin(this.seatAngle) * app.parameters.frameDepthExtension,
+      Math.cos(this.seatAngle) * app.parameters.frameDepthExtension
+    ).length();
 
     // arc tangent passing through the target is the oposing leg
-    const tangentLength = hypotenuse * Math.sin(adjacentAngle) - extentionLength - in2mm(4.5);
+    const tangentLength =
+      hypotenuse * Math.sin(adjacentAngle) - extentionLength - in2mm(4.5);
 
     // derive the direction of the tangent relative to the original node direction
     const arcAngle = Math.PI / 2 - adjacentAngle - directAngle;
 
     if (!+app.parameters.seatTaper) {
       this.extend("taper arc fillin", in2mm(1));
-      return [0, arcStart.distanceTo(target) - extentionLength - in2mm(4.5 + 1)];
+      return [
+        0,
+        arcStart.distanceTo(target) - extentionLength - in2mm(4.5 + 1),
+      ];
     } else {
       this.arc("taper arc", arcAngle, xAxis(-1));
     }
@@ -244,24 +289,38 @@ class MainFrame extends Tube {
    */
   buildFrontArc(app) {
     // project the taper angle on the X,Z plane
-    const taperProjection = Math.atan(Math.tan(this.seatAngle) / Math.cos(this.taperAngle));
+    const taperProjection = Math.atan(
+      Math.tan(this.seatAngle) / Math.cos(this.taperAngle)
+    );
 
-    const frameCompoundAngle = Math.atan(Math.tan(app.parameters.frontAngle) * Math.cos(taperProjection));
+    const frameCompoundAngle = Math.atan(
+      Math.tan(app.parameters.frontAngle) * Math.cos(taperProjection)
+    );
     const arcAngle = this.seatAngle + frameCompoundAngle;
 
-    const arcOrientation = this.nodes[this.nodes.length - 1].getOrientation().applyAxisAngle(xAxis(1), arcAngle).applyAxisAngle(zAxis(1), this.taperAngle);
+    const arcOrientation = this.nodes[this.nodes.length - 1]
+      .getOrientation()
+      .applyAxisAngle(xAxis(1), arcAngle)
+      .applyAxisAngle(zAxis(1), this.taperAngle);
 
     if (+app.parameters.frameType === frameType.YTAPER) {
-      arcOrientation.applyAxisAngle(this.nodes[this.nodes.length - 1].getOrientation(), deg2rad(-15));
+      arcOrientation.applyAxisAngle(
+        this.nodes[this.nodes.length - 1].getOrientation(),
+        deg2rad(-15)
+      );
     } else if (+app.parameters.frameType === frameType.VTAPER) {
       // arcstart node
       const arcStart = this.getNode(-2);
 
-      const ySpan = arcStart.knot.y + app.parameters.rearSeatHeight - in2mm(6.5);
+      const ySpan =
+        arcStart.knot.y + app.parameters.rearSeatHeight - in2mm(6.5);
       const xSpan = app.parameters.frameTaper / 2;
       this.frameTaperAngle = Math.atan(xSpan / ySpan);
 
-      arcOrientation.applyAxisAngle(this.nodes[this.nodes.length - 1].getOrientation(), -this.frameTaperAngle);
+      arcOrientation.applyAxisAngle(
+        this.nodes[this.nodes.length - 1].getOrientation(),
+        -this.frameTaperAngle
+      );
     }
 
     this.arc("front arc", arcAngle, arcOrientation);
@@ -315,13 +374,17 @@ class MainFrame extends Tube {
       });
       // bah, close enough, nudge it into position
       const node = this.getNode();
-      node.setOrientation(zAxis().applyAxisAngle(xAxis(), app.parameters.frontAngle));
+      node.setOrientation(
+        zAxis().applyAxisAngle(xAxis(), app.parameters.frontAngle)
+      );
     } else if (+app.parameters.frameType === frameType.VTAPER) {
       // vtaper correction must be done after the entire leg is generated
     } else {
       // bah, close enough, nudge it into position
       const node = this.getNode();
-      node.setOrientation(zAxis().applyAxisAngle(xAxis(), app.parameters.frontAngle));
+      node.setOrientation(
+        zAxis().applyAxisAngle(xAxis(), app.parameters.frontAngle)
+      );
     }
   }
 
@@ -332,70 +395,140 @@ class MainFrame extends Tube {
   dimensionHelpers(app) {
     // seat depth
     new DistanceHelper(
-      false,
+      true,
       [
-        xAxis()
-          .multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 250)
-          .add(yAxis().multiplyScalar(tubeType.THICK / 2)),
+        origin().add(
+          yAxis().applyAxisAngle(xAxis(-1), this.seatAngle).multiplyScalar(500)
+        ),
         zAxis()
           .applyAxisAngle(xAxis(-1), this.seatAngle)
           .multiplyScalar(app.parameters.seatDepth)
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 250))
-          .add(yAxis().multiplyScalar(tubeType.THICK / 2)),
-        zAxis()
-          .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension)
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 250))
-          .add(yAxis().multiplyScalar(tubeType.THICK / 2)),
+          .add(
+            yAxis()
+              .applyAxisAngle(xAxis(-1), this.seatAngle)
+              .multiplyScalar(500)
+          ),
       ],
       0x000000,
       50,
-      250,
-      xAxis(-1),
-      app
+      500,
+      yAxis(-1).applyAxisAngle(xAxis(-1), this.seatAngle),
+      app,
+      "seatDepth",
+      undefined,
+      "side"
     );
 
-    // seat depth lowered
+    // seat depth
     new DistanceHelper(
-      false,
+      true,
       [
-        xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 350),
+        origin().add(
+          xAxis().multiplyScalar(
+            app.parameters.rearSeatWidth / 2 + tubeType.THICK / 2 + 200
+          )
+        ),
         zAxis()
           .applyAxisAngle(xAxis(-1), this.seatAngle)
           .multiplyScalar(app.parameters.seatDepth)
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 350)),
-        zAxis()
-          .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension)
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 350)),
-        zAxis()
-          .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + in2mm(4.5))
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 350)),
+          .add(
+            xAxis().multiplyScalar(
+              app.parameters.rearSeatWidth / 2 + tubeType.THICK / 2 + 200
+            )
+          ),
       ],
       0x000000,
       50,
-      350,
-      xAxis(-1),
-      app
+      200,
+      xAxis(-1).applyAxisAngle(xAxis(-1), this.seatAngle),
+      app,
+      "seatDepth",
+      undefined,
+      "top"
+    );
+
+    // frame extension
+    new DistanceHelper(
+      true,
+      [
+        zAxis()
+          .applyAxisAngle(xAxis(-1), this.seatAngle)
+          .multiplyScalar(app.parameters.seatDepth)
+          .add(
+            yAxis()
+              .applyAxisAngle(xAxis(-1), this.seatAngle)
+              .multiplyScalar(300)
+          ),
+        zAxis()
+          .applyAxisAngle(xAxis(-1), this.seatAngle)
+          .multiplyScalar(
+            app.parameters.seatDepth + app.parameters.frameDepthExtension
+          )
+          .add(
+            yAxis()
+              .applyAxisAngle(xAxis(-1), this.seatAngle)
+              .multiplyScalar(300)
+          ),
+      ],
+      0x000000,
+      50,
+      300,
+      yAxis(-1).applyAxisAngle(xAxis(-1), this.seatAngle),
+      app,
+      "frame ext",
+      undefined,
+      "side"
+    );
+
+    // frame extension
+    new DistanceHelper(
+      true,
+      [
+        zAxis()
+          .applyAxisAngle(xAxis(-1), this.seatAngle)
+          .multiplyScalar(app.parameters.seatDepth)
+          .add(
+            xAxis().multiplyScalar(
+              app.parameters.rearSeatWidth / 2 + tubeType.THICK / 2 + 100
+            )
+          ),
+        zAxis()
+          .applyAxisAngle(xAxis(-1), this.seatAngle)
+          .multiplyScalar(
+            app.parameters.seatDepth + app.parameters.frameDepthExtension
+          )
+          .add(
+            xAxis().multiplyScalar(
+              app.parameters.rearSeatWidth / 2 + tubeType.THICK / 2 + 100
+            )
+          ),
+      ],
+      0x000000,
+      50,
+      100,
+      xAxis(-1).applyAxisAngle(xAxis(-1), this.seatAngle),
+      app,
+      "frame ext",
+      undefined,
+      "top"
     );
 
     // rear seat width
     new DistanceHelper(
-      false,
+      true,
       [
-        zAxis()
+        yAxis(-1)
           .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(-350)
+          .multiplyScalar(-500)
           .add(xAxis().multiplyScalar(app.parameters.rearSeatWidth / 2))
           .add(
             yAxis()
               .applyAxisAngle(xAxis(-1), this.seatAngle)
               .multiplyScalar(tubeType.THICK / 2)
           ),
-        zAxis()
+        yAxis(-1)
           .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(-350)
+          .multiplyScalar(-500)
           .add(xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth / 2))
           .add(
             yAxis()
@@ -406,48 +539,83 @@ class MainFrame extends Tube {
       0x000000,
       50,
       app.parameters.seatDepth,
-      zAxis().applyAxisAngle(xAxis(-1), this.seatAngle),
-      app
+      yAxis(-1).applyAxisAngle(xAxis(-1), this.seatAngle),
+      app,
+      "rearSeatWidth",
+      undefined,
+      "front"
     );
 
-    // front seat width lowered
+    // rear wheel spacing
     new DistanceHelper(
-      false,
+      true,
       [
-        zAxis()
-          .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + 300)
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2))
-          .add(yAxis().applyAxisAngle(xAxis(-1), this.seatAngle)),
-        zAxis()
-          .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + 300)
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK - app.parameters.frameTaper) / 2))
-          .add(yAxis().applyAxisAngle(xAxis(-1), this.seatAngle)),
-        zAxis()
-          .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + 300)
-          .add(xAxis(-1).multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK - app.parameters.frameTaper) / 2))
-          .add(yAxis().applyAxisAngle(xAxis(-1), this.seatAngle)),
-        zAxis()
-          .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + 300)
-          .add(xAxis(-1).multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2))
-          .add(yAxis().applyAxisAngle(xAxis(-1), this.seatAngle)),
+        yAxis(-1)
+          .multiplyScalar(-400)
+          .add(xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth / 2)),
+        yAxis(-1)
+          .multiplyScalar(-400)
+          .add(
+            xAxis(-1).multiplyScalar(
+              app.parameters.rearSeatWidth / 2 + app.parameters.rearWheelSpacing
+            )
+          ),
       ],
       0x000000,
       50,
-      app.parameters.seatDepth,
-      zAxis(-1).applyAxisAngle(xAxis(-1), this.seatAngle),
-      app
+      400,
+      yAxis(-1),
+      app,
+      "rearWheelSpacing",
+      undefined,
+      "front"
+    );
+
+    const hubNode = yAxis(-1)
+      .applyAxisAngle(xAxis(-1), this.seatAngle)
+      .multiplyScalar(
+        app.parameters.rearSeatHeight - app.parameters.rearWheelDiameter / 2
+      )
+      .add(
+        xAxis().multiplyScalar(
+          app.parameters.rearSeatWidth / 2 + app.parameters.rearWheelSpacing
+        )
+      )
+      .add(
+        yAxis()
+          .applyAxisAngle(xAxis(-1), this.seatAngle)
+          .multiplyScalar(tubeType.THICK / 2)
+      );
+
+    // rear wheel camber
+    new AngleHelper(
+      true, // use
+      hubNode.add(xAxis().multiplyScalar(85)), // vertex
+      hubNode.clone().add(yAxis().multiplyScalar(85)), // point1
+      hubNode
+        .clone()
+        .add(
+          yAxis()
+            .multiplyScalar(85)
+            .applyAxisAngle(zAxis(1), app.parameters.rearWheelCamber)
+        ), // point2
+      0x000000, // color
+      app.parameters.rearWheelDiameter / 2, // arc radius
+      zAxis(1), // normal (for side view, angle is in Y-Z plane)
+      app, // app
+      "rear wheel camber", // testName
+      undefined, // testValue (expected angle in degrees)
+      "front", // groupName
+      "°" // displayUnit
     );
 
     // rear seat height
     new DistanceHelper(
-      false,
+      true,
       [
         origin()
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 250))
+          // .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 250))
+          .add(zAxis(-1).multiplyScalar(350))
           .add(
             yAxis()
               .applyAxisAngle(xAxis(-1), this.seatAngle)
@@ -455,7 +623,8 @@ class MainFrame extends Tube {
           ),
         yAxis(-1)
           .multiplyScalar(app.parameters.rearSeatHeight)
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 250))
+          // .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 250))
+          .add(zAxis(-1).multiplyScalar(350))
           .add(
             yAxis()
               .applyAxisAngle(xAxis(-1), this.seatAngle)
@@ -465,27 +634,147 @@ class MainFrame extends Tube {
       0x000000,
       50,
       500,
-      xAxis(-1),
+      zAxis(),
       app,
       "Rear Seat Height",
-      app.parameters.rearSeatHeight
+      app.parameters.rearSeatHeight,
+      "side"
     );
 
-    // AntiTipper height
+    // center of gravity
     new DistanceHelper(
       true,
       [
+        origin().add(
+          yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight + 50)
+        ),
         origin()
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + app.parameters.rearWheelSpacing - 75))
+          .add(yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight + 50))
+          .add(zAxis().multiplyScalar(app.parameters.centerOfGravity)),
+      ],
+      0x000000,
+      50,
+      app.parameters.rearWheelDiameter / 2,
+      yAxis(),
+      app,
+      "Center of Gravity",
+      undefined,
+      "side"
+    );
+
+    // rear wheel Diameter
+    new DistanceHelper(
+      true,
+      [
+        yAxis(-1)
+          .multiplyScalar(
+            app.parameters.rearSeatHeight - app.parameters.rearWheelDiameter
+          )
+          .add(zAxis(-1).multiplyScalar(450))
           .add(
             yAxis()
               .applyAxisAngle(xAxis(-1), this.seatAngle)
               .multiplyScalar(tubeType.THICK / 2)
-          )
-          .add(yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight - in2mm(2))),
+          ),
         yAxis(-1)
           .multiplyScalar(app.parameters.rearSeatHeight)
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + app.parameters.rearWheelSpacing - 75))
+          .add(zAxis(-1).multiplyScalar(450))
+          .add(
+            yAxis()
+              .applyAxisAngle(xAxis(-1), this.seatAngle)
+              .multiplyScalar(tubeType.THICK / 2)
+          ),
+      ],
+      0x000000,
+      50,
+      500,
+      zAxis(),
+      app,
+      "Rear Wheel Diameter",
+      app.parameters.rearWheelDiameter,
+      "side"
+    );
+    // rear wheel Diameter
+    new DistanceHelper(
+      true,
+      [
+        zAxis(-1)
+          .multiplyScalar(
+            app.parameters.rearWheelDiameter / 2 -
+              app.parameters.centerOfGravity
+          )
+          .add(
+            xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth / 2 + 200)
+          ),
+        zAxis()
+          .multiplyScalar(
+            app.parameters.rearWheelDiameter / 2 +
+              app.parameters.centerOfGravity
+          )
+          .add(
+            xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth / 2 + 200)
+          ),
+      ],
+      0x000000,
+      50,
+      150,
+      xAxis(),
+      app,
+      "Rear Wheel Diameter",
+      app.parameters.rearWheelDiameter,
+      "top"
+    );
+
+    // backrest height
+    new DistanceHelper(
+      true,
+      [
+        origin()
+          .add(zAxis(-1).multiplyScalar(150))
+          .applyAxisAngle(xAxis(-1), this.seatAngle)
+          .add(
+            yAxis()
+              .applyAxisAngle(xAxis(-1), this.seatAngle)
+              .multiplyScalar(tubeType.THICK / 2)
+          ),
+        yAxis(1)
+          .multiplyScalar(app.parameters.backrestHeight)
+          .add(zAxis(-1).multiplyScalar(150))
+          .applyAxisAngle(xAxis(-1), this.seatAngle)
+          .add(
+            yAxis()
+              .applyAxisAngle(xAxis(-1), this.seatAngle)
+              .multiplyScalar(tubeType.THICK / 2)
+          ),
+      ],
+      0x000000,
+      50,
+      150,
+      zAxis().applyAxisAngle(xAxis(-1), this.seatAngle),
+      app,
+      "Backrest Height",
+      app.parameters.backrestHeight,
+      "side"
+    );
+
+    // front seat height
+    new DistanceHelper(
+      true,
+      [
+        zAxis()
+          .applyAxisAngle(xAxis(-1), this.seatAngle)
+          .multiplyScalar(app.parameters.seatDepth)
+          .add(zAxis().multiplyScalar(app.parameters.seatDepth))
+          .add(
+            yAxis()
+              .applyAxisAngle(xAxis(-1), this.seatAngle)
+              .multiplyScalar(tubeType.THICK / 2)
+          ),
+        zAxis()
+          .applyAxisAngle(xAxis(-1), this.seatAngle)
+          .multiplyScalar(app.parameters.seatDepth)
+          .add(yAxis(-1).multiplyScalar(app.parameters.frontSeatHeight))
+          .add(zAxis().multiplyScalar(app.parameters.seatDepth))
           .add(
             yAxis()
               .applyAxisAngle(xAxis(-1), this.seatAngle)
@@ -497,41 +786,9 @@ class MainFrame extends Tube {
       300,
       zAxis(-1),
       app,
-      "Anti-Tipper Height",
-      in2mm(2)
-    );
-
-    // front seat height
-    new DistanceHelper(
-      false,
-      [
-        zAxis()
-          .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth)
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 350))
-          .add(
-            yAxis()
-              .applyAxisAngle(xAxis(-1), this.seatAngle)
-              .multiplyScalar(tubeType.THICK / 2)
-          ),
-        zAxis()
-          .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth)
-          .add(yAxis(-1).multiplyScalar(app.parameters.frontSeatHeight))
-          .add(xAxis().multiplyScalar((app.parameters.rearSeatWidth - tubeType.THICK) / 2 + 350))
-          .add(
-            yAxis()
-              .applyAxisAngle(xAxis(-1), this.seatAngle)
-              .multiplyScalar(tubeType.THICK / 2)
-          ),
-      ],
-      0x000000,
-      50,
-      300,
-      xAxis(-1),
-      app,
       "Front Seat Height",
-      app.parameters.frontSeatHeight
+      app.parameters.frontSeatHeight,
+      "side"
     );
 
     // front seat width with frame taper
@@ -540,22 +797,46 @@ class MainFrame extends Tube {
       [
         zAxis()
           .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + in2mm(4.5))
+          .multiplyScalar(
+            app.parameters.seatDepth +
+              app.parameters.frameDepthExtension +
+              in2mm(4.5)
+          )
           .add(xAxis().multiplyScalar(app.parameters.frontSeatWidth / 2))
           .add(yAxis().applyAxisAngle(xAxis(-1), this.seatAngle)),
         zAxis()
           .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + in2mm(4.5))
-          .add(xAxis().multiplyScalar((app.parameters.frontSeatWidth - app.parameters.frameTaper) / 2))
+          .multiplyScalar(
+            app.parameters.seatDepth +
+              app.parameters.frameDepthExtension +
+              in2mm(4.5)
+          )
+          .add(
+            xAxis().multiplyScalar(
+              (app.parameters.frontSeatWidth - app.parameters.frameTaper) / 2
+            )
+          )
           .add(yAxis().applyAxisAngle(xAxis(-1), this.seatAngle)),
         zAxis()
           .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + in2mm(4.5))
-          .add(xAxis(-1).multiplyScalar((app.parameters.frontSeatWidth - app.parameters.frameTaper) / 2))
+          .multiplyScalar(
+            app.parameters.seatDepth +
+              app.parameters.frameDepthExtension +
+              in2mm(4.5)
+          )
+          .add(
+            xAxis(-1).multiplyScalar(
+              (app.parameters.frontSeatWidth - app.parameters.frameTaper) / 2
+            )
+          )
           .add(yAxis().applyAxisAngle(xAxis(-1), this.seatAngle)),
         zAxis()
           .applyAxisAngle(xAxis(-1), this.seatAngle)
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + in2mm(4.5))
+          .multiplyScalar(
+            app.parameters.seatDepth +
+              app.parameters.frameDepthExtension +
+              in2mm(4.5)
+          )
           .add(xAxis(-1).multiplyScalar(app.parameters.frontSeatWidth / 2))
           .add(yAxis().applyAxisAngle(xAxis(-1), this.seatAngle)),
       ],
@@ -571,19 +852,201 @@ class MainFrame extends Tube {
       true,
       [
         zAxis()
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + in2mm(10))
-          .add(xAxis().multiplyScalar((app.parameters.frontSeatWidth - app.parameters.frameTaper) / 2))
-          .add(yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight - in2mm(7))),
+          .multiplyScalar(
+            app.parameters.seatDepth +
+              app.parameters.frameDepthExtension +
+              in2mm(10)
+          )
+          .add(
+            xAxis().multiplyScalar(
+              (app.parameters.frontSeatWidth - app.parameters.frameTaper) / 2
+            )
+          )
+          .add(
+            yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight - in2mm(7))
+          ),
         zAxis()
-          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + in2mm(10))
-          .add(xAxis(-1).multiplyScalar((app.parameters.frontSeatWidth - app.parameters.frameTaper) / 2))
-          .add(yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight - in2mm(7))),
+          .multiplyScalar(
+            app.parameters.seatDepth +
+              app.parameters.frameDepthExtension +
+              in2mm(10)
+          )
+          .add(
+            xAxis(-1).multiplyScalar(
+              (app.parameters.frontSeatWidth - app.parameters.frameTaper) / 2
+            )
+          )
+          .add(
+            yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight - in2mm(7))
+          ),
       ],
       0x000000,
       50,
       200,
       zAxis(-1),
-      app
+      app,
+      "Front Seat Width",
+      undefined,
+      "top"
+    );
+
+    // front Taper
+    if (app.parameters.frameTaper > 0) {
+      new DistanceHelper(
+        true,
+        [
+          zAxis()
+            .multiplyScalar(
+              app.parameters.seatDepth +
+                app.parameters.frameDepthExtension +
+                in2mm(10)
+            )
+            .add(
+              xAxis().multiplyScalar(
+                (app.parameters.frontSeatWidth - app.parameters.frameTaper) / 2
+              )
+            )
+            .add(
+              yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight - in2mm(7))
+            ),
+          zAxis()
+            .multiplyScalar(
+              app.parameters.seatDepth +
+                app.parameters.frameDepthExtension +
+                in2mm(10)
+            )
+            .add(xAxis(1).multiplyScalar(app.parameters.frontSeatWidth / 2))
+            .add(
+              yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight - in2mm(7))
+            ),
+        ],
+        0x000000,
+        50,
+        200,
+        zAxis(-1),
+        app,
+        "front Taper",
+        undefined,
+        "top"
+      );
+    }
+
+    // seatTaper
+    if (
+      app.parameters.rearSeatWidth / 2 -
+        (app.parameters.frontSeatWidth / 2 + tubeType.THICK) >
+      0
+    ) {
+      console.log(
+        "taper",
+        app.parameters.rearSeatWidth -
+          (app.parameters.frontSeatWidth / 2 + tubeType.THICK)
+      );
+      new DistanceHelper(
+        true,
+        [
+          zAxis()
+            .multiplyScalar(
+              app.parameters.seatDepth +
+                app.parameters.frameDepthExtension +
+                in2mm(10)
+            )
+            .add(
+              xAxis(-1).multiplyScalar(
+                app.parameters.frontSeatWidth / 2 + tubeType.THICK
+              )
+            )
+            .add(
+              yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight - in2mm(7))
+            ),
+          zAxis()
+            .multiplyScalar(
+              app.parameters.seatDepth +
+                app.parameters.frameDepthExtension +
+                in2mm(10)
+            )
+            .add(xAxis(-1).multiplyScalar(app.parameters.rearSeatWidth / 2))
+            .add(
+              yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight - in2mm(7))
+            ),
+        ],
+        0x000000,
+        50,
+        app.parameters.seatDepth + app.parameters.frameDepthExtension,
+        zAxis(-1),
+        app,
+        "FseatTaper",
+        undefined,
+        "top"
+      );
+    }
+
+    // front seat width
+    new DistanceHelper(
+      true,
+      [
+        zAxis()
+          .multiplyScalar(
+            app.parameters.seatDepth +
+              app.parameters.frameDepthExtension +
+              in2mm(10)
+          )
+          .add(
+            xAxis().multiplyScalar(
+              (app.parameters.frontSeatWidth - app.parameters.frameTaper) / 2
+            )
+          )
+          .add(
+            yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight - in2mm(7))
+          ),
+        zAxis()
+          .multiplyScalar(
+            app.parameters.seatDepth +
+              app.parameters.frameDepthExtension +
+              in2mm(10)
+          )
+          .add(
+            xAxis(-1).multiplyScalar(
+              (app.parameters.frontSeatWidth - app.parameters.frameTaper) / 2
+            )
+          )
+          .add(
+            yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight - in2mm(7))
+          ),
+      ],
+      0x000000,
+      50,
+      200,
+      zAxis(-1),
+      app,
+      "Front Seat Width",
+      undefined,
+      "front"
+    );
+
+    // Front frame angle helper for side view
+    // Calculate points for the angle measurement
+    const legStartPoint = this.casterNode.knot.clone();
+    const legEndPoint = this.legExtensionNode.knot.clone();
+
+    // Vertical reference point at the same z as legStart but directly above legEnd
+    const verticalRefPoint = legEndPoint
+      .clone()
+      .add(zAxis(-1).multiplyScalar(100));
+
+    new AngleHelper(
+      true,
+      legEndPoint,
+      verticalRefPoint,
+      legStartPoint,
+      0x000000,
+      200,
+      xAxis(1),
+      app,
+      "frontAngle",
+      undefined,
+      "side",
+      "°"
     );
   }
 }

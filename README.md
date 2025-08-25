@@ -58,34 +58,72 @@ If this turns out to be too slow at some point, remove the following lines from 
 
 # Parts documentation
 
-Tubes
-7 parts (+ 3 mirrors)
-23 tube segments (+ 10 mirrors)
+## Structural Components (Tubes)
 
-- Left/right mainframe tube (6 segments, 4 attachments)
-- Seat sling (3 segments)
-- Backrest sling (3 segments)
-- Left/right backrest riser (2 segments, 2 attachments)
-- Axle (1 segment, 2 attachments)
-- Left/right axle riser (2 segments, 2 attachments)
-- Footrest tube (6 segments, 1 attachment)
+These are the main tubular frame components that form the wheelchair structure:
 
-Decorations
-16+ parts
+### Primary Tubes (10 parts)
 
-- Backrest plate (4 variants)
-- Left/right backrest hinge (missing model)
-- Left/right backrest riser cap (missing model)
-- Backrest pillow (missing model)
-- Left/right backrest hinge (missing model)
-- Hard seat
-- Soft seat (missing model)
-- Left/right axle riser clamp
-- Left/right clothes guard (missing lining)
-- Left/right camber tube
-- Left/right camber (missing model)
-- Left/right wheel (multiple variants, missing models)
-- Left/right hoop (missing model)
-- Left/right caster and caster-wing (missing cap)
-- Left right footrest adjustment clamp (missing model)
-- Footrest
+- **MainFrame** (`MainFrame.js`) - Main structural frame with spline-based geometry
+- **SeatSling** (`SeatSling.js`) - Seat support structure
+- **BackrestSling** (`BackrestSling.js`) - Backrest support structure
+- **BackrestRiser** (`BackrestRiser.js`) - Vertical backrest supports (left/right mirrored)
+- **CamberRiser** (`CamberRiser.js`) - Wheel camber adjustment tubes (left/right mirrored)
+- **CamberTube** (`CamberTube.js`) - Horizontal camber connection tube
+- **FootrestFrame** (`FootrestFrame.js`) - Footrest support structure
+- **HingeBar** (`HingeBar.js`) - Connecting bar for backrest hinges
+- **SupportFrame** (`SupportFrame.js`) - Additional structural support (conditional)
+- **SeatPlate** (`SeatPlate.js`) - Seat platform/plate
+
+## Decorations & Attachments (18 parts)
+
+These are non-structural components that attach to the main frame:
+
+### Functional Attachments
+
+- **Brake** (`Brake.js`) - Brake mechanism with multiple attachment points
+- **Caster** (`Caster.js`) - Front caster wheels with wing attachments
+- **Wheel** (`Wheel.js`) - Rear wheels with multiple variants
+- **Hinge** (`Hinge.js`) - Backrest folding hinges
+- **Lapstacker** (`Lapstacker.js`) - Lap belt attachment system
+- **AntiTipper** (`AntiTipper.js`) - Safety anti-tip mechanism
+- **Footrest** (`Footrest.js`) - Footrest platform
+
+### Structural Attachments
+
+- **MainFrameExtension** (`MainFrameExtension.js`) - Frame extension components
+- **TubeClamp** (`TubeClamp.js`) - Tube connection clamps
+- **CamberRiserClamp** (`CamberRiserClamp.js`) - Camber riser attachment clamps
+- **CamberTubeClamp** (`CamberTubeClamp.js`) - Camber tube connection clamps
+- **BackrestClamp** (`BackrestClamp.js`) - Backrest attachment clamps
+
+### Accessories & Hardware
+
+- **ClothesGuard** (`ClothesGuard.js`) - Wheel clothing guards
+- **Handle** (`Handle.js`) - Push handles
+- **Backrest** (`Backrest.js`) - Backrest cushioning/support
+- **Endcap** (`Endcap.js`) - Tube end caps
+- **Bolt** (`Bolt.js`) - Hardware bolts and fasteners
+
+## Assembly Architecture
+
+### Mirroring Strategy
+
+Most components are generated for the left side and then mirrored for the right side using Three.js scaling (`scale.set(-1, 1, 1)`). Special handling is implemented for asymmetrical elements like lapstacker buckles.
+
+### Conditional Components
+
+- **SupportFrame**: Only visible when seat width ≥ threshold OR seat depth + extension ≥ threshold OR explicitly enabled
+- **Lapstacker**: Only attached when lapstacker parameter is enabled
+- **SeatPlate**: Rendering varies based on hard/soft seat type
+- there are various other elements that are conditionally generated or conditionally visible (dev note)
+
+### Attachment Points
+
+Components attach to specific nodes along tube splines:
+
+- **Brake**: Attaches to main frame seat depth nodes
+- **Caster**: Attaches to main frame leg extension nodes
+- **Hinge**: Attaches to main frame origin with seat angle tilt
+- **Wheels**: Positioned based on camber and wheel parameters
+- there are various attachment points on the wheelchair which are mostly spline nodes themselves or calculated relative to spline nodes (dev note)

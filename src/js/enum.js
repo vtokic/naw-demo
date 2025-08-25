@@ -197,6 +197,7 @@ export const inputGroup = {
   rearWheelDiameter: 25,
   frameType: 26,
   frameTaper: 27,
+  frontFrameWidth: 28,
 };
 Object.freeze(inputGroup);
 

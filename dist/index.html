@@ -19,15 +19,63 @@
   <body>
     <div class="marker_container group_marker_container">
       <div data-cfg-debug></div>
-      <span data-cfg-marker="backrest" data-cfg-projected-marker class="marker badge rounded-pill position-absolute"> Backrest ❯ </span>
-      <span data-cfg-marker="frame" data-cfg-projected-marker class="marker badge rounded-pill position-absolute"> Frame ❯ </span>
-      <span data-cfg-marker="seat" data-cfg-projected-marker class="marker badge rounded-pill position-absolute"> Seat ❯ </span>
-      <span data-cfg-marker="wheels" data-cfg-projected-marker class="marker badge rounded-pill position-absolute"> Wheels ❯ </span>
-      <span data-cfg-marker="footrest" data-cfg-projected-marker class="marker badge rounded-pill position-absolute"> Footrest ❯ </span>
+      <span
+        data-cfg-marker="backrest"
+        data-cfg-projected-marker
+        class="marker badge rounded-pill position-absolute d-none"
+      >
+        Backrest ❯
+      </span>
+      <span
+        data-cfg-marker="frame"
+        data-cfg-projected-marker
+        class="marker badge rounded-pill position-absolute d-none"
+      >
+        Frame ❯
+      </span>
+      <span
+        data-cfg-marker="seat"
+        data-cfg-projected-marker
+        class="marker badge rounded-pill position-absolute d-none"
+      >
+        Seat ❯
+      </span>
+      <span
+        data-cfg-marker="wheels"
+        data-cfg-projected-marker
+        class="marker badge rounded-pill position-absolute d-none"
+      >
+        Wheels ❯
+      </span>
+      <span
+        data-cfg-marker="footrest"
+        data-cfg-projected-marker
+        class="marker badge rounded-pill position-absolute d-none"
+      >
+        Footrest ❯
+      </span>
     </div>
     <div class="loading" data-cfg-loading>
       <div class="progress" role="progressbar">
         <div class="progress-bar" data-cfg-loading-progress></div>
+      </div>
+    </div>
+    <div class="camera-sidebar" data-cfg-camera-sidebar>
+      <div
+        class="camera-canvas-container"
+        data-cfg-ortho-canvas="perspective"
+        style="display: none"
+      >
+        <div class="camera-label">Perspective View</div>
+      </div>
+      <div class="camera-canvas-container" data-cfg-ortho-canvas="side">
+        <div class="camera-label">Side View</div>
+      </div>
+      <div class="camera-canvas-container" data-cfg-ortho-canvas="front">
+        <div class="camera-label">Front View</div>
+      </div>
+      <div class="camera-canvas-container" data-cfg-ortho-canvas="top">
+        <div class="camera-label">Top View</div>
       </div>
     </div>
     <div class="screen" data-cfg-screen></div>
@@ -37,13 +85,44 @@
           <form id="configForm">
             <ul class="nav nav-pills justify-content-center" role="tablist">
               <li class="nav-item" role="presentation">
-                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#cfg-options" type="button" role="tab" aria-selected="true" data-cfg-section="options">Options</button>
+                <button
+                  class="nav-link active"
+                  data-bs-toggle="tab"
+                  data-bs-target="#cfg-options"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-cfg-section="options"
+                >
+                  Options
+                </button>
               </li>
               <li class="nav-item" role="presentation">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cfg-measurements" type="button" role="tab" aria-selected="false" data-cfg-section="measurements">Measurements</button>
+                <button
+                  class="nav-link"
+                  data-bs-toggle="tab"
+                  data-bs-target="#cfg-measurements"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-cfg-section="measurements"
+                >
+                  Measurements
+                </button>
               </li>
               <li class="nav-item" role="presentation">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cfg-summary" type="button" role="tab" aria-selected="false" data-cfg-section="summary" onclick="collectData();">Summary</button>
+                <button
+                  class="nav-link"
+                  data-bs-toggle="tab"
+                  data-bs-target="#cfg-summary"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-cfg-section="summary"
+                  onclick="collectData();"
+                >
+                  Summary
+                </button>
               </li>
             </ul>
             <hr />
@@ -52,28 +131,59 @@
               <!-- ---------- -->
               <!-- ---------- -->
               <!-- ---------- -->
-              <div class="tab-pane fade show active" id="cfg-options" tabindex="0">
-                <ul class="nav nav-pills justify-content-between" role="tablist">
+              <div
+                class="tab-pane fade show active"
+                id="cfg-options"
+                tabindex="0"
+              >
+                <ul
+                  class="nav nav-pills justify-content-between"
+                  role="tablist"
+                >
                   <li class="nav-item" role="presentation">
-                    <button class="btn btn btn-outline-primary marker-button active" data-bs-toggle="tab" data-bs-target="#cfg-accessories" data-cfg-marker="accesories" type="button">
+                    <button
+                      class="btn btn btn-outline-primary marker-button active"
+                      data-bs-toggle="tab"
+                      data-bs-target="#cfg-accessories"
+                      data-cfg-marker="accesories"
+                      type="button"
+                    >
                       &nbsp;
                       <div class="group-label">Accesories</div>
                     </button>
                   </li>
                   <li class="nav-item" role="presentation">
-                    <button class="btn btn btn-outline-primary marker-button" data-bs-toggle="tab" data-bs-target="#cfg-colors" data-cfg-marker="colors" type="button">
+                    <button
+                      class="btn btn btn-outline-primary marker-button"
+                      data-bs-toggle="tab"
+                      data-bs-target="#cfg-colors"
+                      data-cfg-marker="colors"
+                      type="button"
+                    >
                       &nbsp;
                       <div class="group-label">Colors</div>
                     </button>
                   </li>
                   <li class="nav-item" role="presentation">
-                    <button class="btn btn btn-outline-primary marker-button" data-bs-toggle="tab" data-bs-target="#cfg-wheels-customization" data-cfg-marker="wheels-customization" type="button">
+                    <button
+                      class="btn btn btn-outline-primary marker-button"
+                      data-bs-toggle="tab"
+                      data-bs-target="#cfg-wheels-customization"
+                      data-cfg-marker="wheels-customization"
+                      type="button"
+                    >
                       &nbsp;
                       <div class="group-label">Wheels</div>
                     </button>
                   </li>
                   <li class="nav-item" role="presentation">
-                    <button class="btn btn btn-outline-primary marker-button" data-bs-toggle="tab" data-bs-target="#cfg-addons" data-cfg-marker="addons" type="button">
+                    <button
+                      class="btn btn btn-outline-primary marker-button"
+                      data-bs-toggle="tab"
+                      data-bs-target="#cfg-addons"
+                      data-cfg-marker="addons"
+                      type="button"
+                    >
                       &nbsp;
                       <div class="group-label">Add-ons</div>
                     </button>
@@ -86,54 +196,102 @@
                 <div class="tab-content">
                   <div id="cfg-accessories" class="tab-pane fade show active">
                     <div class="mb-2" data-cfg-input-container="supportFrame">
-                      <label for="supportFrame" class="form-label"> Support Frame: </label>
-                      <select name="supportFrame" id="supportFrame" data-cfg-input="supportFrame" class="form-select">
+                      <label for="supportFrame" class="form-label">
+                        Support Frame:
+                      </label>
+                      <select
+                        name="supportFrame"
+                        id="supportFrame"
+                        data-cfg-input="supportFrame"
+                        class="form-select"
+                      >
                         <option value="0" selected>Only if needed</option>
                         <option value="1">Yes</option>
                       </select>
                     </div>
 
                     <div class="mb-2" data-cfg-input-container="footrestType">
-                      <label for="footrestType" class="form-label"> Footrest Type: </label>
-                      <select name="footrestType" id="footrestType" data-cfg-input="footrestType" class="form-select">
+                      <label for="footrestType" class="form-label">
+                        Footrest Type:
+                      </label>
+                      <select
+                        name="footrestType"
+                        id="footrestType"
+                        data-cfg-input="footrestType"
+                        class="form-select"
+                      >
                         <option value="0" selected>Plate</option>
                         <option value="1">Open Loop</option>
                       </select>
                     </div>
 
                     <div class="mb-2" data-cfg-input="camberRiserClampType">
-                      <label for="camberRiserClampType" class="form-label"> Clothes Guard: </label>
-                      <select id="camberRiserClampType" data-cfg-input="camberRiserClampType" class="form-select">
+                      <label for="camberRiserClampType" class="form-label">
+                        Clothes Guard:
+                      </label>
+                      <select
+                        id="camberRiserClampType"
+                        data-cfg-input="camberRiserClampType"
+                        class="form-select"
+                      >
                         <option value="0">No</option>
                         <option value="1" selected>Yes</option>
                       </select>
                     </div>
                     <div class="mb-2" data-cfg-input="frameType">
-                      <label for="frameType" class="form-label"> Frame type: </label>
-                      <select name="frameType" id="frameType" data-cfg-input="frameType" class="form-select">
+                      <label for="frameType" class="form-label">
+                        Frame type:
+                      </label>
+                      <select
+                        name="frameType"
+                        id="frameType"
+                        data-cfg-input="frameType"
+                        class="form-select"
+                      >
                         <option value="0" selected>Square frame</option>
                         <option value="1">V-taper</option>
                         <option value="2">Y-taper</option>
                       </select>
                     </div>
                     <div class="mb-2" data-cfg-input="seatType">
-                      <label for="seatType" class="form-label"> Seat type: </label>
-                      <select name="seatType" id="seatType" data-cfg-input="seatType" class="form-select">
+                      <label for="seatType" class="form-label">
+                        Seat type:
+                      </label>
+                      <select
+                        name="seatType"
+                        id="seatType"
+                        data-cfg-input="seatType"
+                        class="form-select"
+                      >
                         <option value="0">Carbon Fiber</option>
                         <option value="1" selected>Soft Seat</option>
                         <option value="2">Aluminum Seat</option>
                       </select>
                     </div>
                     <div class="mb-2" data-cfg-input="lapstacker">
-                      <label for="lapstacker" class="form-label"> Lapstacker: </label>
-                      <select name="lapstacker" id="lapstacker" data-cfg-input="lapstacker" class="form-select">
+                      <label for="lapstacker" class="form-label">
+                        Lapstacker:
+                      </label>
+                      <select
+                        name="lapstacker"
+                        id="lapstacker"
+                        data-cfg-input="lapstacker"
+                        class="form-select"
+                      >
                         <option value="0" selected>No</option>
                         <option value="1">Yes</option>
                       </select>
                     </div>
                     <div class="mb-2" data-cfg-input="flipUpHandles">
-                      <label for="flipUpHandles" class="form-label"> Flip-up Handles: </label>
-                      <select name="flipUpHandles" id="flipUpHandles" data-cfg-input="flipUpHandles" class="form-select">
+                      <label for="flipUpHandles" class="form-label">
+                        Flip-up Handles:
+                      </label>
+                      <select
+                        name="flipUpHandles"
+                        id="flipUpHandles"
+                        data-cfg-input="flipUpHandles"
+                        class="form-select"
+                      >
                         <option value="0" selected>No</option>
                         <option value="1">Yes</option>
                       </select>
@@ -148,63 +306,140 @@
                         <h5>Anodized Aluminum</h5>
                         <div class="row">
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="clear" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="clear"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-clear.jpg" />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="alublack" type="button" style="overflow: hidden">
-                              <img height="100" src="icons/color-alublack.jpg" />
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="alublack"
+                              type="button"
+                              style="overflow: hidden"
+                            >
+                              <img
+                                height="100"
+                                src="icons/color-alublack.jpg"
+                              />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="alured" type="button" style="overflow: hidden">Aluminum Red</button>
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="alured"
+                              type="button"
+                              style="overflow: hidden"
+                            >
+                              Aluminum Red
+                            </button>
                           </div>
                         </div>
                         <h5>Powder Coat</h5>
                         <div class="row">
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="black" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="black"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-black.jpg" />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="pearl" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="pearl"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-pearl.jpg" />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="red" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="red"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-red.jpg" />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="orange" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="orange"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-orange.jpg" />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="green" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="green"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-green.jpg" />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="blue" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="blue"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-blue.jpg" />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="pink" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="pink"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-pink.jpg" />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="purple" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="purple"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-purple.jpg" />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="custom" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color1"
+                              data-cfg-value="custom"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-custom.jpg" />
                             </button>
                           </div>
@@ -213,24 +448,78 @@
                       <h5>Custom colors</h5>
                       <div class="row">
                         <div class="col-4">
-                          <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="black" data-cfg-color="#991122" type="button" style="overflow: hidden">custom red powder</button>
+                          <button
+                            class="btn btn-lg w-100 btn-light p-0"
+                            data-cfg-button="color1"
+                            data-cfg-value="black"
+                            data-cfg-color="#991122"
+                            type="button"
+                            style="overflow: hidden"
+                          >
+                            custom red powder
+                          </button>
                         </div>
                         <div class="col-4">
-                          <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="black" data-cfg-color="#336600" type="button" style="overflow: hidden">custom green powder</button>
+                          <button
+                            class="btn btn-lg w-100 btn-light p-0"
+                            data-cfg-button="color1"
+                            data-cfg-value="black"
+                            data-cfg-color="#336600"
+                            type="button"
+                            style="overflow: hidden"
+                          >
+                            custom green powder
+                          </button>
                         </div>
                         <div class="col-4">
-                          <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="black" data-cfg-color="#003399" type="button" style="overflow: hidden">custom blue powder</button>
+                          <button
+                            class="btn btn-lg w-100 btn-light p-0"
+                            data-cfg-button="color1"
+                            data-cfg-value="black"
+                            data-cfg-color="#003399"
+                            type="button"
+                            style="overflow: hidden"
+                          >
+                            custom blue powder
+                          </button>
                         </div>
                       </div>
                       <div class="row">
                         <div class="col-4">
-                          <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="alublack" data-cfg-color="#991122" type="button" style="overflow: hidden">custom red anodized</button>
+                          <button
+                            class="btn btn-lg w-100 btn-light p-0"
+                            data-cfg-button="color1"
+                            data-cfg-value="alublack"
+                            data-cfg-color="#991122"
+                            type="button"
+                            style="overflow: hidden"
+                          >
+                            custom red anodized
+                          </button>
                         </div>
                         <div class="col-4">
-                          <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="alublack" data-cfg-color="#336600" type="button" style="overflow: hidden">custom green anodized</button>
+                          <button
+                            class="btn btn-lg w-100 btn-light p-0"
+                            data-cfg-button="color1"
+                            data-cfg-value="alublack"
+                            data-cfg-color="#336600"
+                            type="button"
+                            style="overflow: hidden"
+                          >
+                            custom green anodized
+                          </button>
                         </div>
                         <div class="col-4">
-                          <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color1" data-cfg-value="alublack" data-cfg-color="#003399" type="button" style="overflow: hidden">custom blue anodized</button>
+                          <button
+                            class="btn btn-lg w-100 btn-light p-0"
+                            data-cfg-button="color1"
+                            data-cfg-value="alublack"
+                            data-cfg-color="#003399"
+                            type="button"
+                            style="overflow: hidden"
+                          >
+                            custom blue anodized
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -241,13 +530,28 @@
                         <h5>Anodized Aluminum</h5>
                         <div class="row">
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color2" data-cfg-value="clear" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color2"
+                              data-cfg-value="clear"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-clear.jpg" />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="color2" data-cfg-value="alublack" type="button" style="overflow: hidden">
-                              <img height="100" src="icons/color-alublack.jpg" />
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="color2"
+                              data-cfg-value="alublack"
+                              type="button"
+                              style="overflow: hidden"
+                            >
+                              <img
+                                height="100"
+                                src="icons/color-alublack.jpg"
+                              />
                             </button>
                           </div>
                         </div>
@@ -255,13 +559,26 @@
                     </div>
                     <div class="mb-2">
                       <h4>Handrim color</h4>
-                      <input type="hidden" name="colorHandrim" value="alublack" />
+                      <input
+                        type="hidden"
+                        name="colorHandrim"
+                        value="alublack"
+                      />
                       <div class="">
                         <h5>Anodized Aluminum</h5>
                         <div class="row">
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="colorHandrim" data-cfg-value="alublack" type="button" style="overflow: hidden">
-                              <img height="100" src="icons/color-alublack.jpg" />
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="colorHandrim"
+                              data-cfg-value="alublack"
+                              type="button"
+                              style="overflow: hidden"
+                            >
+                              <img
+                                height="100"
+                                src="icons/color-alublack.jpg"
+                              />
                             </button>
                           </div>
                         </div>
@@ -269,28 +586,70 @@
                         <p>Only for oblong handrims</p>
                         <div class="row">
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="colorHandrim" data-cfg-value="natural" type="button" style="overflow: hidden">
-                              <img height="100" src="icons/color-woodnatural.jpg" />
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="colorHandrim"
+                              data-cfg-value="natural"
+                              type="button"
+                              style="overflow: hidden"
+                            >
+                              <img
+                                height="100"
+                                src="icons/color-woodnatural.jpg"
+                              />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="colorHandrim" data-cfg-value="red" type="button" style="overflow: hidden">
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="colorHandrim"
+                              data-cfg-value="red"
+                              type="button"
+                              style="overflow: hidden"
+                            >
                               <img height="100" src="icons/color-woodred.jpg" />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="colorHandrim" data-cfg-value="green" type="button" style="overflow: hidden">
-                              <img height="100" src="icons/color-woodgreen.jpg" />
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="colorHandrim"
+                              data-cfg-value="green"
+                              type="button"
+                              style="overflow: hidden"
+                            >
+                              <img
+                                height="100"
+                                src="icons/color-woodgreen.jpg"
+                              />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="colorHandrim" data-cfg-value="blue" type="button" style="overflow: hidden">
-                              <img height="100" src="icons/color-woodblue.jpg" />
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="colorHandrim"
+                              data-cfg-value="blue"
+                              type="button"
+                              style="overflow: hidden"
+                            >
+                              <img
+                                height="100"
+                                src="icons/color-woodblue.jpg"
+                              />
                             </button>
                           </div>
                           <div class="col-4">
-                            <button class="btn btn-lg w-100 btn-light p-0" data-cfg-button="colorHandrim" data-cfg-value="black" type="button" style="overflow: hidden">
-                              <img height="100" src="icons/color-alublack.jpg" />
+                            <button
+                              class="btn btn-lg w-100 btn-light p-0"
+                              data-cfg-button="colorHandrim"
+                              data-cfg-value="black"
+                              type="button"
+                              style="overflow: hidden"
+                            >
+                              <img
+                                height="100"
+                                src="icons/color-alublack.jpg"
+                              />
                             </button>
                           </div>
                         </div>
@@ -300,65 +659,123 @@
 
                   <div id="cfg-wheels-customization" class="tab-pane fade">
                     <div class="mb-2" data-cfg-input="handrimType">
-                      <label for="handrimType" class="form-label"> Handrim Type: </label>
-                      <select name="handrimType" id="handrimType" data-cfg-input="handrimType" class="form-select">
+                      <label for="handrimType" class="form-label">
+                        Handrim Type:
+                      </label>
+                      <select
+                        name="handrimType"
+                        id="handrimType"
+                        data-cfg-input="handrimType"
+                        class="form-select"
+                      >
                         <option value="0" selected>Round</option>
                         <option value="1">Oblong</option>
                       </select>
                     </div>
                     <div class="mb-2" data-cfg-input="includeRearWheels">
-                      <label for="includeRearWheels" class="form-label"> Wheels: </label>
-                      <select name="includeRearWheels" id="includeRearWheels" data-cfg-input="includeRearWheels" class="form-select">
+                      <label for="includeRearWheels" class="form-label">
+                        Wheels:
+                      </label>
+                      <select
+                        name="includeRearWheels"
+                        id="includeRearWheels"
+                        data-cfg-input="includeRearWheels"
+                        class="form-select"
+                      >
                         <option value="1" selected>Buy</option>
                         <option value="0">I have my own</option>
                       </select>
                     </div>
                     <div class="mb-2" data-cfg-input="casterType">
-                      <label for="casterType" class="form-label"> Caster Wheel Type: </label>
-                      <select name="casterType" id="casterType" data-cfg-input="casterType" class="form-select">
+                      <label for="casterType" class="form-label">
+                        Caster Wheel Type:
+                      </label>
+                      <select
+                        name="casterType"
+                        id="casterType"
+                        data-cfg-input="casterType"
+                        class="form-select"
+                      >
                         <option value="0" selected>Standard</option>
                         <option value="1">Frog</option>
                         <!-- <option value="2">Offroad</option> -->
                       </select>
                     </div>
                     <div class="mb-2" data-cfg-input="antitippers">
-                      <label for="antitippers" class="form-label"> Antitippers: </label>
-                      <select name="antitippers" id="antitippers" data-cfg-input="antitippers" class="form-select">
+                      <label for="antitippers" class="form-label">
+                        Antitippers:
+                      </label>
+                      <select
+                        name="antitippers"
+                        id="antitippers"
+                        data-cfg-input="antitippers"
+                        class="form-select"
+                      >
                         <option value="0" selected>No</option>
                         <option value="1">Yes</option>
                       </select>
                     </div>
                   </div>
 
-                  <div id="cfg-addons" class="tab-pane fade">- addons options -</div>
+                  <div id="cfg-addons" class="tab-pane fade">
+                    - addons options -
+                  </div>
                 </div>
                 <!-- -->
 
-                <button class="btn btn-lg btn-light float-end" type="submit" onclick="document.querySelector(`[data-bs-toggle='tab'][data-bs-target='#cfg-measurements']`).click()" type="button">Accept Configuration 🡪</button>
+                <button
+                  class="btn btn-lg btn-light float-end"
+                  type="submit"
+                  onclick="document.querySelector(`[data-bs-toggle='tab'][data-bs-target='#cfg-measurements']`).click()"
+                  type="button"
+                >
+                  Accept Configuration 🡪
+                </button>
 
                 <!-- ---------- -->
                 <!-- ---------- -->
                 <!-- ---------- -->
               </div>
-              <div class="tab-pane fade" id="cfg-measurements" role="tabpanel" aria-labelledby="disabled-tab" tabindex="0">
+              <div
+                class="tab-pane fade"
+                id="cfg-measurements"
+                role="tabpanel"
+                aria-labelledby="disabled-tab"
+                tabindex="0"
+              >
                 <div class="group-button-group d-flex justify-content-between">
-                  <button class="btn btn btn-outline-primary marker-button" data-cfg-marker="seat">
+                  <button
+                    class="btn btn btn-outline-primary marker-button"
+                    data-cfg-marker="seat"
+                  >
                     A
                     <div class="group-label">Seat</div>
                   </button>
-                  <button class="btn btn btn-outline-primary marker-button" data-cfg-marker="frame">
+                  <button
+                    class="btn btn btn-outline-primary marker-button"
+                    data-cfg-marker="frame"
+                  >
                     B
                     <div class="group-label">Frame</div>
                   </button>
-                  <button class="btn btn btn-outline-primary marker-button" data-cfg-marker="backrest">
+                  <button
+                    class="btn btn btn-outline-primary marker-button"
+                    data-cfg-marker="backrest"
+                  >
                     C
                     <div class="group-label">Backrest</div>
                   </button>
-                  <button class="btn btn btn-outline-primary marker-button" data-cfg-marker="footrest">
+                  <button
+                    class="btn btn btn-outline-primary marker-button"
+                    data-cfg-marker="footrest"
+                  >
                     D
                     <div class="group-label">Footrest</div>
                   </button>
-                  <button class="btn btn btn-outline-primary marker-button" data-cfg-marker="wheels">
+                  <button
+                    class="btn btn btn-outline-primary marker-button"
+                    data-cfg-marker="wheels"
+                  >
                     E
                     <div class="group-label">Wheels</div>
                   </button>
@@ -367,10 +784,22 @@
                 <div class="inputs-group active" data-cfg-input-group="all">
                   <p>Top level content</p>
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur non sapien rhoncus, tristique nisi a, lacinia purus. Aliquam mattis sed justo in gravida. Ut lacus nisi, molestie sed iaculis sed, euismod eu justo. Cras nec dolor
-                    sem. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Morbi purus quam, semper quis urna eu, placerat lacinia augue. Etiam interdum viverra molestie.
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                    Curabitur non sapien rhoncus, tristique nisi a, lacinia
+                    purus. Aliquam mattis sed justo in gravida. Ut lacus nisi,
+                    molestie sed iaculis sed, euismod eu justo. Cras nec dolor
+                    sem. Pellentesque habitant morbi tristique senectus et netus
+                    et malesuada fames ac turpis egestas. Morbi purus quam,
+                    semper quis urna eu, placerat lacinia augue. Etiam interdum
+                    viverra molestie.
                   </p>
-                  <button class="btn btn-lg btn-light float-end" type="button" onclick="collectData();">Accept Measurements 🡪</button>
+                  <button
+                    class="btn btn-lg btn-light float-end"
+                    type="button"
+                    onclick="collectData();"
+                  >
+                    Accept Measurements 🡪
+                  </button>
                 </div>
 
                 <div class="inputs-group" data-cfg-input-group="seat">
@@ -379,13 +808,24 @@
                   <!--div class="d-none">
                     <div data-cfg-input-container="frontSeatWidth"></div>
                   </div-->
-                  <div class="form-check form-switch form-check-reverse text-start">
-                    <input class="form-check-input" type="checkbox" id="seatTaper" name="seatTaper" />
-                    <label class="form-check-label" for="seatTaper">Seat Taper</label>
+                  <div
+                    class="form-check form-switch form-check-reverse text-start"
+                  >
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      id="seatTaper"
+                      name="seatTaper"
+                    />
+                    <label class="form-check-label" for="seatTaper"
+                      >Seat Taper</label
+                    >
                   </div>
                   <hr />
                   <div data-cfg-input-container="seatDepth"></div>
-                  <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
+                  <button data-cfg-resetcamera class="btn btn-lg btn-light">
+                    🡨 Back
+                  </button>
                 </div>
 
                 <div class="inputs-group" data-cfg-input-group="frame">
@@ -394,9 +834,12 @@
                   <hr />
                   <div data-cfg-input-container="frameDepthExtension"></div>
                   <div data-cfg-input-container="frontAngle"></div>
+                  <div data-cfg-input-container="frontFrameWidth"></div>
                   <div data-cfg-input-container="frameTaper">foo</div>
 
-                  <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
+                  <button data-cfg-resetcamera class="btn btn-lg btn-light">
+                    🡨 Back
+                  </button>
                 </div>
 
                 <div class="inputs-group" data-cfg-input-group="footrest">
@@ -404,7 +847,9 @@
                   <div data-cfg-input-container="footrestAngle"></div>
                   <div data-cfg-input-container="footrestWidth"></div>
 
-                  <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
+                  <button data-cfg-resetcamera class="btn btn-lg btn-light">
+                    🡨 Back
+                  </button>
                 </div>
 
                 <div class="inputs-group" data-cfg-input-group="backrest">
@@ -412,7 +857,9 @@
                   <div data-cfg-input-container="backrestHeight"></div>
                   <div data-cfg-input-container="backrestAngle"></div>
 
-                  <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
+                  <button data-cfg-resetcamera class="btn btn-lg btn-light">
+                    🡨 Back
+                  </button>
                 </div>
 
                 <div class="inputs-group" data-cfg-input-group="wheels">
@@ -423,10 +870,20 @@
                   <hr />
                   <div data-cfg-input-container="rearWheelDiameter"></div>
 
-                  <button data-cfg-resetcamera class="btn btn-lg btn-light">🡨 Back</button>
+                  <button data-cfg-resetcamera class="btn btn-lg btn-light">
+                    🡨 Back
+                  </button>
                 </div>
               </div>
-              <div class="tab-pane fade" id="cfg-summary" role="tabpanel" aria-labelledby="disabled-tab" tabindex="0">FOO</div>
+              <div
+                class="tab-pane fade"
+                id="cfg-summary"
+                role="tabpanel"
+                aria-labelledby="disabled-tab"
+                tabindex="0"
+              >
+                FOO
+              </div>
             </div>
           </form>
         </div>
@@ -434,16 +891,41 @@
     </div>
 
     <div class="fixed-bottom p-1">
-      <button id="toggleModel" class="btn btn-sm btn-dark float-start m-1">Toggle Model</button>
-      <button id="toggleDebug" class="btn btn-sm btn-dark float-start m-1">Toggle Helpers</button>
-      <button id="toggleTechnical" class="btn btn-sm btn-dark float-start m-1">Toggle Technical</button>
-      <button id="toggleSide" class="btn btn-sm btn-dark float-start m-1">Side</button>
-      <button id="toggleFront" class="btn btn-sm btn-dark float-start m-1">Front</button>
-      <button id="toggleTop" class="btn btn-sm btn-dark float-start m-1">Top</button>
-      <button id="togglePerspective" class="btn btn-sm btn-dark float-start m-1">Perspective</button>
+      <button id="toggleModel" class="btn btn-sm btn-dark float-start m-1">
+        Toggle Model
+      </button>
+      <button id="toggleDebug" class="btn btn-sm btn-dark float-start m-1">
+        Toggle Helpers
+      </button>
+      <button id="toggleTechnical" class="btn btn-sm btn-dark float-start m-1">
+        Toggle Technical
+      </button>
+      <button id="toggleSide" class="btn btn-sm btn-dark float-start m-1">
+        Side
+      </button>
+      <button id="toggleFront" class="btn btn-sm btn-dark float-start m-1">
+        Front
+      </button>
+      <button id="toggleTop" class="btn btn-sm btn-dark float-start m-1">
+        Top
+      </button>
+      <button
+        id="togglePerspective"
+        class="btn btn-sm btn-dark float-start m-1"
+      >
+        Perspective
+      </button>
       <!-- button id="unicorn" class="btn btn-sm btn-dark float-start m-1">Unicorn Vomit</button -->
-      <button id="regenerate" class="btn btn-sm btn-dark float-start m-1">Restore</button>
-      <a class="btn btn-sm btn-dark float-end m-1" href="jsdoc/" target="_blank" role="button">jsDoc</a>
+      <button id="regenerate" class="btn btn-sm btn-dark float-start m-1">
+        Restore
+      </button>
+      <a
+        class="btn btn-sm btn-dark float-end m-1"
+        href="jsdoc/"
+        target="_blank"
+        role="button"
+        >jsDoc</a
+      >
     </div>
 
     <!-- Modal HTML -->
@@ -496,10 +978,20 @@
         <p id="notice-message"></p>
         <div class="d-flex w-100">
           <div class="p-1 d-flex flex-grow-1">
-            <button id="notice-accept" class="btn btn-sm btn-light flex-grow-1 text-primary">Accept</button>
+            <button
+              id="notice-accept"
+              class="btn btn-sm btn-light flex-grow-1 text-primary"
+            >
+              Accept
+            </button>
           </div>
           <div class="p-1 d-flex flex-grow-1">
-            <button id="notice-revert" class="btn btn-sm btn-light flex-grow-1 text-primary">Revert</button>
+            <button
+              id="notice-revert"
+              class="btn btn-sm btn-light flex-grow-1 text-primary"
+            >
+              Revert
+            </button>
           </div>
         </div>
       </div>
@@ -553,7 +1045,9 @@
 
         // Show the modal
         document.getElementById("custom-notice").style.display = "block";
-        document.getElementById("custom-notice").classList.add("active", "flash");
+        document
+          .getElementById("custom-notice")
+          .classList.add("active", "flash");
         setTimeout(() => {
           document.getElementById("custom-notice").classList.remove("flash");
         }, 500);

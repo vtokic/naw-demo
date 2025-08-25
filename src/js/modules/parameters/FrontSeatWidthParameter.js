@@ -30,11 +30,11 @@ class FrontSeatWidthParameter extends Parameter {
       }
       return array;
     })();
-    this.dependents = ["seatTaper", "frameTaper"];
+    this.dependents = ["seatTaper", "frameTaper", "frontFrameWidth"];
   }
 
   constrain(value, name) {
-    value = this.inputParameters.rearSeatWidth - 2 * tubeType.THICK - this.inputParameters.seatTaper;
+    value = this.inputParameters.rearSeatWidth - 2 * tubeType.THICK - this.inputParameters.seatTaper * 2;
 
     value = super.constrain(value);
     return value;

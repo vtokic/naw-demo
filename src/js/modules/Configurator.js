@@ -4,14 +4,14 @@ import GarbageCollector from "../modules/GarbageCollector.js";
 import AssetLibrary from "../modules/AssetLibrary.js";
 import SceneController from "../modules/SceneController.js";
 import InputParameters from "../modules/InputParameters";
-import { config } from "../config.js";
+import {config} from "../config.js";
 import WheelChair from "../modules/WheelChair.js";
-import { handrimType, inputGroup, paintGroup } from "../enum.js";
+import {handrimType, inputGroup, paintGroup} from "../enum.js";
 import Marker from "../modules/Marker.js";
 import CameraControls from "../modules/CameraControls.js";
 import MaterialControls from "../modules/MaterialControls.js";
 import Input from "./Input.js";
-import { deepExtend } from "../util.js";
+import {deepExtend} from "../util.js";
 
 /**
  * This keeps track of top level garbage here in case we need a full reset without reloading the page.
@@ -131,7 +131,9 @@ class Configurator extends EventTarget {
      * @param {CustomEvent} e
      */
     const libraryProgress = (e) => {
-      const n = Math.round(((e.detail.size - e.detail.remaining) / e.detail.size) * 100);
+      const n = Math.round(
+        ((e.detail.size - e.detail.remaining) / e.detail.size) * 100
+      );
       const progressbar = document.querySelector("[data-cfg-loading-progress]");
       if (progressbar) progressbar.style.width = `${n}%`;
     };
@@ -162,6 +164,8 @@ class Configurator extends EventTarget {
       if (screen) screen.style.opacity = "1";
       const sidebar = document.querySelector("[data-cfg-sidebar]");
       if (sidebar) sidebar.style.opacity = "1";
+      const cameraSidebar = document.querySelector("[data-cfg-camera-sidebar]");
+      if (cameraSidebar) cameraSidebar.style.opacity = "1";
 
       // set the application to ready state and initialize it
       app.ready = true;
@@ -199,7 +203,11 @@ class Configurator extends EventTarget {
     garbageCollectorAll.rememberDisposable(app.stage);
 
     // set up camera controls
-    app.controls = new CameraControls(app.stage.camera, app.stage.controls, this);
+    app.controls = new CameraControls(
+      app.stage.camera,
+      app.stage.controls,
+      this
+    );
 
     // add axes helper if we're in debug mode
     if (app.config.debug && app.config.axesHelper) {
@@ -259,7 +267,8 @@ class Configurator extends EventTarget {
       app.parameters.colorHandrim = "alublack";
     } else if (
       app.parameters.handrimType === handrimType.OBLONG &&
-      (app.parameters.colorHandrim === "none" || app.parameters.colorHandrim === "alublack")
+      (app.parameters.colorHandrim === "none" ||
+        app.parameters.colorHandrim === "alublack")
     ) {
       app.materialMemo[paintGroup.RIMS] = Object.create(
         app.materialControls.groupOptions.colorHandrim.natural
@@ -267,7 +276,9 @@ class Configurator extends EventTarget {
       app.parameters.colorHandrim = "natural";
     } else {
       app.materialMemo[paintGroup.RIMS] = Object.create(
-        app.materialControls.groupOptions.colorHandrim[app.parameters.colorHandrim]
+        app.materialControls.groupOptions.colorHandrim[
+          app.parameters.colorHandrim
+        ]
       );
     }
 
@@ -286,9 +297,17 @@ class Configurator extends EventTarget {
     // add debug models (if any) to the debug scene
     app.stage.debug.add(wheelChair.getDebug());
 
+    // Update orthographic cameras to frame the wheelchair
+    for (const inputhelper in app.inputHelpers) {
+      app.inputHelpers[inputhelper].hide();
+    }
+
+    app.updateOrthographicCameras(wheelChairModel);
+
     // make sure we render everything on the next frame
     requestAnimationFrame(() => {
       app.stage.render();
+      app.stage.renderOrthographicCameras();
     });
 
     this.dispatchBuild();
@@ -297,6 +316,163 @@ class Configurator extends EventTarget {
   apply(inputs) {
     this.parameters.applyImperial(inputs);
     this.build();
+  }
+
+  /**
+   * Update orthographic cameras to frame the wheelchair model
+   * @param {THREE.Group} wheelChairModel - The wheelchair model to frame
+   */
+  updateOrthographicCameras(wheelChairModel) {
+    if (!wheelChairModel || !this.stage) return;
+
+    // Calculate bounding box of the wheelchair
+    const box = new THREE.Box3().setFromObject(wheelChairModel);
+
+    if (box.isEmpty()) return;
+
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+
+    // Remove previous bounding box visualization if it exists
+    if (this.boundingBoxHelper) {
+      this.stage.scene.remove(this.boundingBoxHelper);
+      this.garbageCollector.disposeObject3D(this.boundingBoxHelper);
+      this.boundingBoxHelper = null;
+    }
+
+    const padding = this.config.orthographicPadding;
+    const offset = this.config.orthographicOffset;
+
+    // Update side camera (looking from -X direction)
+    if (this.stage.sideOrthographicCamera) {
+      const camera = this.stage.sideOrthographicCamera;
+      const container = document.querySelector(
+        '[data-cfg-ortho-canvas="side"]'
+      );
+
+      if (container) {
+        const rect = container.getBoundingClientRect();
+        const canvasWidth = rect.width;
+        const canvasHeight = rect.height - 20; // Account for label
+
+        if (canvasWidth > 0 && canvasHeight > 0) {
+          const aspect = canvasWidth / canvasHeight;
+
+          const width = size.z + padding.side + padding.side;
+          const height = size.y + padding.side + padding.side;
+
+          // Adjust for aspect ratio
+          const adjustedWidth = Math.max(width, height * aspect);
+          const adjustedHeight = Math.max(height, width / aspect);
+
+          // Set frustum relative to lookAt target (centered at 0)
+          camera.left = -adjustedWidth / 2;
+          camera.right = adjustedWidth / 2;
+          camera.top = adjustedHeight / 2;
+          camera.bottom = -adjustedHeight / 2;
+
+          // Position camera and set lookAt target to frame the wheelchair
+          camera.position.set(
+            center.x - 1000 + offset.side.x,
+            center.y + offset.side.y,
+            center.z + offset.side.z
+          );
+          camera.lookAt(
+            center.x + offset.side.x,
+            center.y + offset.side.y,
+            center.z + offset.side.z
+          );
+
+          camera.updateProjectionMatrix();
+        }
+      }
+    }
+
+    // Update front camera (looking from +Z direction)
+    if (this.stage.frontOrthographicCamera) {
+      const camera = this.stage.frontOrthographicCamera;
+      const container = document.querySelector(
+        '[data-cfg-ortho-canvas="front"]'
+      );
+
+      if (container) {
+        const rect = container.getBoundingClientRect();
+        const canvasWidth = rect.width;
+        const canvasHeight = rect.height - 20;
+
+        if (canvasWidth > 0 && canvasHeight > 0) {
+          const aspect = canvasWidth / canvasHeight;
+
+          const width = size.x + padding.front + padding.front;
+          const height = size.y + padding.front + padding.front;
+
+          const adjustedWidth = Math.max(width, height * aspect);
+          const adjustedHeight = Math.max(height, width / aspect);
+
+          // Set frustum relative to lookAt target (centered at 0)
+          camera.left = -adjustedWidth / 2;
+          camera.right = adjustedWidth / 2;
+          camera.top = adjustedHeight / 2;
+          camera.bottom = -adjustedHeight / 2;
+
+          // Position camera and set lookAt target to frame the wheelchair
+          camera.position.set(
+            center.x + offset.front.x,
+            center.y + offset.front.y,
+            center.z + 1000 + offset.front.z
+          );
+          camera.lookAt(
+            center.x + offset.front.x,
+            center.y + offset.front.y,
+            center.z + offset.front.z
+          );
+
+          camera.updateProjectionMatrix();
+        }
+      }
+    }
+
+    // Update top camera (looking from +Y direction)
+    if (this.stage.topOrthographicCamera) {
+      const camera = this.stage.topOrthographicCamera;
+      const container = document.querySelector('[data-cfg-ortho-canvas="top"]');
+
+      if (container) {
+        const rect = container.getBoundingClientRect();
+        const canvasWidth = rect.width;
+        const canvasHeight = rect.height - 20;
+
+        if (canvasWidth > 0 && canvasHeight > 0) {
+          const aspect = canvasWidth / canvasHeight;
+
+          const width = size.x + padding.top + padding.top;
+          const height = size.z + padding.top + padding.top;
+
+          const adjustedWidth = Math.max(width, height * aspect);
+          const adjustedHeight = Math.max(height, width / aspect);
+
+          // Set frustum relative to lookAt target (centered at 0)
+          camera.left = -adjustedWidth / 2;
+          camera.right = adjustedWidth / 2;
+          camera.top = adjustedHeight / 2;
+          camera.bottom = -adjustedHeight / 2;
+
+          // Position camera and set lookAt target to frame the wheelchair
+          camera.position.set(
+            center.x + offset.top.x,
+            center.y + 1000 + offset.top.y,
+            center.z + offset.top.z
+          );
+          camera.lookAt(
+            center.x + offset.top.x,
+            center.y + offset.top.y,
+            center.z + offset.top.z
+          );
+
+          camera.updateProjectionMatrix();
+        }
+      }
+    }
   }
 
   /**
@@ -339,7 +515,13 @@ class Configurator extends EventTarget {
      * Marker bound to the seat
      * @type {Marker}
      */
-    new Marker("seat", new THREE.Vector3(0, 100, 300), app, garbageCollectorAll, inputGroup.SEAT);
+    new Marker(
+      "seat",
+      new THREE.Vector3(0, 100, 300),
+      app,
+      garbageCollectorAll,
+      inputGroup.SEAT
+    );
 
     /**
      * Marker bound to the wheels
@@ -396,17 +578,23 @@ class Configurator extends EventTarget {
           DOMElement.classList.remove("active");
           DOMElement.classList.remove("focus");
         });
-        document.querySelectorAll(`[data-cfg-input-group]`).forEach((DOMElement) => {
-          DOMElement.classList.remove("active");
-        });
-        document.querySelectorAll(`[data-cfg-input-group="all"]`).forEach((DOMElement) => {
-          DOMElement.classList.add("active");
-        });
+        document
+          .querySelectorAll(`[data-cfg-input-group]`)
+          .forEach((DOMElement) => {
+            DOMElement.classList.remove("active");
+          });
+        document
+          .querySelectorAll(`[data-cfg-input-group="all"]`)
+          .forEach((DOMElement) => {
+            DOMElement.classList.add("active");
+          });
       },
     });
 
     garbageCollectorAll.addListener({
-      target: Array.from(document.querySelectorAll('[data-cfg-section="options"]')),
+      target: Array.from(
+        document.querySelectorAll('[data-cfg-section="options"]')
+      ),
       event: "click",
       listener: (e) => {
         this.state = "options";
@@ -414,15 +602,19 @@ class Configurator extends EventTarget {
         this.pillow = true;
         this.controls.focus(inputGroup.ALL);
         this.materialControls.restoreMaterial();
-        document.querySelectorAll("[data-cfg-projected-marker]").forEach((el) => {
-          el.style.display = "none";
-        });
+        document
+          .querySelectorAll("[data-cfg-projected-marker]")
+          .forEach((el) => {
+            el.style.display = "none";
+          });
         this.build();
       },
     });
 
     garbageCollectorAll.addListener({
-      target: Array.from(document.querySelectorAll('[data-cfg-section="measurements"]')),
+      target: Array.from(
+        document.querySelectorAll('[data-cfg-section="measurements"]')
+      ),
       event: "click",
       listener: (e) => {
         this.state = "measurements";
@@ -430,9 +622,11 @@ class Configurator extends EventTarget {
         this.pillow = false;
         this.controls.focus(inputGroup.ALL);
         this.materialControls.restoreMaterial();
-        document.querySelectorAll("[data-cfg-projected-marker]").forEach((el) => {
-          el.style.display = "block";
-        });
+        document
+          .querySelectorAll("[data-cfg-projected-marker]")
+          .forEach((el) => {
+            el.style.display = "block";
+          });
         document
           .querySelectorAll(`[data-cfg-marker][data-cfg-projected-marker]`)
           .forEach((DOMElement) => {
@@ -442,18 +636,24 @@ class Configurator extends EventTarget {
           DOMElement.classList.remove("active");
           DOMElement.classList.remove("focus");
         });
-        document.querySelectorAll(`[data-cfg-input-group]`).forEach((DOMElement) => {
-          DOMElement.classList.remove("active");
-        });
-        document.querySelectorAll(`[data-cfg-input-group="all"]`).forEach((DOMElement) => {
-          DOMElement.classList.add("active");
-        });
+        document
+          .querySelectorAll(`[data-cfg-input-group]`)
+          .forEach((DOMElement) => {
+            DOMElement.classList.remove("active");
+          });
+        document
+          .querySelectorAll(`[data-cfg-input-group="all"]`)
+          .forEach((DOMElement) => {
+            DOMElement.classList.add("active");
+          });
         this.build();
       },
     });
 
     garbageCollectorAll.addListener({
-      target: Array.from(document.querySelectorAll('[data-cfg-section="summary"]')),
+      target: Array.from(
+        document.querySelectorAll('[data-cfg-section="summary"]')
+      ),
       event: "click",
       listener: (e) => {
         this.state = "summary";
@@ -461,9 +661,11 @@ class Configurator extends EventTarget {
         this.pillow = true;
         this.controls.focus(inputGroup.ALL);
         this.materialControls.restoreMaterial();
-        document.querySelectorAll("[data-cfg-projected-marker]").forEach((el) => {
-          el.style.display = "none";
-        });
+        document
+          .querySelectorAll("[data-cfg-projected-marker]")
+          .forEach((el) => {
+            el.style.display = "none";
+          });
         this.build();
       },
     });
@@ -479,11 +681,8 @@ class Configurator extends EventTarget {
    * @param {number} [options.quality=1.0] - Image quality (0-1)
    * @returns {Promise<string>} - Base64 data URL of the screenshot
    */
-  async exportScreenshot(viewName = 'ALL', options = {}) {
-    const {
-      format = 'image/png',
-      quality = 1.0
-    } = options;
+  async exportScreenshot(viewName = "ALL", options = {}) {
+    const {format = "image/png", quality = 1.0} = options;
 
     // Get current canvas dimensions to calculate aspect ratio
     const currentWidth = this.stage.renderer.domElement.width;
@@ -492,7 +691,7 @@ class Configurator extends EventTarget {
 
     // Calculate final dimensions based on provided options
     let finalWidth, finalHeight;
-    
+
     if (options.width !== undefined) {
       // Width provided - calculate height to maintain aspect ratio
       finalWidth = options.width;
@@ -510,7 +709,7 @@ class Configurator extends EventTarget {
     // Store current camera state, renderer size, and background
     const originalCamera = this.stage.camera.position.clone();
     const originalTarget = this.stage.controls.target.clone();
-    const originalSize = { width: currentWidth, height: currentHeight };
+    const originalSize = {width: currentWidth, height: currentHeight};
     const originalBackground = this.stage.scene.background;
 
     try {
@@ -536,17 +735,26 @@ class Configurator extends EventTarget {
       this.stage.render();
 
       // Get screenshot from canvas
-      const screenshot = this.stage.renderer.domElement.toDataURL(format, quality);
+      const screenshot = this.stage.renderer.domElement.toDataURL(
+        format,
+        quality
+      );
 
       return screenshot;
-
     } finally {
       // Restore original background
       this.stage.scene.background = originalBackground;
 
       // Restore original renderer size
-      if (finalWidth !== originalSize.width || finalHeight !== originalSize.height) {
-        this.stage.renderer.setSize(originalSize.width, originalSize.height, false);
+      if (
+        finalWidth !== originalSize.width ||
+        finalHeight !== originalSize.height
+      ) {
+        this.stage.renderer.setSize(
+          originalSize.width,
+          originalSize.height,
+          false
+        );
         this.stage.camera.aspect = originalSize.width / originalSize.height;
         this.stage.camera.updateProjectionMatrix();
       }
@@ -567,7 +775,7 @@ class Configurator extends EventTarget {
      * @type {CustomEvent}
      */
     const constraintEvent = new CustomEvent("constraint", {
-      detail: { data, rollback },
+      detail: {data, rollback},
     });
     window.rollback = rollback;
     this.dispatchEvent(constraintEvent);
@@ -581,7 +789,7 @@ class Configurator extends EventTarget {
      * @type {CustomEvent}
      */
     const constraintEvent = new CustomEvent("revert", {
-      detail: { data, rollback },
+      detail: {data, rollback},
     });
     window.rollback = rollback;
     this.dispatchEvent(constraintEvent);

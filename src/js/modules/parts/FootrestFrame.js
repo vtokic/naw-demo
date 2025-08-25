@@ -4,6 +4,7 @@ import {deg2rad, in2mm, mm2in, origin, rad2deg, xAxis, yAxis, zAxis} from "../..
 import Tube from "../Tube";
 import VectorHelper from "../helpers/VectorHelper.js";
 import DistanceHelper from "../helpers/DistanceHelper.js";
+import AngleHelper from "../helpers/AngleHelper.js";
 import * as THREE from "three";
 import SplineNode from "../SplineNode.js";
 import Footrest from "../decorations/Footrest.js";
@@ -120,7 +121,52 @@ class FootrestFrame extends Tube {
     this.extend("end", toArc);
 
     // seat to footrest
-    new DistanceHelper(true, [seatToFootrestOrigin, seatToFootrestVector], 0x000000, 50, app.parameters.seatDepth, zAxis(-1).applyAxisAngle(xAxis(-1), seatAngle), app);
+    new DistanceHelper(
+      true,
+      [
+        zAxis()
+          .applyAxisAngle(xAxis(-1), seatAngle)
+          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + 250)
+          .add(
+            yAxis()
+              .applyAxisAngle(xAxis(-1), seatAngle)
+              .multiplyScalar(tubeType.THICK / 2)
+          ),
+        zAxis()
+          .applyAxisAngle(xAxis(-1), seatAngle)
+          .multiplyScalar(app.parameters.seatDepth + app.parameters.frameDepthExtension + 250)
+          .add(yAxis(-1).applyAxisAngle(xAxis(-1), seatAngle).multiplyScalar(app.parameters.seatToFootrest))
+          .add(
+            yAxis()
+              .applyAxisAngle(xAxis(-1), seatAngle)
+              .multiplyScalar(tubeType.THICK / 2)
+          ),
+      ],
+      0x000000,
+      50,
+      200,
+      zAxis(-1).applyAxisAngle(xAxis(-1), seatAngle),
+      app,
+      "FootrestHeight",
+      undefined,
+      "side"
+    );
+
+    // footrest angle
+    new AngleHelper(
+      true, // use
+      this.midpoint,
+      this.midpoint.clone().add(zAxis(-1).applyAxisAngle(xAxis(-1), app.parameters.footrestAngle)),
+      this.midpoint.clone().add(zAxis(-1)),
+      0x000000, // color
+      250, // arc radius
+      xAxis(1), // normal (for side view, angle is in Y-Z plane)
+      app, // app
+      "footrest angle", // testName
+      undefined, // testValue (expected angle in degrees)
+      "side", // groupName
+      "°" // displayUnit
+    );
 
     // calculate front width
     const frontWidth = mm2in(this.getNode(2).knot.x - this.getNode(-1).knot.x - tubeType.THICK);

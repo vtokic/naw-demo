@@ -7,6 +7,7 @@ import CenterOfGravityParameter from "./parameters/CenterOfGravityParameter";
 import FootrestAngleParameter from "./parameters/FootrestAngleParameter";
 import FrameDepthExtensionParameter from "./parameters/FrameDepthExtensionParameter";
 import FrontAngleParameter from "./parameters/FrontAngleParameter";
+import FrontFrameWidthParameter from "./parameters/FrontFrameWidthParameter";
 import FrontSeatHeightParameter from "./parameters/FrontSeatHeightParameter";
 import FrontSeatWidthParameter from "./parameters/FrontSeatWidthParameter";
 import RearSeatHeightParameter from "./parameters/RearSeatHeightParameter";
@@ -49,6 +50,8 @@ class InputParameters {
     this.frameDepthExtension.init(inputs.frameDepthExtension);
     this.frontAngle = new FrontAngleParameter(this, app);
     this.frontAngle.init(inputs.frontAngle);
+    this.frontFrameWidth = new FrontFrameWidthParameter(this, app);
+    this.frontFrameWidth.init(inputs.frontFrameWidth);
     this.frameTaper = new FrameTaperParameter(this, app);
     this.frameTaper.init(inputs.frameTaper);
     this.supportFrame = inputs.supportFrame;
@@ -131,6 +134,8 @@ class InputParameters {
 
     this.frontAngle.imperial = typeof inputs.frontAngle !== "undefined" ? inputs.frontAngle : this.frontAngle.imperial;
 
+    this.frontFrameWidth.imperial = typeof inputs.frontFrameWidth !== "undefined" ? inputs.frontFrameWidth : this.frontFrameWidth.imperial;
+
     this.frameTaper.imperial = typeof inputs.frameTaper !== "undefined" ? inputs.frameTaper : this.frameTaper.imperial;
 
     this.supportFrame = typeof inputs.supportFrame !== "undefined" ? inputs.supportFrame : this.supportFrame;
@@ -212,6 +217,7 @@ class InputParameters {
       frontSeatHeight: this.frontSeatHeight.imperial,
       frameDepthExtension: this.frameDepthExtension.imperial,
       frontAngle: this.frontAngle.imperial,
+      frontFrameWidth: this.frontFrameWidth.imperial,
       frameTaper: this.frameTaper.imperial,
       supportFrame: this.supportFrame,
       supportFramePresent: this.supportFramePresent,

@@ -1,7 +1,7 @@
 import("./typedef.js");
 import * as THREE from "three";
-import { config } from "./config.js";
-import { backrestType, camberRiserClampType, seatType } from "./enum.js";
+import {config} from "./config.js";
+import {backrestType, camberRiserClampType, seatType} from "./enum.js";
 
 /**
  * Utility - Converts milimeters to inches.
@@ -59,11 +59,7 @@ export function rad2deg(rad) {
  * @returns {THREE.Vector3} `THREE.Vector3` new point.
  */
 export function mirror(targetPoint, axisPoint) {
-  return new THREE.Vector3()
-    .copy(targetPoint)
-    .add(axisPoint.negate())
-    .negate()
-    .add(axisPoint.negate());
+  return new THREE.Vector3().copy(targetPoint).add(axisPoint.negate()).negate().add(axisPoint.negate());
 }
 
 /**
@@ -198,10 +194,7 @@ function randomInRange(min, max) {
  */
 export function randomInput() {
   return {
-    camberRiserClampType: randomArrayElement([
-      camberRiserClampType.GUARD,
-      camberRiserClampType.NOGUARD,
-    ]),
+    camberRiserClampType: randomArrayElement([camberRiserClampType.GUARD, camberRiserClampType.NOGUARD]),
     seatType: randomArrayElement([seatType.HARD, seatType.SOFT, seatType.METAL]),
     rearSeatWidth: randomInRange(10, 20),
     seatTaper: !!randomInRange(0, 1),
@@ -211,6 +204,7 @@ export function randomInput() {
     rearSeatHeight: randomInRange(12.5, 20),
     frontSeatHeight: randomInRange(16, 21),
     frontAngle: randomInRange(70, 90),
+    frontFrameWidth: randomInRange(8, 17.5),
     seatToFootrest: randomInRange(13.5, 19),
     footrestAngle: randomInRange(0, 10),
     footrestWidth: 1, // does nothing at the moment

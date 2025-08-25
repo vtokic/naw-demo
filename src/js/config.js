@@ -1,9 +1,22 @@
 import("./typedef.js");
 import * as THREE from "three";
-import {backrestType, assetType, seatType, camberRiserClampType, inputGroup, handrimType, footrestType, antitippers, frameType, casterType, lapstacker, flipUpHandles} from "./enum.js";
+import {
+  backrestType,
+  assetType,
+  seatType,
+  camberRiserClampType,
+  inputGroup,
+  handrimType,
+  footrestType,
+  antitippers,
+  frameType,
+  casterType,
+  lapstacker,
+  flipUpHandles,
+} from "./enum.js";
 
-// export const shopifyAssetsUrl = false;
-export const shopifyAssetsUrl = "//notawheelchair.com/cdn/shop/t/31/assets/";
+export const shopifyAssetsUrl = false;
+// export const shopifyAssetsUrl = "//notawheelchair.com/cdn/shop/t/31/assets/";
 
 /**
  * Main application config
@@ -14,9 +27,9 @@ export const config = {
   startWithHelpers: false,
   splineNodeHelpers: true,
   splineHelper: true,
-  vectorHelpers: false,
+  vectorHelpers: true,
   distanceHelpers: true,
-  axesHelper: false,
+  axesHelper: true,
   loudAsserts: false,
   helperThickness: 4,
   seatAngleHardLimit: 12,
@@ -32,10 +45,11 @@ export const config = {
     lapstacker: lapstacker.NO,
 
     frameType: frameType.SQUARE,
-    rearSeatHeight: 16,
-    frontSeatHeight: 18.5,
+    rearSeatHeight: 16, // 16,
+    frontSeatHeight: 18.5, // 18.5,
     frameDepthExtension: 1,
     frontAngle: 85,
+    frontFrameWidth: 13.5,
     frameTaper: 0,
     supportFrame: false,
     supportFramePresent: 0,
@@ -77,6 +91,7 @@ export const config = {
     frontSeatHeight: "Front Seat Height",
     frameDepthExtension: "Frame Depth Extension",
     frontAngle: "Front Angle",
+    frontFrameWidth: "Front Frame Width",
     frameTaper: "Frame Taper",
     frameType: "Frame Type",
     supportFrame: "Support Frame",
@@ -101,6 +116,19 @@ export const config = {
     color1: "Color 1",
     color2: "Color 2",
     colorHandrim: "Handrim Color",
+  },
+
+  // Orthographic camera frustum padding configuration
+  orthographicPadding: {
+    side: 350,
+    front: 200,
+    top: 200,
+  },
+
+  orthographicOffset: {
+    side: {x: 0, y: 0, z: 0},
+    front: {x: 0, y: 0, z: 0},
+    top: {x: 0, y: 0, z: 200},
   },
 
   cameraPositions: {
@@ -152,6 +180,10 @@ export const config = {
       target: new THREE.Vector3(0, -70, 250),
     },
     [inputGroup.frameTaper]: {
+      camera: new THREE.Vector3(-35, 518, 1673),
+      target: new THREE.Vector3(0, -70, 250),
+    },
+    [inputGroup.frontFrameWidth]: {
       camera: new THREE.Vector3(-35, 518, 1673),
       target: new THREE.Vector3(0, -70, 250),
     },
@@ -237,6 +269,12 @@ export const config = {
       options: {},
     },
     {
+      name: "footrest2",
+      url: `${shopifyAssetsUrl || "gltf/"}footrest_2025_2.draco.glb`,
+      type: assetType.DRACO,
+      options: {},
+    },
+    {
       name: "hinge",
       url: `${shopifyAssetsUrl || "gltf/"}hinge_2025.draco.glb`,
       type: assetType.DRACO,
@@ -286,13 +324,17 @@ export const config = {
     },
     {
       name: "surface_imperfections_roughness",
-      url: `${shopifyAssetsUrl || "textures/"}surface_imperfections_roughness.jpg`,
+      url: `${
+        shopifyAssetsUrl || "textures/"
+      }surface_imperfections_roughness.jpg`,
       type: assetType.TEXTURE,
       options: {},
     },
     {
       name: "surface_imperfections_normals",
-      url: `${shopifyAssetsUrl || "textures/"}surface_imperfections_normals.jpg`,
+      url: `${
+        shopifyAssetsUrl || "textures/"
+      }surface_imperfections_normals.jpg`,
       type: assetType.TEXTURE,
       options: {},
     },

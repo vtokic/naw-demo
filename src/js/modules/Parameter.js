@@ -1,4 +1,4 @@
-import { in2mm, mm2in, roundToIncrement } from "../util.js";
+import {in2mm, mm2in, roundToIncrement} from "../util.js";
 
 import("../typedef.js");
 
@@ -43,7 +43,7 @@ class Parameter {
   }
 
   test(value) {
-    const nextValue = this.constrain(this.fromImperial(value));
+    const nextValue = this.constrain(this.fromImperial(value), "test");
     if (value !== this.toImperial(nextValue)) {
       return false;
     } else {

@@ -31,7 +31,9 @@
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.2",
     "jquery": "^3.7.1",
-    "three": "^0.158.0",
+    "three": "^0.166.0",
+    "three-bvh-csg": "^0.0.17",
+    "three-mesh-bvh": "^0.9.1",
     "three-subdivide": "^1.1.5",
     "troika-three-text": "^0.52.4"
   }

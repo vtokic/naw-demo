@@ -119,7 +119,8 @@ class SplineNode {
    * @returns {SplineNode} `SplineNode` itself for chaining.
    */
   stubAfter() {
-    this.controlAfter.copy(this.knot).add(this.getOrientation());
+    const nextAfter = this.knot.clone().add(this.getOrientation());
+    this.controlAfter.copy(nextAfter);
     return this;
   }
 
