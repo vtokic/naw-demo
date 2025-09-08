@@ -30,10 +30,11 @@ class Handle extends Decoration {
       }
     });
 
-    
     this.attachAt(node.knot);
     this.lookAt(node.getLookAt());
-    if(+seatAngle === 0) {
+    console.log("handle angle ", +seatAngle);
+    // -1.356321137218039e-16
+    if (+seatAngle < 1e-8) {
       this.model.rotateZ(Math.PI);
     }
   }

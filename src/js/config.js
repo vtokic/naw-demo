@@ -15,8 +15,8 @@ import {
   flipUpHandles,
 } from "./enum.js";
 
-export const shopifyAssetsUrl = false;
-// export const shopifyAssetsUrl = "//notawheelchair.com/cdn/shop/t/31/assets/";
+// export const shopifyAssetsUrl = false;
+export const shopifyAssetsUrl = "//notawheelchair.com/cdn/shop/t/31/assets/";
 
 /**
  * Main application config
