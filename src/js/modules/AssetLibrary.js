@@ -133,7 +133,9 @@ class AssetLibrary extends EventTarget {
         this.dispatchEvent(assetAdded);
         this.loadTexture(asset);
       } else {
-        throw new Error(`Unknown asset type. There is no loader associated with the type: ${asset.type}.`);
+        throw new Error(
+          `Unknown asset type. There is no loader associated with the type: ${asset.type}.`
+        );
       }
     });
   }
@@ -166,7 +168,10 @@ class AssetLibrary extends EventTarget {
           const technicalMaterial = new THREE.LineBasicMaterial({
             color: 0x666666,
           });
-          const technicalMesh = new THREE.LineSegments(edgesGeometry, technicalMaterial);
+          const technicalMesh = new THREE.LineSegments(
+            edgesGeometry,
+            technicalMaterial
+          );
           technicalMesh.name = "technicalDrawing";
           // technicalMesh.scale.set(1.001, 1.001, 1.001); // Reset scale to avoid scaling issues
           technicalMesh.visible = false; // Hide by default
@@ -210,9 +215,13 @@ class AssetLibrary extends EventTarget {
    */
   getGLTF(name) {
     if (this.remaining > 0) {
-      throw new Error("Could not retreive GLTF. - Assets are still loading. Library should not be invoked before it's ready.");
+      throw new Error(
+        "Could not retreive GLTF. - Assets are still loading. Library should not be invoked before it's ready."
+      );
     } else if (!this.gltfs.hasOwnProperty(name)) {
-      throw new Error(`Could not retreive GLTF. - No entry with the name "${name}" in the GLTF library.`);
+      throw new Error(
+        `Could not retreive GLTF. - No entry with the name "${name}" in the GLTF library.`
+      );
     }
 
     return this.gltfs[name];
@@ -256,9 +265,13 @@ class AssetLibrary extends EventTarget {
    */
   getHDRI(name) {
     if (this.remaining > 0) {
-      throw new Error("Could not retreive HDRI. - Assets are still loading. Library should not be invoked before it's ready.");
+      throw new Error(
+        "Could not retreive HDRI. - Assets are still loading. Library should not be invoked before it's ready."
+      );
     } else if (!this.hdris.hasOwnProperty(name)) {
-      throw new Error(`Could not retreive HDRI. - No entry with the name "${name}" in the HDRI library.`);
+      throw new Error(
+        `Could not retreive HDRI. - No entry with the name "${name}" in the HDRI library.`
+      );
     }
 
     return this.hdris[name].clone();
@@ -301,9 +314,13 @@ class AssetLibrary extends EventTarget {
    */
   getTexture(name, wrapT = 1, wrapS = 1) {
     if (this.remaining > 0) {
-      throw new Error("Could not retreive texture. - Assets are still loading. Library should not be invoked before it's ready.");
+      throw new Error(
+        "Could not retreive texture. - Assets are still loading. Library should not be invoked before it's ready."
+      );
     } else if (!this.textures.hasOwnProperty(name)) {
-      throw new Error(`Could not retreive texture. - No entry with the name "${name}" in the texture library.`);
+      throw new Error(
+        `Could not retreive texture. - No entry with the name "${name}" in the texture library.`
+      );
     }
 
     const texture = this.textures[name].clone();
@@ -326,7 +343,9 @@ class AssetLibrary extends EventTarget {
     // material.opacity = 0.6;
     if (this.materials[name]) {
       // library items should not mutate or be replaceable, this is a permanent storage
-      throw new Error(`Cannot add material to library, the name "${name}" is already taken`);
+      throw new Error(
+        `Cannot add material to library, the name "${name}" is already taken`
+      );
     } else {
       this.materials[name] = material;
       this.size++;
@@ -341,7 +360,9 @@ class AssetLibrary extends EventTarget {
    */
   getMaterial(name, color = false) {
     if (!this.materials.hasOwnProperty(name)) {
-      throw new Error(`Could not retreive material. - No entry with the name "${name}" in the material library.`);
+      throw new Error(
+        `Could not retreive material. - No entry with the name "${name}" in the material library.`
+      );
     }
 
     const material = this.materials[name].clone();
@@ -356,8 +377,16 @@ class AssetLibrary extends EventTarget {
    * Once all the textures have been loaded, call this to generate material presets
    */
   generatePresetMaterials() {
-    const surfaceImperfectionsRoughness = this.getTexture("surface_imperfections_roughness", 13, 13);
-    const surfaceImperfectionsNormals = this.getTexture("surface_imperfections_normals", 10, 10);
+    const surfaceImperfectionsRoughness = this.getTexture(
+      "surface_imperfections_roughness",
+      13,
+      13
+    );
+    const surfaceImperfectionsNormals = this.getTexture(
+      "surface_imperfections_normals",
+      10,
+      10
+    );
 
     // powderCoat
     const powderCoat = new THREE.MeshPhysicalMaterial({
@@ -373,6 +402,21 @@ class AssetLibrary extends EventTarget {
     powderCoat.envMapIntensity = 1;
     powderCoat.needsUpdate = true;
     this.storeMaterial("powderCoat", powderCoat);
+
+    // powderCoatClear
+    const powderCoatClear = new THREE.MeshPhysicalMaterial({
+      color: color.ALUMINUM,
+      side: THREE.FrontSide,
+      metalness: 0.85,
+      roughness: 0.65,
+      clearcoat: 1.5,
+      clearcoatRoughness: 0,
+      roughnessMap: surfaceImperfectionsRoughness,
+      normalMap: surfaceImperfectionsNormals,
+    });
+    powderCoatClear.envMapIntensity = 1;
+    powderCoatClear.needsUpdate = true;
+    this.storeMaterial("powderCoatClear", powderCoatClear);
 
     // powderCoatPearl
     const powderCoatPearl = new THREE.MeshPhysicalMaterial({
@@ -471,6 +515,21 @@ class AssetLibrary extends EventTarget {
     aluSatin.envMapIntensity = 1;
     aluSatin.needsUpdate = true;
     this.storeMaterial("aluSatin", aluSatin);
+
+    // aluSatinClear
+    const aluSatinClear = new THREE.MeshPhysicalMaterial({
+      color: color.ALUMINUM,
+      side: THREE.FrontSide,
+      metalness: 0.9,
+      roughness: 0.55,
+      clearcoat: 0.4,
+      clearcoatRoughness: 0.3,
+      iridescence: 0.33,
+      roughnessMap: surfaceImperfectionsRoughness,
+    });
+    aluSatinClear.envMapIntensity = 1;
+    aluSatinClear.needsUpdate = true;
+    this.storeMaterial("aluSatinClear", aluSatinClear);
 
     // aluGlitter
     const s = 10;
