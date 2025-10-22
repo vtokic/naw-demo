@@ -163,14 +163,16 @@ body {
     height: 50vh;
   }
 
-  & > * {
+  &>* {
     pointer-events: auto;
   }
 
   .marker {
     display: block;
+
     &.focus {
       display: block;
+
       &.hidden {
         display: none;
       }
@@ -198,11 +200,13 @@ body {
     color: $black;
     font-weight: 700;
   }
+
   &.focus {
     background-color: $primary;
     color: $white;
     font-weight: 400;
   }
+
   &.hidden {
     display: none;
   }
@@ -224,10 +228,12 @@ body {
   color: $black;
   transition: color 100ms, background-color 100ms;
   font-size: 23px;
+
   &.focus {
     background-color: tint-color($primary, 80%);
     color: $black;
   }
+
   &.active {
     background-color: $primary;
     color: $white;
@@ -247,10 +253,12 @@ body {
 
 .inputs-group {
   display: none;
+
   &.active {
     display: block;
   }
-  & > div {
+
+  &>div {
     position: relative;
     padding-bottom: 1rem;
     padding-right: 100px;
@@ -281,6 +289,7 @@ body {
   display: flex;
   justify-content: space-between;
   padding: 0 0.5rem;
+
   .option {
     position: relative;
     flex: 0 0 1px;
@@ -291,6 +300,7 @@ body {
     padding: 0;
     font-size: 0.5em;
     font-weight: 500;
+
     &::before {
       position: absolute;
       display: block;
@@ -304,6 +314,7 @@ body {
 
     &.unavailable {
       color: $gray-300;
+
       &::before {
         background-color: $gray-300;
       }

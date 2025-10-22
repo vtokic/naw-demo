@@ -16,7 +16,7 @@ import {
 } from "./enum.js";
 
 // export const shopifyAssetsUrl = false;
-export const shopifyAssetsUrl = "//notawheelchair.com/cdn/shop/t/31/assets/";
+export const shopifyAssetsUrl = "//notawheelchair.com/cdn/shop/t/28/assets/";
 
 /**
  * Main application config
@@ -126,9 +126,9 @@ export const config = {
   },
 
   orthographicOffset: {
-    side: {x: 0, y: 0, z: 0},
-    front: {x: 0, y: 0, z: 0},
-    top: {x: 0, y: 0, z: 200},
+    side: { x: 0, y: 0, z: 0 },
+    front: { x: 0, y: 0, z: 0 },
+    top: { x: 0, y: 0, z: 200 },
   },
 
   cameraPositions: {
@@ -324,17 +324,15 @@ export const config = {
     },
     {
       name: "surface_imperfections_roughness",
-      url: `${
-        shopifyAssetsUrl || "textures/"
-      }surface_imperfections_roughness.jpg`,
+      url: `${shopifyAssetsUrl || "textures/"
+        }surface_imperfections_roughness.jpg`,
       type: assetType.TEXTURE,
       options: {},
     },
     {
       name: "surface_imperfections_normals",
-      url: `${
-        shopifyAssetsUrl || "textures/"
-      }surface_imperfections_normals.jpg`,
+      url: `${shopifyAssetsUrl || "textures/"
+        }surface_imperfections_normals.jpg`,
       type: assetType.TEXTURE,
       options: {},
     },

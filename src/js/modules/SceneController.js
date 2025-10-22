@@ -1,19 +1,19 @@
 import("../typedef");
 import * as THREE from "three";
-import {OrbitControls} from "three/addons/controls/OrbitControls.js";
-import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
-import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
-import {SSAOPass} from "three/addons/postprocessing/SSAOPass.js";
-import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
-import {ShaderPass} from "three/addons/postprocessing/ShaderPass.js";
-import {FXAAShader} from "three/addons/shaders/FXAAShader.js";
-import {OutlineEffect} from "three/addons/effects/OutlineEffect.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { SSAOPass } from "three/addons/postprocessing/SSAOPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
+import { OutlineEffect } from "three/addons/effects/OutlineEffect.js";
 import Stats from "three/addons/libs/stats.module.js";
 
 import GarbageCollector from "./GarbageCollector";
 import AssetLibrary from "./AssetLibrary";
-import {deg2rad} from "../util";
-import {inputGroup, tubeType} from "../enum";
+import { deg2rad } from "../util";
+import { inputGroup, tubeType } from "../enum";
 
 class SceneController extends EventTarget {
   /**
@@ -365,18 +365,6 @@ class SceneController extends EventTarget {
         this.orthographicRenderers[type] = renderer;
         this.orthographicOutlineRenderers[type] = outlineRenderer;
         this.garbageCollector.rememberDisposable(renderer);
-
-        // Set up click handler for canvas swapping
-        this.garbageCollector.addListener({
-          target: container,
-          event: "click",
-          listener: () => this.swapCanvas(type),
-        });
-        this.garbageCollector.addListener({
-          target: document.getElementById(`toggle-${type}`),
-          event: "click",
-          listener: () => this.swapCanvas(type),
-        });
       }
     });
 
@@ -405,17 +393,6 @@ class SceneController extends EventTarget {
       this.orthographicRenderers["perspective"] = renderer;
       this.garbageCollector.rememberDisposable(renderer);
       this.garbageCollector.rememberDisposable(renderer);
-
-      this.garbageCollector.addListener({
-        target: perspectiveContainer,
-        event: "click",
-        listener: () => this.swapCanvas("perspective"),
-      });
-      this.garbageCollector.addListener({
-        target: document.getElementById(`toggle-perspective`),
-        event: "click",
-        listener: () => this.swapCanvas("perspective"),
-      });
     }
 
     // Initial resize
