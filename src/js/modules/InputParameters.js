@@ -108,6 +108,9 @@ class InputParameters {
    * @param {ImperialInputOptions} inputs
    */
   applyImperial(inputs) {
+    // non-visual flags (must be set before parameter constraints run)
+    this.poweredAxle = typeof inputs.poweredAxle !== "undefined" ? +inputs.poweredAxle : this.poweredAxle;
+
     // seat
 
     this.rearSeatWidth.imperial = typeof inputs.rearSeatWidth !== "undefined" ? inputs.rearSeatWidth : this.rearSeatWidth.imperial;
@@ -244,6 +247,7 @@ class InputParameters {
       handrimType: this.handrimType,
       casterType: this.casterType,
       antitippers: this.antitippers,
+      poweredAxle: this.poweredAxle,
 
       color1: this.color1,
       color2: this.color2,

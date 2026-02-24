@@ -13,6 +13,7 @@ import {
   casterType,
   lapstacker,
   flipUpHandles,
+  poweredAxle,
 } from "./enum.js";
 
 // export const shopifyAssetsUrl = false;
@@ -73,6 +74,7 @@ export const config = {
     handrimType: handrimType.ROUND,
     casterType: casterType.STANDARD,
     antitippers: antitippers.NO,
+    poweredAxle: poweredAxle.NO,
 
     color1: "black",
     color2: "black",
@@ -113,6 +115,7 @@ export const config = {
     handrimType: "Handrim Type",
     casterType: "Caster Wheel Type",
     antitippers: "Antitippers",
+    poweredAxle: "Powered Axle",
     color1: "Color 1",
     color2: "Color 2",
     colorHandrim: "Handrim Color",

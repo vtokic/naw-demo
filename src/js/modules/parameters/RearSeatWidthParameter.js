@@ -34,6 +34,13 @@ class RearSeatWidthParameter extends Parameter {
   }
 
   constrain(value, name) {
+    if (+this.inputParameters.poweredAxle === 1) {
+      const min = this.fromImperial(16);
+      if (value < min) {
+        value = min;
+      }
+    }
+
     if (name === "seatTaper") {
       /*
       const min = this.fromImperial(this.min);

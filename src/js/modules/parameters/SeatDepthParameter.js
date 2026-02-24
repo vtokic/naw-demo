@@ -38,6 +38,12 @@ class SeatDepthParameter extends Parameter {
   }
 
   constrain(value, from) {
+    if (+this.inputParameters.poweredAxle === 1) {
+      if (value < in2mm(12)) {
+        value = in2mm(12);
+      }
+    }
+
     if (+this.inputParameters.rearWheelDiameter.imperial === 25) {
       if (+this.inputParameters.frameDepthExtension + value < in2mm(10.5)) {
         value = in2mm(10.5);

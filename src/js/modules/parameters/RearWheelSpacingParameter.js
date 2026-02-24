@@ -30,6 +30,12 @@ class RearWheelSpacingParameter extends Parameter {
   }
 
   constrain(value, from) {
+    if (+this.inputParameters.poweredAxle === 1) {
+      value = in2mm(1.25);
+      value = super.constrain(value);
+      return value;
+    }
+
     /*
     function constrain(rearSeatHeight, rearWheelCamber, inputRearWheelSpacing) {
       // Data representation of the table

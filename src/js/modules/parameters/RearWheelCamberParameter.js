@@ -34,18 +34,14 @@ class RearWheelCamberParameter extends Parameter {
     this.dependents = ["rearWheelSpacing"];
   }
 
-  //constrain(value, from) {
-  //  if (from === "rearWheelSpacing") {
-  //    if (+this.inputParameters.rearWheelSpacing.imperial === 0.5) {
-  //      value = 0;
-  //    } else if (+this.inputParameters.rearWheelSpacing.imperial === 0.75) {
-  //      value = Math.min(deg2rad(2), value);
-  //    }
-  //  }
-  //
-  //  value = super.constrain(value);
-  //  return value;
-  //}
+  constrain(value, from) {
+    if (+this.inputParameters.poweredAxle === 1) {
+      value = deg2rad(0);
+    }
+
+    value = super.constrain(value);
+    return value;
+  }
 }
 
 export default RearWheelCamberParameter;

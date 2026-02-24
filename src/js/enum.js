@@ -117,6 +117,17 @@ export const flipUpHandles = {
 Object.freeze(flipUpHandles);
 
 /**
+ * types of `ImperialInputOptions.poweredAxle`.
+ * @readonly
+ * @enum {Boolean}
+ */
+export const poweredAxle = {
+  NO: 0,
+  YES: 1,
+};
+Object.freeze(poweredAxle);
+
+/**
  * types of `ImperialInputOptions.handrimType`.
  * @readonly
  * @enum {Boolean}

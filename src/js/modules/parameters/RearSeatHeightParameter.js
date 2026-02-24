@@ -1,4 +1,5 @@
 import("../../typedef.js");
+import {in2mm} from "../../util.js";
 import Parameter from "../Parameter.js";
 
 class RearSeatHeightParameter extends Parameter {
@@ -28,6 +29,17 @@ class RearSeatHeightParameter extends Parameter {
       return array;
     })();
     this.dependents = ["frontSeatHeight", "seatToFootrest", "rearWheelSpacing"];
+  }
+
+  constrain(value, from) {
+    if (+this.inputParameters.poweredAxle === 1) {
+      if (value > in2mm(18)) {
+        value = in2mm(18);
+      }
+    }
+
+    value = super.constrain(value);
+    return value;
   }
 }
 

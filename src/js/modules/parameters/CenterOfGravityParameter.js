@@ -32,6 +32,12 @@ class CenterOfGravityParameter extends Parameter {
   }
 
   constrain(value, from) {
+    if (+this.inputParameters.poweredAxle === 1) {
+      if (value < in2mm(1)) {
+        value = in2mm(1);
+      }
+    }
+
     const frameDepth = +this.inputParameters.seatDepth + +this.inputParameters.frameDepthExtension;
 
     if (+this.inputParameters.seatDepth.imperial === 24) {
