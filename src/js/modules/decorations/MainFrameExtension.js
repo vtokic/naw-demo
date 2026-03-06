@@ -1,6 +1,7 @@
 import("../../typedef");
 import * as THREE from "three";
 import Decoration from "../Decoration";
+import {deg2rad, in2mm, xAxis, yAxis, zAxis} from "../../util";
 
 class MainFrameExtension extends Decoration {
   /**
@@ -24,10 +25,19 @@ class MainFrameExtension extends Decoration {
         object3D.material = app.assetLibrary.getMaterial("aluSatin");
       } else if (object3D.name && object3D.name === "endcap") {
         object3D.material = app.assetLibrary.getMaterial("plasticSatin");
+        if (app.parameters.poweredAxle) {
+          object3D.visible = false;
+        }
       } else if (object3D.name && object3D.name === "plug") {
         object3D.material = app.assetLibrary.getMaterial("plasticRough");
+        if (app.parameters.poweredAxle) {
+          object3D.visible = false;
+        }
       }
     });
+
+    if (app.parameters.poweredAxle) {
+    }
 
     this.attachAt(node.knot);
     this.lookAt(node.getLookAt());

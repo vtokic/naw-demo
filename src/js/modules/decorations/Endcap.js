@@ -1,7 +1,7 @@
 import("../../typedef");
 import * as THREE from "three";
 import Decoration from "../Decoration";
-import { tubeType } from "../../enum";
+import {tubeType} from "../../enum";
 
 class Endcap extends Decoration {
   /**
@@ -10,8 +10,9 @@ class Endcap extends Decoration {
    * @param {App} app Application infrastructure.
    * @param {SplineNode} node Application infrastructure.
    * @param {tubeType} tubeRadius
+   * @param {Number} orientation -1 to orient the endcap in the opposite direction
    */
-  constructor(app, node, tubeRadius) {
+  constructor(app, node, tubeRadius, orientation = 1) {
     super("endcap", app);
 
     const radiusRatio = (tubeRadius * 2) / tubeType.THICK;
@@ -35,6 +36,9 @@ class Endcap extends Decoration {
 
     this.attachAt(node.knot);
     this.lookAt(node.getLookAt());
+    if (orientation === -1) {
+      this.model.rotateY(Math.PI);
+    }
   }
 }
 export default Endcap;

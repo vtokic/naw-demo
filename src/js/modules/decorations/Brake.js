@@ -1,8 +1,8 @@
 import("../../typedef");
 import * as THREE from "three";
 import Decoration from "../Decoration";
-import { color, tubeType } from "../../enum";
-import { deg2rad, in2mm, xAxis, yAxis, zAxis } from "../../util";
+import {color, poweredAxle, tubeType} from "../../enum";
+import {deg2rad, in2mm, xAxis, yAxis, zAxis} from "../../util";
 
 class Brake extends Decoration {
   /**
@@ -43,43 +43,70 @@ class Brake extends Decoration {
         object3D.position.set(pos.x, pos.y, pos.z);
       } else if (object3D.name && object3D.name === "brake") {
         // object3D.material = app.assetLibrary.getMaterial("plasticMatte");
-        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+        object3D.material = app.assetLibrary.getMaterial(
+          "aluSatin",
+          color.ANODIZED_BLACK,
+        );
         object3D.position.set(pos.x, pos.y, pos.z);
       } else if (object3D.name && object3D.name === "clampBolts") {
         object3D.material = app.assetLibrary.getMaterial("zincSteel");
         object3D.rotateY(-rotation);
       } else if (object3D.name && object3D.name === "clamp") {
-        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+        object3D.material = app.assetLibrary.getMaterial(
+          "aluSatin",
+          color.ANODIZED_BLACK,
+        );
         object3D.rotateY(-rotation);
       } else if (object3D.name && object3D.name === "shaft") {
-        object3D.material = app.assetLibrary.getMaterial("aluSatin", color.ANODIZED_BLACK);
+        object3D.material = app.assetLibrary.getMaterial(
+          "aluSatin",
+          color.ANODIZED_BLACK,
+        );
         object3D.position.set(pos.x, pos.y, pos.z);
       }
     });
 
     // brakeplate offset
-    const brakeplateOffset = new THREE.Vector3(0, 35, 35).applyAxisAngle(xAxis(), seatAngle);
+    const brakeplateOffset = new THREE.Vector3(0, 35, 35).applyAxisAngle(
+      xAxis(),
+      seatAngle,
+    );
+
+    const coh =
+      app.parameters.poweredAxle === poweredAxle.YES
+        ? in2mm(-2)
+        : app.parameters.centerOfGravity;
+    const rwd =
+      app.parameters.poweredAxle === poweredAxle.YES
+        ? in2mm(24)
+        : app.parameters.rearWheelDiameter;
 
     // wheel circle center
     const wheelCenter = new THREE.Vector3(
       0,
-      -(app.parameters.rearSeatHeight - tubeType.THICK / 2) + app.parameters.rearWheelDiameter / 2,
-      app.parameters.centerOfGravity
+      -(app.parameters.rearSeatHeight - tubeType.THICK / 2) + rwd / 2,
+      coh,
     );
 
     // rear wheel angle causes some offset
     const hubWidth = in2mm(3);
     const wheelOffset = hubWidth / 2 + app.parameters.rearWheelSpacing;
-    const clampHeightOffset = wheelOffset * Math.tan(app.parameters.rearWheelCamber);
+    const clampHeightOffset =
+      wheelOffset * Math.tan(app.parameters.rearWheelCamber);
     wheelCenter.add(yAxis(-1).multiplyScalar(clampHeightOffset));
 
     // calculate intersections
     const circleCenter = new THREE.Vector2(wheelCenter.z, wheelCenter.y);
-    const circleRadius = app.parameters.rearWheelDiameter / 2 - in2mm(1);
+    const circleRadius = rwd / 2 - in2mm(1);
     const lineStart = new THREE.Vector2(node.knot.z, node.knot.y);
     const lineEnd = new THREE.Vector2(node2.knot.z, node2.knot.y);
 
-    const intersection = this.intersect(circleCenter, circleRadius, lineStart, lineEnd);
+    const intersection = this.intersect(
+      circleCenter,
+      circleRadius,
+      lineStart,
+      lineEnd,
+    );
 
     // project onto frame
     const frame1 = new THREE.Vector2(node.knot.z, node.knot.x);
@@ -91,7 +118,7 @@ class Brake extends Decoration {
     this.attachmentPoint = new THREE.Vector3(
       this.getYatX(frame1, frame2, x),
       intersection.y,
-      intersection.x
+      intersection.x,
     );
 
     this.attachAt(this.attachmentPoint);
@@ -104,7 +131,10 @@ class Brake extends Decoration {
     const lineDirection = new THREE.Vector2().subVectors(lineEnd, lineStart);
 
     // Vector from the circle center to the line start point
-    const circleToLine = new THREE.Vector2().subVectors(lineStart, circleCenter);
+    const circleToLine = new THREE.Vector2().subVectors(
+      lineStart,
+      circleCenter,
+    );
 
     // Calculate the quadratic coefficients
     const a = lineDirection.lengthSq();
@@ -134,7 +164,9 @@ class Brake extends Decoration {
       .add(lineStart);
 
     // Return the intersection point with the greatest x-coordinate
-    return intersectionPoint1.x > intersectionPoint2.x ? intersectionPoint1 : intersectionPoint2;
+    return intersectionPoint1.x > intersectionPoint2.x
+      ? intersectionPoint1
+      : intersectionPoint2;
   }
 
   getYatX(point1, point2, xValue) {

@@ -335,7 +335,7 @@ class MaterialControls {
             e.currentTarget.getAttribute("data-cfg-color")
           ) {
             options.color = new THREE.Color(
-              e.currentTarget.getAttribute("data-cfg-color")
+              e.currentTarget.getAttribute("data-cfg-color"),
             );
           }
 
@@ -362,10 +362,10 @@ class MaterialControls {
               ancestor.isGroup &&
               group.singleInclude &&
               group.singleInclude.some(
-                (include) => include.partname === object3D.name
+                (include) => include.partname === object3D.name,
               ) &&
               group.singleInclude.some(
-                (include) => include.groupname === ancestor.name
+                (include) => include.groupname === ancestor.name,
               )
             ) {
               filter = true;
@@ -409,9 +409,18 @@ class MaterialControls {
     const partnames = {};
     const partnames2 = {};
     const groupnames = group.map((g) => {
+      /*
+      if (
+        this.app.parameters.poweredAxle &&
+        g.groupname === "tube_camber_tube"
+      ) {
+        // skip painting the camber tube if powered axle is selected, since it uses a different material in that case
+      } else {
+      */
       partnames[g.groupname] = g.partname;
       partnames2[g.groupname] = g.partname2;
       return g.groupname;
+      // }
     });
 
     this.wheelchair.traverse((object3D) => {
@@ -444,7 +453,7 @@ class MaterialControls {
             if (options.materialName) {
               object3D.oldMaterial = this.app.assetLibrary.getMaterial(
                 options.materialName,
-                alt ? options.color2 : options.color
+                alt ? options.color2 : options.color,
               );
               if (object3D.wrapT) {
                 if (object3D.oldMaterial.roughnessMap) {
@@ -463,7 +472,7 @@ class MaterialControls {
             if (options.materialName) {
               object3D.material = this.app.assetLibrary.getMaterial(
                 options.materialName,
-                alt ? options.color2 : options.color
+                alt ? options.color2 : options.color,
               );
               if (object3D.wrapT) {
                 if (object3D.material.roughnessMap) {

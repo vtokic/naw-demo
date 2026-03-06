@@ -134,7 +134,7 @@ class AssetLibrary extends EventTarget {
         this.loadTexture(asset);
       } else {
         throw new Error(
-          `Unknown asset type. There is no loader associated with the type: ${asset.type}.`
+          `Unknown asset type. There is no loader associated with the type: ${asset.type}.`,
         );
       }
     });
@@ -170,7 +170,7 @@ class AssetLibrary extends EventTarget {
           });
           const technicalMesh = new THREE.LineSegments(
             edgesGeometry,
-            technicalMaterial
+            technicalMaterial,
           );
           technicalMesh.name = "technicalDrawing";
           // technicalMesh.scale.set(1.001, 1.001, 1.001); // Reset scale to avoid scaling issues
@@ -216,11 +216,11 @@ class AssetLibrary extends EventTarget {
   getGLTF(name) {
     if (this.remaining > 0) {
       throw new Error(
-        "Could not retreive GLTF. - Assets are still loading. Library should not be invoked before it's ready."
+        "Could not retreive GLTF. - Assets are still loading. Library should not be invoked before it's ready.",
       );
     } else if (!this.gltfs.hasOwnProperty(name)) {
       throw new Error(
-        `Could not retreive GLTF. - No entry with the name "${name}" in the GLTF library.`
+        `Could not retreive GLTF. - No entry with the name "${name}" in the GLTF library.`,
       );
     }
 
@@ -266,11 +266,11 @@ class AssetLibrary extends EventTarget {
   getHDRI(name) {
     if (this.remaining > 0) {
       throw new Error(
-        "Could not retreive HDRI. - Assets are still loading. Library should not be invoked before it's ready."
+        "Could not retreive HDRI. - Assets are still loading. Library should not be invoked before it's ready.",
       );
     } else if (!this.hdris.hasOwnProperty(name)) {
       throw new Error(
-        `Could not retreive HDRI. - No entry with the name "${name}" in the HDRI library.`
+        `Could not retreive HDRI. - No entry with the name "${name}" in the HDRI library.`,
       );
     }
 
@@ -315,11 +315,11 @@ class AssetLibrary extends EventTarget {
   getTexture(name, wrapT = 1, wrapS = 1) {
     if (this.remaining > 0) {
       throw new Error(
-        "Could not retreive texture. - Assets are still loading. Library should not be invoked before it's ready."
+        "Could not retreive texture. - Assets are still loading. Library should not be invoked before it's ready.",
       );
     } else if (!this.textures.hasOwnProperty(name)) {
       throw new Error(
-        `Could not retreive texture. - No entry with the name "${name}" in the texture library.`
+        `Could not retreive texture. - No entry with the name "${name}" in the texture library.`,
       );
     }
 
@@ -344,7 +344,7 @@ class AssetLibrary extends EventTarget {
     if (this.materials[name]) {
       // library items should not mutate or be replaceable, this is a permanent storage
       throw new Error(
-        `Cannot add material to library, the name "${name}" is already taken`
+        `Cannot add material to library, the name "${name}" is already taken`,
       );
     } else {
       this.materials[name] = material;
@@ -361,7 +361,7 @@ class AssetLibrary extends EventTarget {
   getMaterial(name, color = false) {
     if (!this.materials.hasOwnProperty(name)) {
       throw new Error(
-        `Could not retreive material. - No entry with the name "${name}" in the material library.`
+        `Could not retreive material. - No entry with the name "${name}" in the material library.`,
       );
     }
 
@@ -380,13 +380,26 @@ class AssetLibrary extends EventTarget {
     const surfaceImperfectionsRoughness = this.getTexture(
       "surface_imperfections_roughness",
       13,
-      13
+      13,
     );
     const surfaceImperfectionsNormals = this.getTexture(
       "surface_imperfections_normals",
       10,
-      10
+      10,
     );
+
+    // powderCoat
+    const glass = new THREE.MeshPhysicalMaterial({
+      color: color.POWDER_BLACK,
+      side: THREE.FrontSide,
+      metalness: 1,
+      roughness: 0,
+      clearcoat: 1,
+      clearcoatRoughness: 0,
+    });
+    glass.envMapIntensity = 1;
+    glass.needsUpdate = true;
+    this.storeMaterial("glass", glass);
 
     // powderCoat
     const powderCoat = new THREE.MeshPhysicalMaterial({

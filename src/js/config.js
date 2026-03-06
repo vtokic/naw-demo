@@ -74,7 +74,7 @@ export const config = {
     handrimType: handrimType.ROUND,
     casterType: casterType.STANDARD,
     antitippers: antitippers.NO,
-    poweredAxle: poweredAxle.NO,
+    poweredAxle: poweredAxle.YES,
 
     color1: "black",
     color2: "black",
@@ -129,9 +129,9 @@ export const config = {
   },
 
   orthographicOffset: {
-    side: { x: 0, y: 0, z: 0 },
-    front: { x: 0, y: 0, z: 0 },
-    top: { x: 0, y: 0, z: 200 },
+    side: {x: 0, y: 0, z: 0},
+    front: {x: 0, y: 0, z: 0},
+    top: {x: 0, y: 0, z: 200},
   },
 
   cameraPositions: {
@@ -200,6 +200,18 @@ export const config = {
       options: {},
     },
     {
+      name: "joystick",
+      url: `${shopifyAssetsUrl || "gltf/"}joystick.draco.glb`,
+      type: assetType.DRACO,
+      options: {},
+    },
+    {
+      name: "poweredaxlefull",
+      url: `${shopifyAssetsUrl || "gltf/"}poweredaxlefull3.draco.glb`,
+      type: assetType.DRACO,
+      options: {},
+    },
+    {
       name: "backrest",
       url: `${shopifyAssetsUrl || "gltf/"}backrest.draco.glb`,
       type: assetType.DRACO,
@@ -243,7 +255,7 @@ export const config = {
     },
     {
       name: "caster",
-      url: `${shopifyAssetsUrl || "gltf/"}caster_2025.draco.glb`,
+      url: `${shopifyAssetsUrl || "gltf/"}caster_2026.draco.glb`,
       type: assetType.DRACO,
       options: {},
     },
@@ -327,15 +339,17 @@ export const config = {
     },
     {
       name: "surface_imperfections_roughness",
-      url: `${shopifyAssetsUrl || "textures/"
-        }surface_imperfections_roughness.jpg`,
+      url: `${
+        shopifyAssetsUrl || "textures/"
+      }surface_imperfections_roughness.jpg`,
       type: assetType.TEXTURE,
       options: {},
     },
     {
       name: "surface_imperfections_normals",
-      url: `${shopifyAssetsUrl || "textures/"
-        }surface_imperfections_normals.jpg`,
+      url: `${
+        shopifyAssetsUrl || "textures/"
+      }surface_imperfections_normals.jpg`,
       type: assetType.TEXTURE,
       options: {},
     },

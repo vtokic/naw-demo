@@ -85,6 +85,8 @@ class WheelChair {
       }
     });
 
+    // also, poweredaxle joystick mount is on the left, so we hide the right one
+
     leftFrame.traverse((object3D) => {
       if (object3D.name && object3D.name === "buckle_over") {
         object3D.visible = true;
@@ -93,6 +95,9 @@ class WheelChair {
       } else if (object3D.name && object3D.name === "stitch_over") {
         object3D.visible = true;
       } else if (object3D.name && object3D.name === "stitch_under") {
+        object3D.visible = false;
+      } else if (object3D.name && object3D.name === "decoration_joystick") {
+        console.log("joystick", object3D);
         object3D.visible = false;
       }
     });
@@ -119,7 +124,7 @@ class WheelChair {
     seatPlateModel.position.add(
       yAxis()
         .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
-        .multiplyScalar(tubeType.THICK / 2 + seatPlate.thickness - 1.5)
+        .multiplyScalar(tubeType.THICK / 2 + seatPlate.thickness - 1.5),
     );
     seatPlateModel.rotateX(-mainFrame.seatAngle);
 
@@ -129,7 +134,7 @@ class WheelChair {
       seatPlateDebug.position.add(
         yAxis()
           .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
-          .multiplyScalar(tubeType.THICK / 2 + seatPlate.thickness - 1.5)
+          .multiplyScalar(tubeType.THICK / 2 + seatPlate.thickness - 1.5),
       );
       seatPlateDebug.rotateX(-mainFrame.seatAngle);
 
@@ -141,7 +146,7 @@ class WheelChair {
       const seatPillow = new SeatPlate(
         mainFrame.nodes,
         mainFrame.seatAngle,
-        app
+        app,
       );
       app.garbageCollector.rememberDisposable(seatPillow);
 
@@ -151,12 +156,12 @@ class WheelChair {
       seatPillow.plateMaterial.normalMap = app.assetLibrary.getTexture(
         "fabric_normals",
         -0.0075,
-        -0.0075
+        -0.0075,
       );
       seatPillow.plateMaterial.map = app.assetLibrary.getTexture(
         "fabric_color",
         -0.0075,
-        -0.0075
+        -0.0075,
       );
 
       seatPillow.thickness = in2mm(1.25);
@@ -182,13 +187,13 @@ class WheelChair {
               seatPlate.thickness +
               seatPillow.thickness +
               bevel -
-              2
+              2,
           )
           .add(
             zAxis()
               .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
-              .multiplyScalar(15)
-          )
+              .multiplyScalar(15),
+          ),
       );
       seatPillowModel.rotateX(-mainFrame.seatAngle);
       seatPillowModel.scale.set(1, 1, 0.95);
@@ -202,7 +207,7 @@ class WheelChair {
     const seatSling = new SeatSling(
       app,
       mainFrame.seatAngle,
-      mainFrame.slingNode
+      mainFrame.slingNode,
     );
     app.garbageCollector.rememberDisposable(seatSling);
     const [slingModel, slingDebug] = seatSling.generate();
@@ -217,7 +222,7 @@ class WheelChair {
     const supportFrameLeft = new SupportFrame(
       app,
       seatSling.barNode,
-      mainFrame.casterNode
+      mainFrame.casterNode,
     );
     app.garbageCollector.rememberDisposable(supportFrameLeft);
     const [supportModelLeft, supportDebugLeft] = supportFrameLeft.generate();
@@ -286,7 +291,7 @@ class WheelChair {
     const backrestSling = new BackrestSling(
       app,
       backrestRiser.crossBarAngle,
-      backrestRiser.nodes
+      backrestRiser.nodes,
     );
     app.garbageCollector.rememberDisposable(backrestSling);
     const [backrestSlingModel, backrestSlingDebug] = backrestSling.generate();
@@ -330,12 +335,14 @@ class WheelChair {
       this.debugModel.add(rightCamberRiserDebug);
     }
 
-    const leftWheel = new Wheel(app, 1);
-    this.model.add(leftWheel.model);
-    const rightWheel = new Wheel(app, -1);
-    this.model.add(rightWheel.model);
-    rightWheel.model.position.x *= -1;
-    rightWheel.model.rotateY(deg2rad(180));
+    if (!app.parameters.poweredAxle) {
+      const leftWheel = new Wheel(app, 1);
+      this.model.add(leftWheel.model);
+      const rightWheel = new Wheel(app, -1);
+      this.model.add(rightWheel.model);
+      rightWheel.model.position.x *= -1;
+      rightWheel.model.rotateY(deg2rad(180));
+    }
 
     /**
      * camber tube
@@ -358,7 +365,7 @@ class WheelChair {
       mainFrame.legNode,
       mainFrame.legExtensionNode,
       mainFrame.seatAngle,
-      mainFrame.frameTaperAngle
+      mainFrame.frameTaperAngle,
     );
 
     app.garbageCollector.rememberDisposable(footrestFrame);
@@ -377,8 +384,8 @@ class WheelChair {
       zAxis()
         .applyAxisAngle(xAxis(), mainFrame.seatAngle)
         .multiplyScalar(
-          mainFrame.tubeOriginOffset - mainFrame.extensionLength - 5
-        )
+          mainFrame.tubeOriginOffset - mainFrame.extensionLength - 5,
+        ),
     );
     start.y = 0;
     start.add(yAxis(-1).multiplyScalar(app.parameters.rearSeatHeight + 100));
@@ -396,7 +403,7 @@ class WheelChair {
       app,
       "frame length",
       undefined,
-      "side"
+      "side",
     );
 
     // seat parameter helpers
@@ -408,15 +415,15 @@ class WheelChair {
       0.5,
       app,
       in2mm,
-      false
+      false,
     )
       .addStartBracket(
         100,
-        zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .addEndBracket(
         100,
-        zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .set(mm2in(app.parameters.rearSeatWidth))
       .blur()
@@ -433,15 +440,15 @@ class WheelChair {
       app,
       (n) =>
         app.parameters.rearSeatWidth - in2mm(n) - app.config.helperThickness,
-      false
+      false,
     )
       .addStartBracket(
         50,
-        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .addEndBracket(
         50,
-        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .set(mm2in(app.parameters.seatTaper))
       .blur()
@@ -456,7 +463,7 @@ class WheelChair {
       1,
       app,
       (n) => in2mm(n) - app.config.helperThickness,
-      false
+      false,
     )
       .addStartBracket(50, xAxis())
       .addEndBracket(50, xAxis())
@@ -473,15 +480,15 @@ class WheelChair {
       origin()
         .add(
           yAxis(-1).multiplyScalar(
-            app.parameters.rearSeatHeight - tubeType.THICK / 2
-          )
+            app.parameters.rearSeatHeight - tubeType.THICK / 2,
+          ),
         )
         .add(xAxis().multiplyScalar(-app.parameters.rearSeatWidth / 2)),
       yAxis(),
       1,
       app,
       in2mm,
-      true
+      true,
     )
       .addStartBracket(100, xAxis())
       .addEndBracket(100, xAxis())
@@ -496,15 +503,15 @@ class WheelChair {
         .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
         .add(
           yAxis(-1).multiplyScalar(
-            app.parameters.frontSeatHeight - tubeType.THICK / 2
-          )
+            app.parameters.frontSeatHeight - tubeType.THICK / 2,
+          ),
         )
         .add(xAxis().multiplyScalar(-app.parameters.rearSeatWidth / 2)),
       yAxis(),
       1,
       app,
       in2mm,
-      true
+      true,
     )
       .addStartBracket(100, xAxis())
       .addEndBracket(100, xAxis())
@@ -523,7 +530,7 @@ class WheelChair {
       1,
       app,
       in2mm,
-      true
+      true,
     )
       .addStartBracket(100, xAxis())
       .addEndBracket(100, xAxis())
@@ -537,7 +544,7 @@ class WheelChair {
         mainFrame.legExtensionNode.knot.x,
         mainFrame.legExtensionNode.knot.y - 173.4,
         mainFrame.legExtensionNode.knot.z +
-          173.4 / Math.tan(app.parameters.frontAngle)
+          173.4 / Math.tan(app.parameters.frontAngle),
       ),
       zAxis(-1),
       deg2rad(180),
@@ -545,7 +552,7 @@ class WheelChair {
       20,
       app,
       deg2rad,
-      true
+      true,
     )
       .set(rad2deg(app.parameters.frontAngle))
       .blur()
@@ -560,27 +567,27 @@ class WheelChair {
             .multiplyScalar(
               app.parameters.seatDepth +
                 app.parameters.frameDepthExtension +
-                200
-            )
+                200,
+            ),
         )
         .add(
           yAxis(-1)
             .applyAxisAngle(xAxis(1), app.parameters.frontAngle - deg2rad(90))
-            .multiplyScalar(app.parameters.frontSeatHeight - in2mm(6))
+            .multiplyScalar(app.parameters.frontSeatHeight - in2mm(6)),
         ),
       xAxis(),
       0.5,
       app,
       in2mm,
-      false
+      false,
     )
       .addStartBracket(
         100,
-        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .addEndBracket(
         100,
-        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .set(mm2in(app.parameters.frontFrameWidth))
       .blur()
@@ -594,27 +601,27 @@ class WheelChair {
         .add(yAxis().multiplyScalar(tubeType.THICK / 2))
         .add(
           xAxis().multiplyScalar(
-            -app.parameters.rearSeatWidth / 2 + tubeType.THICK / 2
-          )
+            -app.parameters.rearSeatWidth / 2 + tubeType.THICK / 2,
+          ),
         )
         .add(zAxis(-1).multiplyScalar(tubeType.THICK / 2)),
       yAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       1,
       app,
       (d) => [in2mm(11.5), in2mm(16.5), in2mm(20.5)][d],
-      true
+      true,
     )
       .addStartBracket(
         20,
-        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .addEndBracket(
         20,
-        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .addStartBracket(
         20,
-        zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .addEndBracket(20, zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle))
       .set(+app.parameters.backrestType)
@@ -628,7 +635,7 @@ class WheelChair {
       1,
       app,
       in2mm,
-      true
+      true,
     )
       .addStartBracket(50, xAxis())
       .addEndBracket(50, xAxis())
@@ -643,14 +650,14 @@ class WheelChair {
       origin().set(
         backrestSling.midpoint.x,
         +app.parameters.backrestHeight - 100,
-        backrestSling.midpoint.z
+        backrestSling.midpoint.z,
       ),
       zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       deg2rad(180),
       100,
       20,
       app,
-      deg2rad
+      deg2rad,
     )
       .set(rad2deg(app.parameters.backrestAngle))
       .blur()
@@ -662,7 +669,7 @@ class WheelChair {
       "seatToFootrest",
       zAxis()
         .multiplyScalar(
-          app.parameters.seatDepth + app.parameters.frameDepthExtension + 100
+          app.parameters.seatDepth + app.parameters.frameDepthExtension + 100,
         )
         .applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
         .add(yAxis().multiplyScalar(tubeType.THICK / 2)),
@@ -670,19 +677,19 @@ class WheelChair {
       0,
       app,
       in2mm,
-      false
+      false,
     )
       .addStartBracket(
         100,
-        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .addStartBracket(
         10,
-        zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .addEndBracket(
         300,
-        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle)
+        zAxis(-1).applyAxisAngle(xAxis(-1), mainFrame.seatAngle),
       )
       .addEndBracket(10, zAxis().applyAxisAngle(xAxis(-1), mainFrame.seatAngle))
       .set(mm2in(app.parameters.seatToFootrest))
@@ -694,14 +701,14 @@ class WheelChair {
       origin().set(
         footrestFrame.midpoint.x,
         footrestFrame.midpoint.y + 20,
-        footrestFrame.midpoint.z
+        footrestFrame.midpoint.z,
       ),
       zAxis(-1),
       deg2rad(0),
       200,
       50,
       app,
-      deg2rad
+      deg2rad,
     )
       .set(rad2deg(app.parameters.footrestAngle))
       .blur()
@@ -725,15 +732,15 @@ class WheelChair {
           yAxis(-1).multiplyScalar(
             app.parameters.rearSeatHeight -
               tubeType.THICK / 2 -
-              app.parameters.rearWheelDiameter / 2
-          )
+              app.parameters.rearWheelDiameter / 2,
+          ),
         )
         .add(xAxis().multiplyScalar(-app.parameters.frontSeatWidth / 2)),
       zAxis(),
       1,
       app,
       in2mm,
-      false
+      false,
     )
       .addEndBracket(10, yAxis())
       .addEndBracket(10, yAxis(-1))
@@ -750,8 +757,8 @@ class WheelChair {
           yAxis(-1).multiplyScalar(
             app.parameters.rearSeatHeight -
               tubeType.THICK / 2 -
-              app.parameters.rearWheelDiameter / 2
-          )
+              app.parameters.rearWheelDiameter / 2,
+          ),
         )
         .add(
           xAxis().multiplyScalar(
@@ -760,8 +767,8 @@ class WheelChair {
               app.parameters.rearWheelSpacing -
               camberOffset +
               in2mm(1)
-            )
-          )
+            ),
+          ),
         )
         .add(zAxis().multiplyScalar(+app.parameters.centerOfGravity)),
       xAxis(),
@@ -770,7 +777,7 @@ class WheelChair {
       20,
       app,
       (n) => deg2rad(90 - n),
-      true
+      true,
     )
       .set(rad2deg(app.parameters.rearWheelCamber))
       .blur()
@@ -783,8 +790,8 @@ class WheelChair {
           yAxis(-1).multiplyScalar(
             +app.parameters.rearSeatHeight -
               tubeType.THICK / 2 -
-              app.parameters.rearWheelDiameter / 2
-          )
+              app.parameters.rearWheelDiameter / 2,
+          ),
         )
         .add(xAxis().multiplyScalar(-(app.parameters.rearSeatWidth / 2)))
         .add(zAxis().multiplyScalar(+app.parameters.centerOfGravity)),
@@ -792,7 +799,7 @@ class WheelChair {
       0,
       app,
       in2mm,
-      true
+      true,
     )
       .addStartBracket(app.parameters.rearWheelDiameter / 2 + 50, yAxis())
       .addEndBracket(app.parameters.rearWheelDiameter / 2 + 50, yAxis())
@@ -809,8 +816,8 @@ class WheelChair {
           yAxis(-1).multiplyScalar(
             app.parameters.rearSeatHeight -
               tubeType.THICK / 2 -
-              app.parameters.rearWheelDiameter / 2
-          )
+              app.parameters.rearWheelDiameter / 2,
+          ),
         )
         .add(
           xAxis().multiplyScalar(
@@ -819,15 +826,15 @@ class WheelChair {
               app.parameters.rearWheelSpacing -
               camberOffset +
               in2mm(1)
-            )
-          )
+            ),
+          ),
         )
         .add(zAxis().multiplyScalar(app.parameters.centerOfGravity)),
       zAxis(-1),
       0.5,
       app,
       in2mm,
-      false
+      false,
     )
       .addStartBracket(50, yAxis())
       .addEndBracket(50, yAxis())
